@@ -20,8 +20,8 @@
 [![Документация](https://img.shields.io/badge/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F-7046A8?style=for-the-badge)](https://xpromsx.github.io/3x-ui-auto-nginx/)
 [![Поддержать проект](https://img.shields.io/badge/%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C_%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82-EA4AAA?style=for-the-badge)](#support-development)
 
-[![Releases](https://img.shields.io/github/v/release/xPROMSx/3x-ui-auto-nginx)](https://github.com/xPROMSx/3x-ui-auto-nginx/releases)
-[![Downloads](https://img.shields.io/github/downloads/xPROMSx/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/xPROMSx/3x-ui-auto-nginx/releases)
+[![Releases](https://img.shields.io/github/v/release/SibMan54/3x-ui-auto-nginx)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
+[![Downloads](https://img.shields.io/github/downloads/SibMan54/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](#technical-details)
 [![Debian](https://img.shields.io/badge/Debian-13-A81D33?logo=debian&logoColor=white)](#technical-details)
 
@@ -85,7 +85,7 @@
 | Настроить цепочку из двух VPS | [Каскад](https://xpromsx.github.io/3x-ui-auto-nginx/guides/cascade/) |
 | Поднять свой Telegram-прокси | [Telegram WEB-прокси](https://xpromsx.github.io/3x-ui-auto-nginx/guides/telegram-web-proxy/) |
 
-[Все гайды и инструкции](https://xpromsx.github.io/3x-ui-auto-nginx/guides/) · [Последний релиз](https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest)
+[Все гайды и инструкции](https://xpromsx.github.io/3x-ui-auto-nginx/guides/) · [Последний релиз](https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest)
 
 <a id="installation"></a>
 <a id="-quick-start"></a>
@@ -538,12 +538,12 @@ TWPM не входит в базовую установку и управляе�
 - **Другие страны:** Tribute (банковская карта).
 - **Криптовалюта:** [USDT, USDC, GRAM и Bitcoin](docs/SUPPORT.md#cryptocurrency).
 
-Если сейчас не можете поддержать финансово, [поставьте Star](https://github.com/xPROMSx/3x-ui-auto-nginx), поделитесь проектом или сообщите об ошибке. Спасибо всем, кто помогает развивать 3X-UI AUTO NGINX.
+Если сейчас не можете поддержать финансово, [поставьте Star](https://github.com/SibMan54/3x-ui-auto-nginx), поделитесь проектом или сообщите об ошибке. Спасибо всем, кто помогает развивать 3X-UI AUTO NGINX.
 
 <div align="center">
 
 **Два домена. Несколько минут. Собственный 3x-ui / Xray сервер.**
 
-[Установка](#installation) · [Обновление](#installation-vs-update) · [Документация](https://xpromsx.github.io/3x-ui-auto-nginx/) · [Релизы](https://github.com/xPROMSx/3x-ui-auto-nginx/releases) · [Ошибки](https://github.com/xPROMSx/3x-ui-auto-nginx/issues)
+[Установка](#installation) · [Обновление](#installation-vs-update) · [Документация](https://xpromsx.github.io/3x-ui-auto-nginx/) · [Релизы](https://github.com/SibMan54/3x-ui-auto-nginx/releases) · [Ошибки](https://github.com/SibMan54/3x-ui-auto-nginx/issues)
 
 </div>
