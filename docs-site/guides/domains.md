@@ -55,7 +55,7 @@ description: "Смена домена панели, REALITY или обоих д
 **На VPS от root** скачай актуальный стабильный менеджер и открой его:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Выбери русский язык. Не выбирай пункт «1. Установка» на работающем сервере.
