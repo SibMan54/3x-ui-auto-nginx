@@ -115,7 +115,7 @@
 <a id="download-manager"></a>
 
 ```bash
-curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 **1 — English** را انتخاب کنید تا منوی اصلی باز شود. روی VPS تازه **1 — Installation** را انتخاب کنید. پس از نصب، اطلاعات ورود پنل و نشانی اشتراک را در جای امن نگه دارید، اشتراک را به برنامهٔ کلاینت اضافه کنید و اتصال را آزمایش کنید.
@@ -176,7 +176,7 @@ curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-
 **هشدار:** اجرای اسکریپت با پارامترهای نصب، بدون انتخاب زبان و ورود به منوی اصلی مستقیماً Installation را شروع می‌کند. فقط روی VPS تازه یا برای نصب مجدد آگاهانه پس از ذخیرهٔ Backup خارج از VPS از آن استفاده کنید. می‌توانید هر دو دامنه را در فرمان وارد کنید:
 
 ```bash
-curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
 ```
 
 به‌جای `panel.example.com` و `reality.example.com` دامنه‌های خودتان را بگذارید. قابلیت‌های اختیاری همچنان هنگام نصب پرسیده می‌شوند.
@@ -328,7 +328,7 @@ AdGuard Home از DNS خود سیستم VPS مستقل است. نصب آن DNS �
 روی VPS فعال با دسترسی root اجرا کنید (در صورت نیاز ابتدا `sudo -i`):
 
 ```bash
-curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 **1 — English → 7 — Update** را انتخاب کنید، هشدار را بخوانید و با `y` تأیید کنید.
