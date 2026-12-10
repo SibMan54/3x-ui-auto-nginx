@@ -1095,7 +1095,7 @@ sleep() { :; }
                 self.assertEqual('downloaded' in result.stdout, valid)
                 if valid:
                     selected = ref or 'main'
-                    self.assertIn(f'REF|{selected}|https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/{selected}', result.stdout)
+                    self.assertIn(f'REF|{selected}|https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/{selected}', result.stdout)
                 else: self.assertIn('Invalid XUI_AUTO_REF', result.stderr)
         self.assertLess(SOURCE.index('configure_project_source || return 1'), SOURCE.index('clean_previous_install()'))
 
