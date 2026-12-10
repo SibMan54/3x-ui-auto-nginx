@@ -418,4 +418,23 @@ printf '%s|%s|%s' "$PROJECT_SOURCE_SHA" "$PROJECT_REF" "$MANAGER_VERSION"
         self.assertIn('https://github.com/AdguardTeam/AdGuardHome/releases/download/', installer)
 
 
+    def test_project_install_commands_in_docs_use_fork_source(self):
+        paths = (
+            'docs-site/start.md',
+            'docs-site/guides/update.md',
+            'docs-site/guides/backup.md',
+            'docs-site/guides/cascade.md',
+            'docs-site/guides/domains.md',
+            'docs-site/guides/telegram-web-proxy.md',
+        )
+        for relative in paths:
+            document = (ROOT/relative).read_text()
+            with self.subTest(document=relative):
+                self.assertIn('https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh', document)
+                self.assertNotIn('github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/', document)
+        index = (ROOT/'docs-site/index.md').read_text()
+        self.assertIn('https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest', index)
+        self.assertNotIn('https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest', index)
+
+
 if __name__ == '__main__': unittest.main()
