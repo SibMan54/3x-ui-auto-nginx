@@ -58,7 +58,7 @@ description: "Как обновить совместимую установку 
 Подключись к VPS по SSH. Если вошёл не под root, выполни `sudo -i`. **На VPS от root** скачай менеджер последнего стабильного релиза и запусти его:
 
 ~~~bash
-curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ~~~
 
 ### Шаг 2. Обнови проект {#update-run}
@@ -112,7 +112,7 @@ Update сохраняет Xray, если его версия равна пров
 Подключись по SSH к действующему VPS. Если вошёл не под root, выполни `sudo -i`. Скачай актуальный стабильный менеджер и открой его **на действующем VPS от root**:
 
 ~~~bash
-curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ~~~
 
 Выбери русский язык, затем **«3. Резервные копии» → «1. Создать резервную копию»**. Дождись сообщения «Архив создан и проверен».
@@ -166,7 +166,7 @@ curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-
 Для всех трёх способов дальнейшие действия одинаковы. Подключись по SSH и получи права root. **На VPS от root** выполни:
 
 ~~~bash
-curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ~~~
 
 Выбери русский язык, затем **«1. Установка»**. Стандартная новая установка использует проверенные для релиза версии 3x-ui и Xray. Если обнаружена прежняя установка, подтверди её удаление вводом `YES` только после сохранения Backup.
@@ -197,7 +197,7 @@ mkdir -p -m 700 /var/backups/x-ui
 Скачай актуальный менеджер и открой его **на VPS от root**:
 
 ~~~bash
-curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ~~~
 
 1. Выбери **«3. Резервные копии» → «4. Восстановить клиентов и подписки»**.
