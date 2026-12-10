@@ -115,7 +115,7 @@
 <a id="download-manager"></a>
 
 ```bash
-curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 اختر **1 — English** لتظهر القائمة الرئيسية. على VPS جديد اختر **1 — Installation**. بعد التثبيت، احفظ بيانات دخول اللوحة ورابط الاشتراك بشكل آمن، وأضف الاشتراك إلى تطبيق العميل واختبر الاتصال.
@@ -176,7 +176,7 @@ curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-
 **تحذير:** يبدأ تشغيل السكربت بمعاملات التثبيت عملية Installation مباشرة ويتجاوز اختيار اللغة والقائمة الرئيسية. استخدمه فقط على VPS جديد أو لإعادة تثبيت مقصودة بعد حفظ Backup خارج VPS. يمكنك تمرير النطاقين مباشرة عبر سطر الأوامر:
 
 ```bash
-curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
 ```
 
 استبدل `panel.example.com` و`reality.example.com` بنطاقيك. سيستمر اختيار الميزات الاختيارية تفاعليًا أثناء التثبيت.
@@ -330,7 +330,7 @@ AdGuard Home مستقل عن DNS الخاص بنظام VPS. لا يؤدي تثب
 على VPS العامل بصلاحيات root (نفّذ `sudo -i` أولًا عند الحاجة):
 
 ```bash
-curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 اختر **1 — English → 7 — Update**، واقرأ التحذير ثم أكّد بإدخال `y`.
