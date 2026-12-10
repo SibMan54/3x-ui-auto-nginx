@@ -20,8 +20,8 @@
 [![مستندات](https://img.shields.io/badge/%D9%85%D8%B3%D8%AA%D9%86%D8%AF%D8%A7%D8%AA-7046A8?style=for-the-badge)](https://xpromsx.github.io/3x-ui-auto-nginx/en/)
 [![حمایت از پروژه](https://img.shields.io/badge/%D8%AD%D9%85%D8%A7%DB%8C%D8%AA%20%D8%A7%D8%B2%20%D9%BE%D8%B1%D9%88%DA%98%D9%87-EA4AAA?style=for-the-badge)](#support-development)
 
-[![Releases](https://img.shields.io/github/v/release/xPROMSx/3x-ui-auto-nginx)](https://github.com/xPROMSx/3x-ui-auto-nginx/releases)
-[![Downloads](https://img.shields.io/github/downloads/xPROMSx/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/xPROMSx/3x-ui-auto-nginx/releases)
+[![Releases](https://img.shields.io/github/v/release/xPROMSx/3x-ui-auto-nginx)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
+[![Downloads](https://img.shields.io/github/downloads/xPROMSx/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](#technical-details)
 [![Debian](https://img.shields.io/badge/Debian-13-A81D33?logo=debian&logoColor=white)](#technical-details)
 
@@ -85,7 +85,7 @@
 | اتصال زنجیره‌ای دو VPS | [اتصال زنجیره‌ای](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
 | راه‌اندازی پروکسی شخصی تلگرام | [پروکسی Telegram WEB](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/) |
 
-[همهٔ راهنماها به انگلیسی](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/) · [آخرین نسخه](https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest)
+[همهٔ راهنماها به انگلیسی](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/) · [آخرین نسخه](https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest)
 
 <a id="installation"></a>
 <a id="-quick-start"></a>
@@ -115,7 +115,7 @@
 <a id="download-manager"></a>
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 **1 — English** را انتخاب کنید تا منوی اصلی باز شود. روی VPS تازه **1 — Installation** را انتخاب کنید. پس از نصب، اطلاعات ورود پنل و نشانی اشتراک را در جای امن نگه دارید، اشتراک را به برنامهٔ کلاینت اضافه کنید و اتصال را آزمایش کنید.
@@ -134,7 +134,7 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 **شاخهٔ `main` شامل نسخهٔ آلفای پروژه است.** نصب آن توصیه نمی‌شود. از انتشار پایدار با فرمان اصلی بالا استفاده کنید.
 
 ```bash
-curl -fSL https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 </details>
@@ -176,7 +176,7 @@ curl -fSL https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/main/x-ui-l
 **هشدار:** اجرای اسکریپت با پارامترهای نصب، بدون انتخاب زبان و ورود به منوی اصلی مستقیماً Installation را شروع می‌کند. فقط روی VPS تازه یا برای نصب مجدد آگاهانه پس از ذخیرهٔ Backup خارج از VPS از آن استفاده کنید. می‌توانید هر دو دامنه را در فرمان وارد کنید:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
 ```
 
 به‌جای `panel.example.com` و `reality.example.com` دامنه‌های خودتان را بگذارید. قابلیت‌های اختیاری همچنان هنگام نصب پرسیده می‌شوند.
@@ -328,7 +328,7 @@ AdGuard Home از DNS خود سیستم VPS مستقل است. نصب آن DNS �
 روی VPS فعال با دسترسی root اجرا کنید (در صورت نیاز ابتدا `sudo -i`):
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 **1 — English → 7 — Update** را انتخاب کنید، هشدار را بخوانید و با `y` تأیید کنید.
@@ -702,12 +702,12 @@ Tribute از کارت‌های Visa و Mastercard پشتیبانی می‌کند
 
 [حمایت در وب‌سایت انگلیسی پروژه](https://xpromsx.github.io/3x-ui-auto-nginx/en/support/)
 
-⭐ اگر این نصب‌کننده برایتان مفید بود، با دادن [Star در GitHub](https://github.com/xPROMSx/3x-ui-auto-nginx) از پروژه حمایت کنید تا دیگران راحت‌تر آن را پیدا کنند.
+⭐ اگر این نصب‌کننده برایتان مفید بود، با دادن [Star در GitHub](https://github.com/SibMan54/3x-ui-auto-nginx) از پروژه حمایت کنید تا دیگران راحت‌تر آن را پیدا کنند.
 
 <div align="center">
 
 **دو دامنه، چند دقیقه و سرور 3x-ui / Xray شخصی شما.**
 
-[نصب](#installation) · [به‌روزرسانی](#installation-vs-update) · [مستندات](https://xpromsx.github.io/3x-ui-auto-nginx/en/) · [نسخه‌های منتشرشده](https://github.com/xPROMSx/3x-ui-auto-nginx/releases) · [گزارش مشکل](https://github.com/xPROMSx/3x-ui-auto-nginx/issues)
+[نصب](#installation) · [به‌روزرسانی](#installation-vs-update) · [مستندات](https://xpromsx.github.io/3x-ui-auto-nginx/en/) · [نسخه‌های منتشرشده](https://github.com/SibMan54/3x-ui-auto-nginx/releases) · [گزارش مشکل](https://github.com/SibMan54/3x-ui-auto-nginx/issues)
 
 </div>
