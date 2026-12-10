@@ -115,7 +115,7 @@ VPS üzerinde root olarak çalıştırın (sudo yetkili bir kullanıcıyla giri�
 <a id="download-manager"></a>
 
 ```bash
-curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 **1 — English** seçin. Ana menü açılır. Temiz bir VPS'de **1 — Installation** seçeneğini kullanın. Kurulum bitince panel giriş bilgilerini ve abonelik URL'sini güvenli bir yerde saklayın, aboneliği istemci uygulamasına ekleyip bağlantıyı test edin.
@@ -176,7 +176,7 @@ REALITY için ikinci bir alan adı girin. Her iki alan adının DNS kayıtları 
 **Uyarı:** kurulum parametreleriyle çalıştırmak dil seçimini ve ana menüyü atlayarak Installation işlemini doğrudan başlatır. Yalnızca temiz bir VPS'de veya Backup arşivini VPS dışında sakladıktan sonra bilinçli bir yeniden kurulum için kullanın. İki alan adını komut satırında belirtebilirsiniz:
 
 ```bash
-curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
 ```
 
 `panel.example.com` ve `reality.example.com` değerlerini kendi alan adlarınızla değiştirin. İsteğe bağlı özellikler kurulum sırasında yine sorulur.
@@ -328,7 +328,7 @@ Kurulum sonunda **panel adresi, kullanıcı adı ve parola, tanılama adresi ve 
 Çalışan VPS'de root olarak (gerekiyorsa önce `sudo -i`) şu komutu çalıştırın:
 
 ```bash
-curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 **1 — English → 7 — Update** seçin, uyarıyı okuyun ve `y` ile onaylayın.
