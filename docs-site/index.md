@@ -257,6 +257,6 @@ Telegram WEB Proxy использует настоящий HTTPS для пере
 
 [Открыть пошаговую установку](start.md){ .md-button .md-button--primary }
 [Все инструкции](guides/index.md){ .md-button }
-[Стабильный релиз на GitHub](https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest){ .md-button }
+[Стабильный релиз на GitHub](https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest){ .md-button }
 
-<p class="landing-endnote">Проект распространяется бесплатно и с открытым кодом. Разработан на основе 3x-ui-pro, использует официальную панель <a href="https://github.com/MHSanaei/3x-ui">3x-ui</a> и сохраняет права авторов сторонних компонентов. <a href="https://github.com/xPROMSx/3x-ui-auto-nginx">Исходный код и лицензии</a>.</p>
+<p class="landing-endnote">Проект распространяется бесплатно и с открытым кодом. Разработан на основе 3x-ui-pro, использует официальную панель <a href="https://github.com/MHSanaei/3x-ui">3x-ui</a> и сохраняет права авторов сторонних компонентов. <a href="https://github.com/SibMan54/3x-ui-auto-nginx">Исходный код и лицензии</a>.</p>
