@@ -430,8 +430,10 @@ printf '%s|%s|%s' "$PROJECT_SOURCE_SHA" "$PROJECT_REF" "$MANAGER_VERSION"
         for relative in paths:
             document = (ROOT/relative).read_text()
             with self.subTest(document=relative):
-                self.assertIn('https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh', document)
+                self.assertIn('https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh', document)
                 self.assertNotIn('github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/', document)
+                self.assertNotIn('raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/', document)
+                self.assertNotIn('raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh', document)
         index = (ROOT/'docs-site/index.md').read_text()
         self.assertIn('https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest', index)
         self.assertNotIn('https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest', index)
