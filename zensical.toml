@@ -1,7 +1,7 @@
 [project]
 site_name = "3X-UI AUTO NGINX"
 site_description = "Установка 3x-ui и Xray на свой VPS, настройка подключений и управление сервером"
-site_url = "https://xpromsx.github.io/3x-ui-auto-nginx/"
+site_url = "https://sibman54.github.io/3x-ui-auto-nginx/"
 site_author = "xPROMSx contributors"
 repo_url = "https://github.com/SibMan54/3x-ui-auto-nginx"
 repo_name = "GitHub"
