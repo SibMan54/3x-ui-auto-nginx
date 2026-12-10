@@ -17,15 +17,15 @@
 
 [![Установить](https://img.shields.io/badge/%D0%A3%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%B8%D1%82%D1%8C-F57833?style=for-the-badge)](#installation)
 [![Обновить](https://img.shields.io/badge/%D0%9E%D0%B1%D0%BD%D0%BE%D0%B2%D0%B8%D1%82%D1%8C-356FA8?style=for-the-badge)](#installation-vs-update)
-[![Документация](https://img.shields.io/badge/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F-7046A8?style=for-the-badge)](https://xpromsx.github.io/3x-ui-auto-nginx/)
+[![Документация](https://img.shields.io/badge/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F-7046A8?style=for-the-badge)](https://sibman54.github.io/3x-ui-auto-nginx/)
 [![Поддержать проект](https://img.shields.io/badge/%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C_%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82-EA4AAA?style=for-the-badge)](#support-development)
 
-[![Releases](https://img.shields.io/github/v/release/xPROMSx/3x-ui-auto-nginx)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
-[![Downloads](https://img.shields.io/github/downloads/xPROMSx/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
+[![Releases](https://img.shields.io/github/v/release/SibMan54/3x-ui-auto-nginx)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
+[![Downloads](https://img.shields.io/github/downloads/SibMan54/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](#technical-details)
 [![Debian](https://img.shields.io/badge/Debian-13-A81D33?logo=debian&logoColor=white)](#technical-details)
 
-[📣 Telegram-канал](https://t.me/promsdev) · [📚 Все инструкции и гайды по проекту и 3X-UI](https://xpromsx.github.io/3x-ui-auto-nginx/guides/)
+[📣 Telegram-канал](https://t.me/promsdev) · [📚 Все инструкции и гайды по проекту и 3X-UI](https://sibman54.github.io/3x-ui-auto-nginx/guides/)
 
 </div>
 
@@ -37,7 +37,7 @@
 > - На работающем VPS для обновления выбирайте **7 - Обновление**, не «1 - Установка».
 > - Обновляйте 3x-ui вместе с проектом. Ненужные предустановленные подключения отключайте, не удаляйте их и связанные Host.
 >
-> [Что можно менять вручную](https://xpromsx.github.io/3x-ui-auto-nginx/guides/update/#manual-changes) · [Инструкция по обновлению](https://xpromsx.github.io/3x-ui-auto-nginx/guides/update/)
+> [Что можно менять вручную](https://sibman54.github.io/3x-ui-auto-nginx/guides/update/#manual-changes) · [Инструкция по обновлению](https://sibman54.github.io/3x-ui-auto-nginx/guides/update/)
 
 <a id="-why-this-project"></a>
 <a id="why-this-project"></a>
@@ -46,14 +46,14 @@
 
 <div align="center">
 
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/start/"><img src="docs-site/assets/readme/install.png" alt="Быстрый старт. Сервер и подписка за несколько минут" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/start/"><img src="docs-site/assets/readme/install.png" alt="Быстрый старт. Сервер и подписка за несколько минут" width="400"></a>
 <a href="#cover-sites"><img src="docs-site/assets/readme/web.png" alt="Сайты-прикрытия. Полноценные сайты и HTTP/3" width="400"></a>
 
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/guides/cascade/"><img src="docs-site/assets/readme/cascade.png" alt="Каскад серверов. Гибкие маршруты и резервирование" width="400"></a>
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/guides/security/"><img src="docs-site/assets/readme/security.png" alt="Безопасность VPS. HTTPS, firewall и Rate Limit" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/guides/cascade/"><img src="docs-site/assets/readme/cascade.png" alt="Каскад серверов. Гибкие маршруты и резервирование" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/guides/security/"><img src="docs-site/assets/readme/security.png" alt="Безопасность VPS. HTTPS, firewall и Rate Limit" width="400"></a>
 
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/guides/update/"><img src="docs-site/assets/readme/backup.png" alt="Backup и обновление. Полное восстановление, обновление на месте и перенос клиентов" width="400"></a>
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/guides/dns/"><img src="docs-site/assets/readme/dns.png" alt="Личный DNS. AdGuard Home, DoH и DoT" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/guides/update/"><img src="docs-site/assets/readme/backup.png" alt="Backup и обновление. Полное восстановление, обновление на месте и перенос клиентов" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/guides/dns/"><img src="docs-site/assets/readme/dns.png" alt="Личный DNS. AdGuard Home, DoH и DoT" width="400"></a>
 
 </div>
 
@@ -78,14 +78,14 @@
 
 | Ваша задача | Руководство |
 | --- | --- |
-| Установить проект впервые | [Первый запуск](https://xpromsx.github.io/3x-ui-auto-nginx/start/) |
-| Обновить проект или перейти на новую версию | [Руководство по обновлению](https://xpromsx.github.io/3x-ui-auto-nginx/guides/update/) |
-| Сохранить или перенести данные | [Backup, Restore и клиенты](https://xpromsx.github.io/3x-ui-auto-nginx/guides/backup/) |
-| Настроить личный DNS и DoH в Happ | [AdGuard Home и личный DNS](https://xpromsx.github.io/3x-ui-auto-nginx/guides/dns/#happ-doh) |
-| Настроить цепочку из двух VPS | [Каскад](https://xpromsx.github.io/3x-ui-auto-nginx/guides/cascade/) |
-| Поднять свой Telegram-прокси | [Telegram WEB-прокси](https://xpromsx.github.io/3x-ui-auto-nginx/guides/telegram-web-proxy/) |
+| Установить проект впервые | [Первый запуск](https://sibman54.github.io/3x-ui-auto-nginx/start/) |
+| Обновить проект или перейти на новую версию | [Руководство по обновлению](https://sibman54.github.io/3x-ui-auto-nginx/guides/update/) |
+| Сохранить или перенести данные | [Backup, Restore и клиенты](https://sibman54.github.io/3x-ui-auto-nginx/guides/backup/) |
+| Настроить личный DNS и DoH в Happ | [AdGuard Home и личный DNS](https://sibman54.github.io/3x-ui-auto-nginx/guides/dns/#happ-doh) |
+| Настроить цепочку из двух VPS | [Каскад](https://sibman54.github.io/3x-ui-auto-nginx/guides/cascade/) |
+| Поднять свой Telegram-прокси | [Telegram WEB-прокси](https://sibman54.github.io/3x-ui-auto-nginx/guides/telegram-web-proxy/) |
 
-[Все гайды и инструкции](https://xpromsx.github.io/3x-ui-auto-nginx/guides/) · [Последний релиз](https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest)
+[Все гайды и инструкции](https://sibman54.github.io/3x-ui-auto-nginx/guides/) · [Последний релиз](https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest)
 
 <a id="installation"></a>
 <a id="-quick-start"></a>
@@ -99,7 +99,7 @@
 - Доступные входящие TCP/80, TCP/443 и UDP/443. Дополнительно TCP/853 только для DoT.
 - SSH-доступ с правами root. Если вошли под обычным пользователем с sudo, выполните на VPS `sudo -i`.
 
-Если это первый сервер, начните с [подробной инструкции установки](https://xpromsx.github.io/3x-ui-auto-nginx/start/), включая подготовку доменов и первое подключение.
+Если это первый сервер, начните с [подробной инструкции установки](https://sibman54.github.io/3x-ui-auto-nginx/start/), включая подготовку доменов и первое подключение.
 
 > [!CAUTION]
 > Пункт **«1. Установка»** на работающем VPS после подтверждения удаляет прежнюю управляемую конфигурацию. Для совместимых установок v3.0.0+ используйте пункт 7. Если совместимость с Update не подтверждена, выберите [новую установку с переносом клиентов](#installation-vs-update). Перед переустановкой обязательно сохраните Backup вне VPS.
@@ -109,7 +109,7 @@
 <a id="download-manager"></a>
 
 ```bash
-curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Выберите язык (**2 - Русский**) и **1 - Установка**, если VPS чистый. После завершения сохраните данные панели и ссылку подписки, подключитесь с устройства и проверьте доступ к интернету.
@@ -149,7 +149,7 @@ curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-
 | 6 | AdGuard Home | `N`, если не нужен личный DNS |
 | 7 | Клиент и подписка | `Y` при первой установке, `N` при переносе клиентов |
 
-[Пояснения ко всем вопросам установщика](https://xpromsx.github.io/3x-ui-auto-nginx/start/).
+[Пояснения ко всем вопросам установщика](https://sibman54.github.io/3x-ui-auto-nginx/start/).
 
 <details>
 <summary><strong>Домены, параметры запуска и дополнительные опции</strong></summary>
@@ -180,7 +180,7 @@ curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-
 
 ### 3. 🔐 Расширенная безопасность VPS
 
-При выборе `Y` настраиваются Fail2ban, шифрованный DNS самого VPS и автоматические обновления безопасности. Обновление списков пакетов в 02:30, установка обновлений в 02:50, при необходимости перезагрузка в 04:38 по местному времени VPS, **в том числе при активных подключениях**. При подходящих условиях создаётся swap 1 ГиБ независимо от этого выбора. SSH-аутентификация не меняется. [Настройки безопасности](https://xpromsx.github.io/3x-ui-auto-nginx/guides/security/).
+При выборе `Y` настраиваются Fail2ban, шифрованный DNS самого VPS и автоматические обновления безопасности. Обновление списков пакетов в 02:30, установка обновлений в 02:50, при необходимости перезагрузка в 04:38 по местному времени VPS, **в том числе при активных подключениях**. При подходящих условиях создаётся swap 1 ГиБ независимо от этого выбора. SSH-аутентификация не меняется. [Настройки безопасности](https://sibman54.github.io/3x-ui-auto-nginx/guides/security/).
 
 ### 4. 🧩 Дополнительные подключения
 
@@ -224,18 +224,18 @@ AmneziaWG 3.1 использует UDP/8443. Правило UFW добавляе
 
 ### 5. 🌐 Российские сайты через Cloudflare WARP
 
-Выбор `Y` создаёт исходящее `warp-masque` и правила для российских направлений и отдельных сервисов. Это не системный VPN: только соответствующий правилам трафик Xray выходит через Cloudflare. Установщик регистрирует устройство в Cloudflare и принимает условия сервиса. **На входном VPS каскада выбирайте N**; на выходном WARP разрешён. В русском меню по умолчанию Y, в английском N. [Подключения и WARP](https://xpromsx.github.io/3x-ui-auto-nginx/guides/connections/).
+Выбор `Y` создаёт исходящее `warp-masque` и правила для российских направлений и отдельных сервисов. Это не системный VPN: только соответствующий правилам трафик Xray выходит через Cloudflare. Установщик регистрирует устройство в Cloudflare и принимает условия сервиса. **На входном VPS каскада выбирайте N**; на выходном WARP разрешён. В русском меню по умолчанию Y, в английском N. [Подключения и WARP](https://sibman54.github.io/3x-ui-auto-nginx/guides/connections/).
 
 <a id="7--adguard-home--dns-over-https"></a>
 <a id="6--adguard-home--dns-over-https"></a>
 
 ### 6. 🛡️ AdGuard Home + DNS-over-HTTPS и DNS-over-TLS
 
-Личный DNS для устройств с фильтрацией рекламы. Использует домен панели, отдельный домен не нужен. Адрес DoH и данные панели показываются после установки; сохраняйте пароль. Позже адреса доступны в пункте «6. Данные моего сервера». Для обычного личного использования достаточно выданного случайного DoH-адреса; не публикуйте его. ClientID и список разрешённых клиентов можно настроить дополнительно, особенно для старых установок с предсказуемым путём `/dns-query`. DNS самого VPS и клиентских приложений автоматически на AdGuard Home не переключается. [Руководство по AdGuard Home](https://xpromsx.github.io/3x-ui-auto-nginx/guides/dns/).
+Личный DNS для устройств с фильтрацией рекламы. Использует домен панели, отдельный домен не нужен. Адрес DoH и данные панели показываются после установки; сохраняйте пароль. Позже адреса доступны в пункте «6. Данные моего сервера». Для обычного личного использования достаточно выданного случайного DoH-адреса; не публикуйте его. ClientID и список разрешённых клиентов можно настроить дополнительно, особенно для старых установок с предсказуемым путём `/dns-query`. DNS самого VPS и клиентских приложений автоматически на AdGuard Home не переключается. [Руководство по AdGuard Home](https://sibman54.github.io/3x-ui-auto-nginx/guides/dns/).
 
 #### 6.1. DNS-over-TLS (DoT)
 
-Подходит для «Частного DNS» Android, дополнительно открывает TCP/853. **DoT доступен всем, кто знает адрес сервера:** nginx передаёт запросы от 127.0.0.1, ClientID не работает. Если нужен только DoH, оставьте N. [Настройка и отключение DoT](https://xpromsx.github.io/3x-ui-auto-nginx/guides/dns/#device-dot).
+Подходит для «Частного DNS» Android, дополнительно открывает TCP/853. **DoT доступен всем, кто знает адрес сервера:** nginx передаёт запросы от 127.0.0.1, ClientID не работает. Если нужен только DoH, оставьте N. [Настройка и отключение DoT](https://sibman54.github.io/3x-ui-auto-nginx/guides/dns/#device-dot).
 
 <a id="7--automatic-client-and-subscription"></a>
 <a id="7--автоматическое-создание-клиента-и-подписки"></a>
@@ -269,17 +269,17 @@ AmneziaWG 3.1 использует UDP/8443. Правило UFW добавляе
 >
 > Ручное обновление Xray поддерживается: Update сохраняет ядро той же или более новой версии, а более старое обновляет. Рекомендуем ядро, поставляемое с проверенной версией 3x-ui: другая версия может нарушить работу панели или подключений. Перед ручными изменениями создайте Backup.
 >
-> **[Что можно менять вручную: правила совместимости с обновлением](https://xpromsx.github.io/3x-ui-auto-nginx/guides/update/#manual-changes)**
+> **[Что можно менять вручную: правила совместимости с обновлением](https://sibman54.github.io/3x-ui-auto-nginx/guides/update/#manual-changes)**
 
-**[Обновление на месте: пошаговая инструкция](https://xpromsx.github.io/3x-ui-auto-nginx/guides/update/#why-no-update)**
+**[Обновление на месте: пошаговая инструкция](https://sibman54.github.io/3x-ui-auto-nginx/guides/update/#why-no-update)**
 
 **На работающем VPS от root** (при необходимости сначала `sudo -i`):
 
 ```bash
-curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
-Выберите **2 - Русский → 7 - Обновление**, прочитайте предупреждение и подтвердите `y`. `SUCCESS` означает успешное обновление, `UP TO DATE` - обновление не требуется. Проверьте панель и реальное подключение, сохраните созданный архив вне VPS. При `ROLLBACK UNVERIFIED` не переустанавливайте проект и не удаляйте файлы восстановления: следуйте [инструкции при ошибке](https://xpromsx.github.io/3x-ui-auto-nginx/guides/update/#update-error).
+Выберите **2 - Русский → 7 - Обновление**, прочитайте предупреждение и подтвердите `y`. `SUCCESS` означает успешное обновление, `UP TO DATE` - обновление не требуется. Проверьте панель и реальное подключение, сохраните созданный архив вне VPS. При `ROLLBACK UNVERIFIED` не переустанавливайте проект и не удаляйте файлы восстановления: следуйте [инструкции при ошибке](https://sibman54.github.io/3x-ui-auto-nginx/guides/update/#update-error).
 
 <a id="update-from-2x"></a>
 
@@ -287,9 +287,9 @@ curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-
 
 Для перехода с 2.x на 3.0+ или новой установки с сохранением клиентов используйте Backup и восстановление клиентов и подписок. Этот способ подходит и для переустановки более новых версий.
 
-**[Новая установка и восстановление клиентов](https://xpromsx.github.io/3x-ui-auto-nginx/guides/update/#client-reinstall)**
+**[Новая установка и восстановление клиентов](https://sibman54.github.io/3x-ui-auto-nginx/guides/update/#client-reinstall)**
 
-Если нужно вернуть прежнюю конфигурацию или перенести весь стек на совместимый VPS, используйте [полное восстановление Backup](https://xpromsx.github.io/3x-ui-auto-nginx/guides/backup/#full-restore).
+Если нужно вернуть прежнюю конфигурацию или перенести весь стек на совместимый VPS, используйте [полное восстановление Backup](https://sibman54.github.io/3x-ui-auto-nginx/guides/backup/#full-restore).
 
 <a id="cover-sites"></a>
 
@@ -317,7 +317,7 @@ curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-
 | AmneziaWG | По выбору, отдельный клиент |
 | VLESS + XHTTP для CDN | По выбору, выключено до настройки |
 
-[Разобраться в подключениях, nginx и WARP](https://xpromsx.github.io/3x-ui-auto-nginx/guides/connections/). Совместимость зависит от приложения и сети; включать все дополнительные профили необязательно.
+[Разобраться в подключениях, nginx и WARP](https://sibman54.github.io/3x-ui-auto-nginx/guides/connections/). Совместимость зависит от приложения и сети; включать все дополнительные профили необязательно.
 
 <a id="subscriptions"></a>
 
@@ -333,7 +333,7 @@ curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-
 
 Узлы управляют панелями и подписками, а каскад определяет маршруты трафика. Сначала добавьте новые подключения, проверьте их получение и работу в приложениях клиентов, затем при необходимости снимайте старые привязки. Обновляйте панели через менеджер проекта, а не через раздел узлов.
 
-[Пошаговое добавление второго VPS в качестве узла](https://xpromsx.github.io/3x-ui-auto-nginx/guides/nodes/).
+[Пошаговое добавление второго VPS в качестве узла](https://sibman54.github.io/3x-ui-auto-nginx/guides/nodes/).
 
 <a id="change-domains"></a>
 
@@ -343,7 +343,7 @@ curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-
 
 Менеджер сам создаст Backup v3, подготовит сертификаты и изменит конфигурацию, сохранив клиентов, настройки и статистику. Домен Vision остаётся прежним. После смены обновите затронутые ссылки подписок, профили и адрес DNS.
 
-[Пошаговая смена доменов](https://xpromsx.github.io/3x-ui-auto-nginx/guides/domains/) · [Технические подробности и восстановление](docs/MANAGER.md#change-domains). При сообщении `ROLLBACK_UNVERIFIED` остановитесь, сохраните Backup и данные восстановления.
+[Пошаговая смена доменов](https://sibman54.github.io/3x-ui-auto-nginx/guides/domains/) · [Технические подробности и восстановление](docs/MANAGER.md#change-domains). При сообщении `ROLLBACK_UNVERIFIED` остановитесь, сохраните Backup и данные восстановления.
 
 <a id="backup--restore"></a>
 
@@ -353,9 +353,9 @@ curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-
 
 | Что вы хотите сделать | Руководство |
 | --- | --- |
-| Создать и скачать Backup | [Резервная копия](https://xpromsx.github.io/3x-ui-auto-nginx/guides/backup/#create-backup) |
-| Вернуть прежнее состояние или перенести весь стек | [Полное восстановление](https://xpromsx.github.io/3x-ui-auto-nginx/guides/backup/#full-restore) |
-| Сохранить пользователей и прежние пути подписок на свежей установке | [Перенос клиентов](https://xpromsx.github.io/3x-ui-auto-nginx/guides/backup/#import-clients) |
+| Создать и скачать Backup | [Резервная копия](https://sibman54.github.io/3x-ui-auto-nginx/guides/backup/#create-backup) |
+| Вернуть прежнее состояние или перенести весь стек | [Полное восстановление](https://sibman54.github.io/3x-ui-auto-nginx/guides/backup/#full-restore) |
+| Сохранить пользователей и прежние пути подписок на свежей установке | [Перенос клиентов](https://sibman54.github.io/3x-ui-auto-nginx/guides/backup/#import-clients) |
 
 <a id="restore-on-new-vps"></a>
 <a id="recovery-on-a-new-vps"></a>
@@ -398,7 +398,7 @@ x-ui-backup extract /path/to/archive.tar.gz ./recovered-backup
 
 Клиенты привязываются ко всем подходящим активным локальным входящим новой установки, а не к прежним индивидуальным входящим. Проверьте привязки. Серверные ключи, настройки подключений, исходящие, маршрутизация и другие компоненты остаются новыми. Для AmneziaWG используются адреса текущей подсети. Существующие клиенты с совпадающим email или идентификатором подписки не перезаписываются; при `PARTIAL` проверьте отчёт.
 
-[Перенос клиентов и подписок](https://xpromsx.github.io/3x-ui-auto-nginx/guides/backup/#import-clients) · [Переход с 2.x на новую версию](https://xpromsx.github.io/3x-ui-auto-nginx/guides/update/#client-reinstall)
+[Перенос клиентов и подписок](https://sibman54.github.io/3x-ui-auto-nginx/guides/backup/#import-clients) · [Переход с 2.x на новую версию](https://sibman54.github.io/3x-ui-auto-nginx/guides/update/#client-reinstall)
 
 <a id="cascade"></a>
 
@@ -415,10 +415,10 @@ x-ui-backup extract /path/to/archive.tar.gz ./recovered-backup
 
 | Что настроить | Руководство |
 | --- | --- |
-| Соединить два VPS | [Каскад из двух VPS](https://xpromsx.github.io/3x-ui-auto-nginx/guides/cascade/) |
-| Добавить другой сервер через REALITY или XHTTP | [Добавляем исходящий сервер](https://xpromsx.github.io/3x-ui-auto-nginx/guides/import-reality/) |
-| Выбирать маршруты для сайтов, клиентов и входящих | [Маршрутизация трафика](https://xpromsx.github.io/3x-ui-auto-nginx/guides/routing/) |
-| Переключаться на запасной выход при отказе | [Балансировщик и резервный VPS](https://xpromsx.github.io/3x-ui-auto-nginx/guides/balancer/) |
+| Соединить два VPS | [Каскад из двух VPS](https://sibman54.github.io/3x-ui-auto-nginx/guides/cascade/) |
+| Добавить другой сервер через REALITY или XHTTP | [Добавляем исходящий сервер](https://sibman54.github.io/3x-ui-auto-nginx/guides/import-reality/) |
+| Выбирать маршруты для сайтов, клиентов и входящих | [Маршрутизация трафика](https://sibman54.github.io/3x-ui-auto-nginx/guides/routing/) |
+| Переключаться на запасной выход при отказе | [Балансировщик и резервный VPS](https://sibman54.github.io/3x-ui-auto-nginx/guides/balancer/) |
 
 <details>
 <summary><strong>Краткая настройка, состояние и отключение</strong></summary>
@@ -441,7 +441,7 @@ x-ui-backup extract /path/to/archive.tar.gz ./recovered-backup
 
 ### 4. Отключить Каскад
 
-Сначала отключите входную роль через **5. Каскад → 4. Отключить**. Если выходной клиент `cascade` больше не нужен другим серверам, отключите и выходную роль. При наличии зависимого балансировщика предварительно уберите зависимости по [руководству](https://xpromsx.github.io/3x-ui-auto-nginx/guides/balancer/).
+Сначала отключите входную роль через **5. Каскад → 4. Отключить**. Если выходной клиент `cascade` больше не нужен другим серверам, отключите и выходную роль. При наличии зависимого балансировщика предварительно уберите зависимости по [руководству](https://sibman54.github.io/3x-ui-auto-nginx/guides/balancer/).
 
 ### Что нужно знать
 
@@ -460,15 +460,15 @@ x-ui-backup extract /path/to/archive.tar.gz ./recovered-backup
 
 Служебные интерфейсы доступны через nginx и HTTPS, внутренние порты не открываются напрямую. Сетевой экран UFW учитывает SSH-доступ перед включением. При расширенной безопасности настраиваются Fail2ban, защищённый DNS самого VPS и автоматические обновления безопасности; плановая перезагрузка при необходимости может прервать подключения. Сертификаты Let's Encrypt продлеваются автоматически без остановки nginx.
 
-[Подробное руководство по безопасности VPS](https://xpromsx.github.io/3x-ui-auto-nginx/guides/security/).
+[Подробное руководство по безопасности VPS](https://sibman54.github.io/3x-ui-auto-nginx/guides/security/).
 
 **Защитите SSH-доступ самостоятельно.** Установщик не отключает парольный вход, чтобы не лишить вас доступа:
-- [Настройте SSH-ключи](https://xpromsx.github.io/3x-ui-auto-nginx/guides/ssh-keys/) через Termius или PowerShell.
-- Проверьте новый вход по ключу и только затем [отключите парольный вход](https://xpromsx.github.io/3x-ui-auto-nginx/guides/ssh-password/).
+- [Настройте SSH-ключи](https://sibman54.github.io/3x-ui-auto-nginx/guides/ssh-keys/) через Termius или PowerShell.
+- Проверьте новый вход по ключу и только затем [отключите парольный вход](https://sibman54.github.io/3x-ui-auto-nginx/guides/ssh-password/).
 
 ### Личный DNS
 
-AdGuard Home блокирует запросы к известным рекламным и отслеживающим доменам, позволяет вести журнал и выбирать DNS-провайдеров. Его можно включить при установке. Для DoH выдаётся случайный URL, ClientID можно настроить по желанию для разграничения доступа и отдельных правил. DoT на TCP/853 не имеет такой индивидуальной авторизации и доступен извне. Устройства и прокси-приложения нужно отдельно настроить на использование личного DNS. [Настроить личный DNS и частный DNS Android](https://xpromsx.github.io/3x-ui-auto-nginx/guides/dns/) · [DoH в Happ](https://xpromsx.github.io/3x-ui-auto-nginx/guides/dns/#happ-doh).
+AdGuard Home блокирует запросы к известным рекламным и отслеживающим доменам, позволяет вести журнал и выбирать DNS-провайдеров. Его можно включить при установке. Для DoH выдаётся случайный URL, ClientID можно настроить по желанию для разграничения доступа и отдельных правил. DoT на TCP/853 не имеет такой индивидуальной авторизации и доступен извне. Устройства и прокси-приложения нужно отдельно настроить на использование личного DNS. [Настроить личный DNS и частный DNS Android](https://sibman54.github.io/3x-ui-auto-nginx/guides/dns/) · [DoH в Happ](https://sibman54.github.io/3x-ui-auto-nginx/guides/dns/#happ-doh).
 
 <a id="telemt-web-manager"></a>
 <a id="telegram-web-proxy-manager"></a>
@@ -479,8 +479,8 @@ AdGuard Home блокирует запросы к известным рекла�
 
 TWPM не входит в базовую установку и управляется отдельно. Выберите свой сценарий:
 
-- [Обычная установка на VPS](https://xpromsx.github.io/3x-ui-auto-nginx/guides/telegram-web-proxy/#direct-install).
-- [Установка на российском VPS с выходом через зарубежный сервер](https://xpromsx.github.io/3x-ui-auto-nginx/guides/telegram-web-proxy/#cascade-socks).
+- [Обычная установка на VPS](https://sibman54.github.io/3x-ui-auto-nginx/guides/telegram-web-proxy/#direct-install).
+- [Установка на российском VPS с выходом через зарубежный сервер](https://sibman54.github.io/3x-ui-auto-nginx/guides/telegram-web-proxy/#cascade-socks).
 
 <a id="technical-details"></a>
 
@@ -509,7 +509,7 @@ TWPM не входит в базовую установку и управляе�
 
 **Если вы хотите взять наш код.** Чтобы просто установить и пользоваться проектом, ничего делать не нужно: он бесплатный, как и раньше. Если вы публикуете свою версию или переносите наш код в другой проект, оставьте ссылку `© xPROMSx · github.com/xPROMSx/3x-ui-auto-nginx` в README и на стартовом экране или в главном меню установщика и честно напишите, что версия изменена. Не выдавайте нашу работу за свою. Точные условия: [docs/NOTICE.md](docs/NOTICE.md).
 
-Если вы хотите распространять, переводить или адаптировать наши статьи, ознакомьтесь с [условиями использования материалов проекта](https://xpromsx.github.io/3x-ui-auto-nginx/terms/).
+Если вы хотите распространять, переводить или адаптировать наши статьи, ознакомьтесь с [условиями использования материалов проекта](https://sibman54.github.io/3x-ui-auto-nginx/terms/).
 
 <a id="windows-flag-emojis"></a>
 
@@ -544,6 +544,6 @@ TWPM не входит в базовую установку и управляе�
 
 **Два домена. Несколько минут. Собственный 3x-ui / Xray сервер.**
 
-[Установка](#installation) · [Обновление](#installation-vs-update) · [Документация](https://xpromsx.github.io/3x-ui-auto-nginx/) · [Релизы](https://github.com/SibMan54/3x-ui-auto-nginx/releases) · [Ошибки](https://github.com/SibMan54/3x-ui-auto-nginx/issues)
+[Установка](#installation) · [Обновление](#installation-vs-update) · [Документация](https://sibman54.github.io/3x-ui-auto-nginx/) · [Релизы](https://github.com/SibMan54/3x-ui-auto-nginx/releases) · [Ошибки](https://github.com/SibMan54/3x-ui-auto-nginx/issues)
 
 </div>
