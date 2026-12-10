@@ -20,8 +20,8 @@
 [![التوثيق](https://img.shields.io/badge/%D8%A7%D9%84%D8%AA%D9%88%D8%AB%D9%8A%D9%82-7046A8?style=for-the-badge)](https://xpromsx.github.io/3x-ui-auto-nginx/en/)
 [![دعم المشروع](https://img.shields.io/badge/%D8%AF%D8%B9%D9%85%20%D8%A7%D9%84%D9%85%D8%B4%D8%B1%D9%88%D8%B9-EA4AAA?style=for-the-badge)](#support-development)
 
-[![Releases](https://img.shields.io/github/v/release/xPROMSx/3x-ui-auto-nginx)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
-[![Downloads](https://img.shields.io/github/downloads/xPROMSx/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
+[![Releases](https://img.shields.io/github/v/release/SibMan54/3x-ui-auto-nginx)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
+[![Downloads](https://img.shields.io/github/downloads/SibMan54/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](#technical-details)
 [![Debian](https://img.shields.io/badge/Debian-13-A81D33?logo=debian&logoColor=white)](#technical-details)
 
