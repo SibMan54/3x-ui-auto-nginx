@@ -20,8 +20,8 @@
 [![التوثيق](https://img.shields.io/badge/%D8%A7%D9%84%D8%AA%D9%88%D8%AB%D9%8A%D9%82-7046A8?style=for-the-badge)](https://xpromsx.github.io/3x-ui-auto-nginx/en/)
 [![دعم المشروع](https://img.shields.io/badge/%D8%AF%D8%B9%D9%85%20%D8%A7%D9%84%D9%85%D8%B4%D8%B1%D9%88%D8%B9-EA4AAA?style=for-the-badge)](#support-development)
 
-[![Releases](https://img.shields.io/github/v/release/xPROMSx/3x-ui-auto-nginx)](https://github.com/xPROMSx/3x-ui-auto-nginx/releases)
-[![Downloads](https://img.shields.io/github/downloads/xPROMSx/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/xPROMSx/3x-ui-auto-nginx/releases)
+[![Releases](https://img.shields.io/github/v/release/xPROMSx/3x-ui-auto-nginx)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
+[![Downloads](https://img.shields.io/github/downloads/xPROMSx/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](#technical-details)
 [![Debian](https://img.shields.io/badge/Debian-13-A81D33?logo=debian&logoColor=white)](#technical-details)
 
@@ -85,7 +85,7 @@
 | ربط خادمين على التوالي | [الربط المتسلسل](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
 | تشغيل وكيل تيليجرام الخاص بك | [وكيل Telegram WEB](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/) |
 
-[جميع الأدلة باللغة الإنجليزية](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/) · [أحدث إصدار](https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest)
+[جميع الأدلة باللغة الإنجليزية](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/) · [أحدث إصدار](https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest)
 
 <a id="installation"></a>
 <a id="-quick-start"></a>
@@ -115,7 +115,7 @@
 <a id="download-manager"></a>
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 اختر **1 — English** لتظهر القائمة الرئيسية. على VPS جديد اختر **1 — Installation**. بعد التثبيت، احفظ بيانات دخول اللوحة ورابط الاشتراك بشكل آمن، وأضف الاشتراك إلى تطبيق العميل واختبر الاتصال.
@@ -134,7 +134,7 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 **يحتوي فرع `main` على نسخة ألفا من المشروع.** لا يُنصح بتثبيتها. استخدم الإصدار المستقر عبر الأمر الأساسي أعلاه.
 
 ```bash
-curl -fSL https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 </details>
@@ -176,7 +176,7 @@ curl -fSL https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/main/x-ui-l
 **تحذير:** يبدأ تشغيل السكربت بمعاملات التثبيت عملية Installation مباشرة ويتجاوز اختيار اللغة والقائمة الرئيسية. استخدمه فقط على VPS جديد أو لإعادة تثبيت مقصودة بعد حفظ Backup خارج VPS. يمكنك تمرير النطاقين مباشرة عبر سطر الأوامر:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
 ```
 
 استبدل `panel.example.com` و`reality.example.com` بنطاقيك. سيستمر اختيار الميزات الاختيارية تفاعليًا أثناء التثبيت.
@@ -330,7 +330,7 @@ AdGuard Home مستقل عن DNS الخاص بنظام VPS. لا يؤدي تثب
 على VPS العامل بصلاحيات root (نفّذ `sudo -i` أولًا عند الحاجة):
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 اختر **1 — English → 7 — Update**، واقرأ التحذير ثم أكّد بإدخال `y`.
@@ -704,12 +704,12 @@ AdGuard Home مستقل عن DNS الخاص بنظام VPS. لا يؤدي تثب
 
 [دعم المشروع على موقعنا باللغة الإنجليزية](https://xpromsx.github.io/3x-ui-auto-nginx/en/support/)
 
-⭐ إذا أفادك المُثبّت، فادعم المشروع بإضافة [نجمة على GitHub](https://github.com/xPROMSx/3x-ui-auto-nginx) لتساعد الآخرين على اكتشافه.
+⭐ إذا أفادك المُثبّت، فادعم المشروع بإضافة [نجمة على GitHub](https://github.com/SibMan54/3x-ui-auto-nginx) لتساعد الآخرين على اكتشافه.
 
 <div align="center">
 
 **نطاقان. بضع دقائق. خادم 3x-ui / Xray خاص بك.**
 
-[التثبيت](#installation) · [التحديث](#installation-vs-update) · [التوثيق](https://xpromsx.github.io/3x-ui-auto-nginx/en/) · [الإصدارات](https://github.com/xPROMSx/3x-ui-auto-nginx/releases) · [المشكلات](https://github.com/xPROMSx/3x-ui-auto-nginx/issues)
+[التثبيت](#installation) · [التحديث](#installation-vs-update) · [التوثيق](https://xpromsx.github.io/3x-ui-auto-nginx/en/) · [الإصدارات](https://github.com/SibMan54/3x-ui-auto-nginx/releases) · [المشكلات](https://github.com/SibMan54/3x-ui-auto-nginx/issues)
 
 </div>
