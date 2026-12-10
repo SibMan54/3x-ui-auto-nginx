@@ -238,9 +238,9 @@ REALITY и стандартный XHTTP в нашем проекте испол�
 
 Для тех, кто хочет подробнее изучить устройство проекта:
 
-- [Архитектура 3X-UI AUTO NGINX](https://github.com/xPROMSx/3x-ui-auto-nginx/blob/main/docs/ARCHITECTURE.md){ target="_blank" rel="noopener noreferrer" }.
-- [Исследование HTTP/3-прикрытия Hysteria2](https://github.com/xPROMSx/3x-ui-auto-nginx/blob/main/docs/HYSTERIA_COVER.md){ target="_blank" rel="noopener noreferrer" }.
-- [Независимость основных подключений](https://github.com/xPROMSx/3x-ui-auto-nginx/blob/main/docs/HYSTERIA_INDEPENDENCE.md){ target="_blank" rel="noopener noreferrer" }.
+- [Архитектура 3X-UI AUTO NGINX](https://github.com/SibMan54/3x-ui-auto-nginx/blob/main/docs/ARCHITECTURE.md){ target="_blank" rel="noopener noreferrer" }.
+- [Исследование HTTP/3-прикрытия Hysteria2](https://github.com/SibMan54/3x-ui-auto-nginx/blob/main/docs/HYSTERIA_COVER.md){ target="_blank" rel="noopener noreferrer" }.
+- [Независимость основных подключений](https://github.com/SibMan54/3x-ui-auto-nginx/blob/main/docs/HYSTERIA_INDEPENDENCE.md){ target="_blank" rel="noopener noreferrer" }.
 
 ## Один сервер, несколько подключений
 
@@ -253,7 +253,7 @@ REALITY и стандартный XHTTP в нашем проекте испол�
 Все три основных подключения уже будут готовы к использованию.
 
 [Установить свой сервер](../start.md){ .md-button .md-button--primary }
-[Проект на GitHub](https://github.com/xPROMSx/3x-ui-auto-nginx){ .md-button target="_blank" rel="noopener noreferrer" }
+[Проект на GitHub](https://github.com/SibMan54/3x-ui-auto-nginx){ .md-button target="_blank" rel="noopener noreferrer" }
 
 Если тебе достаточно REALITY Vision и XHTTP и не нужна веб-панель, у нас есть [XRAY AUTO LITE](xray-auto-lite.md). Это отдельный лёгкий проект с другим набором возможностей.
 
