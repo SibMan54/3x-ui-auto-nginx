@@ -134,7 +134,7 @@ curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/
 **شاخهٔ `main` شامل نسخهٔ آلفای پروژه است.** نصب آن توصیه نمی‌شود. از انتشار پایدار با فرمان اصلی بالا استفاده کنید.
 
 ```bash
-curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 </details>
