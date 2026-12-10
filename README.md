@@ -171,7 +171,7 @@ curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-
 **Внимание:** запуск с параметрами сразу начинает установку. На работающем VPS не используйте его без подготовки к переустановке и Backup вне VPS. На чистом VPS можно передать домены заранее:
 
 ```bash
-curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
 ```
 
 Замените примеры своими доменами. Выбор языка и главное меню пропускаются; остальные вопросы остаются интерактивными.
