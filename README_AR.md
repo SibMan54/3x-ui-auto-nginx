@@ -176,7 +176,7 @@ curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-
 **تحذير:** يبدأ تشغيل السكربت بمعاملات التثبيت عملية Installation مباشرة ويتجاوز اختيار اللغة والقائمة الرئيسية. استخدمه فقط على VPS جديد أو لإعادة تثبيت مقصودة بعد حفظ Backup خارج VPS. يمكنك تمرير النطاقين مباشرة عبر سطر الأوامر:
 
 ```bash
-curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
 ```
 
 استبدل `panel.example.com` و`reality.example.com` بنطاقيك. سيستمر اختيار الميزات الاختيارية تفاعليًا أثناء التثبيت.
