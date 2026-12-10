@@ -176,7 +176,7 @@ Indica un segundo dominio para REALITY. Los registros DNS de ambos dominios debe
 **Advertencia:** ejecutar el script con parámetros de instalación inicia Installation directamente, sin pasar por la selección de idioma ni el menú principal. Úsalo solo en un VPS limpio o para una reinstalación deliberada tras guardar un Backup fuera del VPS. Puedes indicar ambos dominios en la línea de comandos:
 
 ```bash
-curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
 ```
 
 Sustituye `panel.example.com` y `reality.example.com` por tus propios dominios. Las funciones opcionales se seguirán eligiendo de forma interactiva.
