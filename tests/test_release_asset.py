@@ -387,4 +387,35 @@ printf '%s|%s|%s' "$PROJECT_SOURCE_SHA" "$PROJECT_REF" "$MANAGER_VERSION"
                 self.assertEqual(before,{p.name:p.read_bytes() for p in f.api_assets.iterdir()})
 
 
+    def test_project_owned_download_sources_and_readme_commands_use_fork(self):
+        installer = (ROOT/'x-ui-latest.sh').read_text()
+        expected = 'https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/'
+        self.assertIn(f'GITHUB_RAW="{expected}${{PROJECT_REF}}"', installer)
+        self.assertIn('https://codeload.github.com/SibMan54/3x-ui-auto-nginx/tar.gz/$PROJECT_SOURCE_SHA', installer)
+        self.assertIn('https://api.github.com/repos/SibMan54/3x-ui-auto-nginx/commits/$revision', installer)
+        self.assertNotIn('raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/', installer)
+        self.assertNotIn('codeload.github.com/xPROMSx/3x-ui-auto-nginx/', installer)
+        self.assertNotIn('api.github.com/repos/xPROMSx/3x-ui-auto-nginx/', installer)
+
+        builder = (ROOT/'tools/prepare_release.py').read_text()
+        self.assertIn('raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/', builder)
+        self.assertNotIn('raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/', builder)
+
+        for name in ('README.md', 'README_EN.md', 'README_AR.md', 'README_ES.md',
+                     'README_FA.md', 'README_TR.md', 'README_ZH_CN.md'):
+            readme = (ROOT/name).read_text()
+            with self.subTest(readme=name):
+                self.assertNotIn('github.com/xPROMSx/3x-ui-auto-nginx/releases', readme)
+                self.assertNotIn('raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/', readme)
+                self.assertNotIn('github.com/xPROMSx/3x-ui-auto-nginx/issues', readme)
+                self.assertIn('github.com/SibMan54/3x-ui-auto-nginx/releases', readme)
+                self.assertIn('raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh', readme)
+
+        # The independent Telegram Web Proxy project and upstream components
+        # are intentionally not redirected to this repository.
+        self.assertIn('https://raw.githubusercontent.com/xPROMSx/telegram-web-proxy-manager/', installer)
+        self.assertIn('https://github.com/MHSanaei/3x-ui/releases/download/', installer)
+        self.assertIn('https://github.com/AdguardTeam/AdGuardHome/releases/download/', installer)
+
+
 if __name__ == '__main__': unittest.main()
