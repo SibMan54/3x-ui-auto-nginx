@@ -19,8 +19,8 @@
 [![Documentation](https://img.shields.io/badge/DOCUMENTATION-7046A8?style=for-the-badge)](https://xpromsx.github.io/3x-ui-auto-nginx/en/)
 [![Support project](https://img.shields.io/badge/SUPPORT_PROJECT-EA4AAA?style=for-the-badge)](#support-development)
 
-[![Releases](https://img.shields.io/github/v/release/xPROMSx/3x-ui-auto-nginx)](https://github.com/xPROMSx/3x-ui-auto-nginx/releases)
-[![Downloads](https://img.shields.io/github/downloads/xPROMSx/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/xPROMSx/3x-ui-auto-nginx/releases)
+[![Releases](https://img.shields.io/github/v/release/xPROMSx/3x-ui-auto-nginx)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
+[![Downloads](https://img.shields.io/github/downloads/xPROMSx/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](#technical-details)
 [![Debian](https://img.shields.io/badge/Debian-13-A81D33?logo=debian&logoColor=white)](#technical-details)
 
@@ -84,7 +84,7 @@
 | Connect two VPS instances in a chain | [Cascade](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
 | Run your own Telegram proxy | [Telegram WEB proxy](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/) |
 
-[All guides and tutorials](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/) · [Latest release](https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest)
+[All guides and tutorials](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/) · [Latest release](https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest)
 
 <a id="installation"></a>
 <a id="-quick-start"></a>
@@ -108,7 +108,7 @@ Run **on the VPS as root**:
 <a id="download-manager"></a>
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Choose your language (**1 - English**) and select **1 - Installation** if the VPS is clean. Once installation finishes, save the panel credentials and subscription link, connect from your device and check internet access.
@@ -127,7 +127,7 @@ The menu lets you install and update the project, change domains, create or rest
 The `main` branch contains an alpha version of the project. Installing it is not recommended. For ordinary installation, use the stable release from the main command above.
 
 ```bash
-curl -fSL https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 </details>
@@ -169,7 +169,7 @@ A separate domain for the REALITY connection. Both domains must point to the VPS
 **Warning:** launching with arguments starts Installation immediately. Do not do this on a working VPS without preparing for reinstallation and saving a Backup outside the VPS. On a clean VPS, you can supply the domains in advance:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
 ```
 
 Replace the examples with your own domains. The language selection and main menu are skipped; the remaining prompts are interactive.
@@ -273,7 +273,7 @@ For compatible installations from v3.0.0 onward, download the **latest stable ma
 **On the working VPS as root** (run `sudo -i` first if needed):
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Choose **1 - English → 7 - Update**, read the warning and confirm with `y`. `SUCCESS` means the update completed; `UP TO DATE` means no update was required. Check the panel and a real connection, and save the created archive outside the VPS. If you see `ROLLBACK UNVERIFIED`, do not reinstall or delete recovery files: follow the [error recovery guide](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#update-error).
@@ -537,12 +537,12 @@ If Chrome, Edge or Brave on Windows 11 displays country codes (`FI`, `DE`, `US`)
 
 [Support the project on our English website](https://xpromsx.github.io/3x-ui-auto-nginx/en/support/).
 
-If you cannot contribute financially right now, [give the project a star](https://github.com/xPROMSx/3x-ui-auto-nginx), share it or report a bug. Thank you to everyone who helps develop 3X-UI AUTO NGINX.
+If you cannot contribute financially right now, [give the project a star](https://github.com/SibMan54/3x-ui-auto-nginx), share it or report a bug. Thank you to everyone who helps develop 3X-UI AUTO NGINX.
 
 <div align="center">
 
 **Two domains. A few minutes. Your own 3x-ui / Xray server.**
 
-[Installation](#installation) · [Update](#installation-vs-update) · [Documentation](https://xpromsx.github.io/3x-ui-auto-nginx/en/) · [Releases](https://github.com/xPROMSx/3x-ui-auto-nginx/releases) · [Issues](https://github.com/xPROMSx/3x-ui-auto-nginx/issues)
+[Installation](#installation) · [Update](#installation-vs-update) · [Documentation](https://xpromsx.github.io/3x-ui-auto-nginx/en/) · [Releases](https://github.com/SibMan54/3x-ui-auto-nginx/releases) · [Issues](https://github.com/SibMan54/3x-ui-auto-nginx/issues)
 
 </div>
