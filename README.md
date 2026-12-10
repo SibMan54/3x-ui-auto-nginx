@@ -109,7 +109,7 @@
 <a id="download-manager"></a>
 
 ```bash
-curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Выберите язык (**2 - Русский**) и **1 - Установка**, если VPS чистый. После завершения сохраните данные панели и ссылку подписки, подключитесь с устройства и проверьте доступ к интернету.
@@ -171,7 +171,7 @@ curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-
 **Внимание:** запуск с параметрами сразу начинает установку. На работающем VPS не используйте его без подготовки к переустановке и Backup вне VPS. На чистом VPS можно передать домены заранее:
 
 ```bash
-curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
 ```
 
 Замените примеры своими доменами. Выбор языка и главное меню пропускаются; остальные вопросы остаются интерактивными.
@@ -276,7 +276,7 @@ AmneziaWG 3.1 использует UDP/8443. Правило UFW добавляе
 **На работающем VPS от root** (при необходимости сначала `sudo -i`):
 
 ```bash
-curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Выберите **2 - Русский → 7 - Обновление**, прочитайте предупреждение и подтвердите `y`. `SUCCESS` означает успешное обновление, `UP TO DATE` - обновление не требуется. Проверьте панель и реальное подключение, сохраните созданный архив вне VPS. При `ROLLBACK UNVERIFIED` не переустанавливайте проект и не удаляйте файлы восстановления: следуйте [инструкции при ошибке](https://xpromsx.github.io/3x-ui-auto-nginx/guides/update/#update-error).
