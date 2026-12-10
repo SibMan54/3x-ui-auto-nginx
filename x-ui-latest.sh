@@ -225,7 +225,7 @@ configure_project_source() {
         msg_err 'Invalid XUI_AUTO_REF: use main, an exact 40-hex commit SHA, or a stable vMAJOR.MINOR.PATCH tag.'
         return 1
     fi
-    GITHUB_RAW="https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/${PROJECT_REF}"
+    GITHUB_RAW="https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/${PROJECT_REF}"
 }
 # Validation is local only; source/import performs no operation.
 configure_project_source || return 1 2>/dev/null || exit 1
@@ -1934,7 +1934,7 @@ preflight_cover_sites() {
     [[ -n ${PROJECT_SOURCE_SHA:-} && $PROJECT_SOURCE_SHA == "${PROJECT_REF:-}" ]] || pin_project_source || return 1
     local archive="$PANEL_STAGE/cover-source.tar.gz"
     curl -q -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 120 \
-        "https://codeload.github.com/xPROMSx/3x-ui-auto-nginx/tar.gz/$PROJECT_SOURCE_SHA" -o "$archive" || return 1
+        "https://codeload.github.com/SibMan54/3x-ui-auto-nginx/tar.gz/$PROJECT_SOURCE_SHA" -o "$archive" || return 1
     python3 - "$archive" "$PANEL_STAGE/cover-source" "$PROJECT_SOURCE_SHA" <<'PYCOVER' || return 1
 import ast, pathlib, sys, tarfile
 archive, target, sha = sys.argv[1:]
@@ -3994,7 +3994,7 @@ PYSTATE
 pin_project_source() {
     local revision=$PROJECT_REF temporary response mode=${1:-}
     if [[ ! "$revision" =~ ^[a-fA-F0-9]{40}$ ]]; then
-        if ! response=$(curl -q -fsSL --connect-timeout 10 --max-time 30 "https://api.github.com/repos/xPROMSx/3x-ui-auto-nginx/commits/$revision"); then
+        if ! response=$(curl -q -fsSL --connect-timeout 10 --max-time 30 "https://api.github.com/repos/SibMan54/3x-ui-auto-nginx/commits/$revision"); then
             [[ $mode != update ]] || update_fail "$(ui_text 'Cannot fetch the selected revision from GitHub.' 'Не удалось получить выбранную ревизию из GitHub.')" 2>&3
             return 69
         fi
@@ -5296,7 +5296,7 @@ PYCOMPAT
         exit 1
     fi
     curl -q -fsL --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 120 \
-        "https://codeload.github.com/xPROMSx/3x-ui-auto-nginx/tar.gz/$PROJECT_SOURCE_SHA" -o "$stage/source.tar.gz" || {
+        "https://codeload.github.com/SibMan54/3x-ui-auto-nginx/tar.gz/$PROJECT_SOURCE_SHA" -o "$stage/source.tar.gz" || {
         status=$?
         rm -rf -- "$stage"
         update_fail "$(ui_text 'Cannot download the project archive for SHA %s (curl exit %d).' 'Не удалось загрузить архив проекта для SHA %s (код curl %d).' "$PROJECT_SOURCE_SHA" "$status")"
