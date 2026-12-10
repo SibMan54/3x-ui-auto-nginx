@@ -83,7 +83,7 @@ whoami
 **На чистом VPS от root**:
 
 ```bash
-curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Команда скачивает скрипт **последнего стабильного релиза**, затем запускает его. Если загрузка не удалась, установка не начнётся.
@@ -180,7 +180,7 @@ reboot
 **На VPS от root** скачай и открой менеджер:
 
 ```bash
-curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Выбери русский язык. Не выбирай пункт «1. Установка» на работающем сервере.
