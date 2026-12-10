@@ -17,15 +17,15 @@
 
 [![安装](https://img.shields.io/badge/%E5%AE%89%E8%A3%85-F57833?style=for-the-badge)](#installation)
 [![更新](https://img.shields.io/badge/%E6%9B%B4%E6%96%B0-356FA8?style=for-the-badge)](#installation-vs-update)
-[![文档](https://img.shields.io/badge/%E6%96%87%E6%A1%A3-7046A8?style=for-the-badge)](https://xpromsx.github.io/3x-ui-auto-nginx/en/)
+[![文档](https://img.shields.io/badge/%E6%96%87%E6%A1%A3-7046A8?style=for-the-badge)](https://sibman54.github.io/3x-ui-auto-nginx/en/)
 [![支持项目](https://img.shields.io/badge/%E6%94%AF%E6%8C%81%E9%A1%B9%E7%9B%AE-EA4AAA?style=for-the-badge)](#support-development)
 
-[![Releases](https://img.shields.io/github/v/release/xPROMSx/3x-ui-auto-nginx)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
-[![Downloads](https://img.shields.io/github/downloads/xPROMSx/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
+[![Releases](https://img.shields.io/github/v/release/SibMan54/3x-ui-auto-nginx)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
+[![Downloads](https://img.shields.io/github/downloads/SibMan54/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](#technical-details)
 [![Debian](https://img.shields.io/badge/Debian-13-A81D33?logo=debian&logoColor=white)](#technical-details)
 
-[📣 Telegram 频道](https://t.me/promsdev) · [📚 项目与 3x-ui 的全部指南](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/)
+[📣 Telegram 频道](https://t.me/promsdev) · [📚 项目与 3x-ui 的全部指南](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/)
 
 </div>
 
@@ -37,7 +37,7 @@
 > - 更新已运行的服务器时，请选择 **7 — Update**，不要选择 Installation。确认后，Installation 会替换原有的受管理数据。
 > - 请通过项目管理器更新 3x-ui。不需要的预配置入站请禁用，不要删除或重建，并保留关联的受管理 Host 记录。
 >
-> [可以手动修改的内容](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#manual-changes) · [更新指南](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/)
+> [可以手动修改的内容](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#manual-changes) · [更新指南](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/)
 
 <a id="-why-this-project"></a>
 <a id="why-this-project"></a>
@@ -46,14 +46,14 @@
 
 <div align="center">
 
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/start/"><img src="docs-site/assets/readme/install-en.png" alt="首次安装项目" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/start/"><img src="docs-site/assets/readme/install-en.png" alt="首次安装项目" width="400"></a>
 <a href="#cover-sites"><img src="docs-site/assets/readme/web-en.png" alt="🌐 伪装网站与 HTTP/3" width="400"></a>
 
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/cascade/"><img src="docs-site/assets/readme/cascade-en.png" alt="级联" width="400"></a>
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/security/"><img src="docs-site/assets/readme/security-en.png" alt="VPS 安全指南" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/guides/cascade/"><img src="docs-site/assets/readme/cascade-en.png" alt="级联" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/guides/security/"><img src="docs-site/assets/readme/security-en.png" alt="VPS 安全指南" width="400"></a>
 
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/"><img src="docs-site/assets/readme/backup-en.png" alt="备份、恢复与客户端" width="400"></a>
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/"><img src="docs-site/assets/readme/dns-en.png" alt="AdGuard Home 与个人 DNS" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/"><img src="docs-site/assets/readme/backup-en.png" alt="备份、恢复与客户端" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/"><img src="docs-site/assets/readme/dns-en.png" alt="AdGuard Home 与个人 DNS" width="400"></a>
 
 </div>
 
@@ -78,14 +78,14 @@
 
 | 目标 | 指南 |
 | --- | --- |
-| 首次安装项目 | [入门指南](https://xpromsx.github.io/3x-ui-auto-nginx/en/start/) |
-| 更新或迁移到新版本 | [更新指南](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/) |
-| 备份或迁移数据 | [备份、恢复与客户端](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/) |
-| 配置个人 DNS 和 Happ DoH | [AdGuard Home 与个人 DNS](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/#happ-doh) |
-| 连接两台 VPS | [级联](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
-| 搭建自己的 Telegram 代理 | [Telegram WEB 代理](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/) |
+| 首次安装项目 | [入门指南](https://sibman54.github.io/3x-ui-auto-nginx/en/start/) |
+| 更新或迁移到新版本 | [更新指南](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/) |
+| 备份或迁移数据 | [备份、恢复与客户端](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/) |
+| 配置个人 DNS 和 Happ DoH | [AdGuard Home 与个人 DNS](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/#happ-doh) |
+| 连接两台 VPS | [级联](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
+| 搭建自己的 Telegram 代理 | [Telegram WEB 代理](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/) |
 
-[所有英文指南](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/) · [最新版本](https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest)
+[所有英文指南](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/) · [最新版本](https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest)
 
 <a id="installation"></a>
 <a id="-quick-start"></a>
@@ -99,10 +99,10 @@
 - 入站 TCP/80、TCP/443 和 UDP/443 可访问；仅 DoT 需要 TCP/853。
 - 具有 root 权限的 SSH 访问；使用普通 sudo 用户登录时先在 VPS 执行 `sudo -i`。
 
-如果这是你的第一台服务器，请先阅读分步安装指南，包括域名准备和首次连接测试。 [入门指南](https://xpromsx.github.io/3x-ui-auto-nginx/en/start/).
+如果这是你的第一台服务器，请先阅读分步安装指南，包括域名准备和首次连接测试。 [入门指南](https://sibman54.github.io/3x-ui-auto-nginx/en/start/).
 
 > [!CAUTION]
-> 在运行中的 VPS 上，**1 - Installation** 仅用于有意重装：确认后会删除旧的受管理配置。兼容的 v3.0.0 及以上安装请使用 Update；否则先将 Backup 保存到 VPS 之外，再按全新安装与客户端迁移指南操作。 [全新安装与客户端恢复](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall).
+> 在运行中的 VPS 上，**1 - Installation** 仅用于有意重装：确认后会删除旧的受管理配置。兼容的 v3.0.0 及以上安装请使用 Update；否则先将 Backup 保存到 VPS 之外，再按全新安装与客户端迁移指南操作。 [全新安装与客户端恢复](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall).
 >
 > 如果发现已有安装，脚本会警告将删除所管理的数据，并要求准确输入 **YES**。重装将替换 3X-UI 数据库及 nginx 配置。此外：
 > - 如果之前安装了 XTLS Vision，但本次不再选择，或改用其他域名，安装器会删除此前由它创建的旧 Vision 域名证书，并在要求输入 YES 之前警告；
@@ -115,7 +115,7 @@
 <a id="download-manager"></a>
 
 ```bash
-curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 选择 **1 — English**进入主菜单。全新 VPS 请选择 **1 — Installation**。安装完成后，妥善保存面板凭据和订阅 URL，将订阅添加到客户端应用并测试连接。
@@ -155,7 +155,7 @@ curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-
 | 6 | AdGuard Home | `N` 不需要个人 DNS 时 |
 | 7 | 客户端和订阅 | `Y` 首次安装，迁移客户端时选 `N` |
 
-[入门指南](https://xpromsx.github.io/3x-ui-auto-nginx/en/start/)
+[入门指南](https://sibman54.github.io/3x-ui-auto-nginx/en/start/)
 
 <details>
 <summary><strong>域名、启动参数和额外选项</strong></summary>
@@ -194,7 +194,7 @@ curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-
 
 **注意：** 此选项不会关闭 SSH 密码登录，也不能替代日常服务器管理。建议先配置 SSH 密钥登录，确认可正常使用后再自行关闭密码认证。
 
-[VPS 安全设置](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/security/)
+[VPS 安全设置](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/security/)
 
 ### 4. 🧩 额外连接
 
@@ -256,7 +256,7 @@ curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-
 
 这些规则会追加到路由列表末尾，前面的规则仍具有更高优先级。这不是独立的客户端连接配置，也不是整个系统的 VPN：路由只在 Xray 内生效。
 
-[连接、nginx 与 WARP](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/connections/)
+[连接、nginx 与 WARP](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/connections/)
 
 <a id="7--adguard-home--dns-over-https"></a>
 <a id="6--adguard-home--dns-over-https"></a>
@@ -275,7 +275,7 @@ AdGuard Home 与 VPS 的系统 DNS 相互独立。安装它不会自动将 VPS�
 
 [ClientID](https://adguard-dns.io/kb/adguard-home/clients/#clientid) 是可选项，可用于区分设备、设置独立规则和限制访问，尤其适合仍使用可预测的 `/dns-query` 路径的旧安装。创建具有长随机标识的持久客户端；若需限制访问，在 **Settings → DNS settings → Access settings → Allowed clients** 中加入这些标识，并保留其他必要条目。
 
-[AdGuard Home 与个人 DNS](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/)
+[AdGuard Home 与个人 DNS](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/)
 
 #### 6.1. DNS-over-TLS (DoT)
 
@@ -286,7 +286,7 @@ DoT 主要用于 Android 的“私人 DNS”，该设置仅接收主机名。若
 - DoT 查询在 AdGuard Home 日志中显示为 `127.0.0.1`，因为 Nginx 在同一服务器上进行本地转发。因此无法在日志中区分各个 DoT 设备。
 - 若设置了允许客户端列表，请加入 `127.0.0.1` 以保持 DoT 正常工作；参见上方 ClientID 说明。
 
-[配置或关闭 DoT](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/#device-dot)
+[配置或关闭 DoT](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/#device-dot)
 
 <a id="7--自动创建客户端和订阅"></a>
 
@@ -321,14 +321,14 @@ DoT 主要用于 Android 的“私人 DNS”，该设置仅接收主机名。若
 **兼容的 v3.0.0 及更高版本：** 即使 VPS 已有脚本，也请下载当前稳定版管理器。管理器会检查兼容性，在修改前创建并验证 Backup v3，更新受管理的配置及需要升级的旧组件。客户端、订阅、密钥、面板设置、级联和路由规则均会保留。
 
 > [!CAUTION]
-> **保持与 Update 的兼容性。** 不需要的预配置入站请禁用，不要删除或重新创建，也不要删除其受管理的 Host 记录。可以添加自己的入站。建议通过项目更新 3x-ui；如果面板版本高于已下载管理器验证的版本，Update 会拒绝更新。如果当前稳定版管理器已支持安装的面板版本，则会保留该面板，无需降级。支持手动更新 Xray：Update 会保留相同或更新的内核，并升级较旧的内核。建议使用已验证面板自带的内核，其他版本可能影响面板功能或连接。手动修改前请先备份。[详情](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#manual-changes)。
+> **保持与 Update 的兼容性。** 不需要的预配置入站请禁用，不要删除或重新创建，也不要删除其受管理的 Host 记录。可以添加自己的入站。建议通过项目更新 3x-ui；如果面板版本高于已下载管理器验证的版本，Update 会拒绝更新。如果当前稳定版管理器已支持安装的面板版本，则会保留该面板，无需降级。支持手动更新 Xray：Update 会保留相同或更新的内核，并升级较旧的内核。建议使用已验证面板自带的内核，其他版本可能影响面板功能或连接。手动修改前请先备份。[详情](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#manual-changes)。
 
-**[就地更新分步指南](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#why-no-update)**
+**[就地更新分步指南](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#why-no-update)**
 
 在运行中的 VPS 上以 root 身份执行（如有需要，先运行 `sudo -i`）：
 
 ```bash
-curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 选择 **1 — English → 7 — Update**，阅读警告并输入 `y` 确认。
@@ -337,7 +337,7 @@ curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-
 
 Update 需要兼容的安装（`update_contract=1`），不会补装此前未选择的安装选项。更新失败时请查看错误及回滚结果。如果出现 `ROLLBACK UNVERIFIED`，请停止操作，保留备份和恢复文件，不要重装。
 
-[更新错误处理指南](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#update-error)
+[更新错误处理指南](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#update-error)
 
 <a id="update-from-2x"></a>
 
@@ -352,9 +352,9 @@ Update 需要兼容的安装（`update_contract=1`），不会补装此前未选
 
 完整 Restore 用于恢复归档中的配置，并非升级项目。
 
-**[全新安装与客户端恢复](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall)**
+**[全新安装与客户端恢复](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall)**
 
-[完整恢复](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#full-restore)
+[完整恢复](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#full-restore)
 
 请通过项目的 Update 获取经过验证的组件版本。较新的面板可能阻止 Update，但相同或更新的 Xray 内核会保留。nginx、Linux 内核及其他系统软件包请使用操作系统工具单独更新。
 
@@ -393,7 +393,7 @@ REALITY、XHTTP 和 Hysteria2 安装后即可使用。其他连接只有在第 4
 
 可以在安装时或之后在面板中创建客户端。AmneziaWG 客户端需单独创建。兼容性取决于客户端程序与版本，CDN XHTTP 还受到 CDN 服务商设置限制。
 
-[连接、nginx 与 WARP](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/connections/)
+[连接、nginx 与 WARP](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/connections/)
 
 <a id="subscriptions"></a>
 
@@ -409,7 +409,7 @@ REALITY、XHTTP 和 Hysteria2 安装后即可使用。其他连接只有在第 4
 
 **移除旧连接前：** 检查主面板的订阅更新间隔，以及客户端应用是否启用了自动更新。先添加新连接，确认客户端已下载且可正常使用，再解除旧入站的绑定。节点管理与级联路由是不同功能。请通过项目管理器更新各台面板，不要在 Nodes 页面更新。
 
-[分步指南](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/nodes/) · [3x-ui 多节点文档（英语）](https://github.com/MHSanaei/3x-ui/blob/v3.12.0/docs/content/docs/en/operations/multi-node.mdx).
+[分步指南](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/nodes/) · [3x-ui 多节点文档（英语）](https://github.com/MHSanaei/3x-ui/blob/v3.12.0/docs/content/docs/en/operations/multi-node.mdx).
 
 <a id="change-domains"></a>
 
@@ -421,7 +421,7 @@ REALITY、XHTTP 和 Hysteria2 安装后即可使用。其他连接只有在第 4
 
 仅支持能够明确识别的项目安装，包括兼容的 v2.1.7 安装。如果出现错误，**请勿删除备份或恢复数据**。若出现 `ROLLBACK_UNVERIFIED`，请停止操作并保留诊断信息。[详情、限制和恢复说明](docs/MANAGER.md#change-domains)。
 
-[更换域名分步指南](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/domains/)
+[更换域名分步指南](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/domains/)
 
 <a id="backup--restore"></a>
 
@@ -439,9 +439,9 @@ Backup v3 归档位于 `/var/backups/x-ui/`。请在 VPS 之外保存副本，�
 
 | 目标 | 指南 |
 | --- | --- |
-| 创建并下载备份 | [创建备份](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#create-backup) |
-| 恢复旧状态或迁移整个环境 | [完整恢复](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#full-restore) |
-| 在全新安装中保留客户端与订阅路径 | [迁移客户端](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#import-clients) |
+| 创建并下载备份 | [创建备份](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#create-backup) |
+| 恢复旧状态或迁移整个环境 | [完整恢复](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#full-restore) |
+| 在全新安装中保留客户端与订阅路径 | [迁移客户端](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#import-clients) |
 
 <a id="recovery-on-a-new-vps"></a>
 
@@ -495,7 +495,7 @@ x-ui-backup extract /path/to/archive.tar.gz ./recovered-backup
 
 若电子邮件地址或订阅标识冲突，会保留现有记录并跳过归档中的客户端。订阅标识为空或在归档中被多条记录共用时也会跳过。`PARTIAL` 表示订阅路径已应用，但有客户端被跳过、记录不完整或验证未能确认连接正常。请在 3x-ui 中检查客户端、限额、到期时间及连接。
 
-[迁移客户端](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#import-clients) · [从 2.x 迁移](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall)
+[迁移客户端](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#import-clients) · [从 2.x 迁移](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall)
 
 <a id="cascade"></a>
 
@@ -521,10 +521,10 @@ x-ui-backup extract /path/to/archive.tar.gz ./recovered-backup
 
 | 目标 | 指南 |
 | --- | --- |
-| 连接两台 VPS | [级联](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
-| 通过 REALITY 或 XHTTP 添加出站服务器 | [通过 REALITY 或 XHTTP 添加出站服务器](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/import-reality/) |
-| 为网站、客户端和入站选择路由 | [为网站、客户端和入站选择路由](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/routing/) |
-| 故障时切换到备用出口 | [故障时切换到备用出口](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/balancer/) |
+| 连接两台 VPS | [级联](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
+| 通过 REALITY 或 XHTTP 添加出站服务器 | [通过 REALITY 或 XHTTP 添加出站服务器](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/import-reality/) |
+| 为网站、客户端和入站选择路由 | [为网站、客户端和入站选择路由](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/routing/) |
+| 故障时切换到备用出口 | [故障时切换到备用出口](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/balancer/) |
 
 <details>
 <summary><strong>如何配置级联、检查状态和断开连接</strong></summary>
@@ -578,7 +578,7 @@ x-ui-backup extract /path/to/archive.tar.gz ./recovered-backup
 
 ### 4. 断开级联
 
-先在入口 VPS 上通过 **5 — Cascade → 4 — Disable** 禁用入口角色。只有其他入口服务器不再使用出口客户端时，才删除它。如果负载均衡器依赖 `cascade-exit`，请先按[负载均衡器指南](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/balancer/)解除依赖。
+先在入口 VPS 上通过 **5 — Cascade → 4 — Disable** 禁用入口角色。只有其他入口服务器不再使用出口客户端时，才删除它。如果负载均衡器依赖 `cascade-exit`，请先按[负载均衡器指南](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/balancer/)解除依赖。
 
 **在入口服务器上，**管理器会询问是否删除 `cascade-exit` 以及三条 `CASCADE` 规则。其他连接和面板规则保留。
 
@@ -608,10 +608,10 @@ Backup v3 会保存级联设置。在入口服务器恢复备份后，级联配�
 
 **注意：** 请妥善保护服务器登录方式。建议使用 SSH 密钥，确认密钥登录正常后再关闭密码认证。安装程序不会自动关闭密码登录。
 
-[VPS 安全指南](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/security/)
+[VPS 安全指南](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/security/)
 
-- [设置 SSH 密钥](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/ssh-keys/)
-- [禁用 SSH 密码登录](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/ssh-password/)
+- [设置 SSH 密钥](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/ssh-keys/)
+- [禁用 SSH 密码登录](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/ssh-password/)
 
 ### 个人 DNS
 
@@ -623,7 +623,7 @@ AdGuard Home 与 VPS 的系统 DNS 相互独立。安装它不会自动将 VPS�
 
 **DoT 与允许客户端列表：**DoT 不传递 ClientID。如果同时使用列表与 DoT，请加入 `127.0.0.1`，否则 DoT 将停止响应。这意味着知道服务器地址的人均可使用 DoT。
 
-[配置个人 DNS 和 Android 私人 DNS](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/) · [Happ 中的 DoH](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/#happ-doh)
+[配置个人 DNS 和 Android 私人 DNS](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/) · [Happ 中的 DoH](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/#happ-doh)
 
 <a id="telegram-web-proxy-manager"></a>
 
@@ -639,8 +639,8 @@ Telegram Web Proxy Manager 可安装在 Ubuntu 24.04 和 26.04 上。
 
 TWPM 使用 Telemt、真实 HTTPS、独立域名及同一 Nginx 实例。也可以配置 SOCKS5，通过现有级联转发其出站流量。请单独备份 TWPM，其数据不包含在本项目的 Backup v3 中。
 
-- [普通 VPS 安装](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/#direct-install)
-- [俄罗斯 VPS 安装并通过境外服务器出站](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/#cascade-socks)
+- [普通 VPS 安装](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/#direct-install)
+- [俄罗斯 VPS 安装并通过境外服务器出站](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/#cascade-socks)
 
 <a id="-technical-details-and-compatibility"></a>
 <a id="technical-details-and-compatibility"></a>
@@ -669,7 +669,7 @@ xPROMSx 贡献者原创的开发内容和修改部分以 [GNU GPL-3.0-only](LICE
 
 **如果你想使用我们的代码。** 只是安装和使用本项目，无需额外操作，项目仍然免费。如果你发布自己的版本，或把我们的代码用于其他项目，请在 README 中保留 `© xPROMSx · github.com/xPROMSx/3x-ui-auto-nginx` 署名；如果你的项目有交互式安装程序，也要在启动界面或主菜单中显示这行署名。请明确说明你的版本经过修改，不要把我们的工作说成自己的。完整条款见 [docs/NOTICE.md](docs/NOTICE.md)。
 
-如需传播、翻译或改编我们的文章，请阅读 [项目资料使用条款](https://xpromsx.github.io/3x-ui-auto-nginx/en/terms/).
+如需传播、翻译或改编我们的文章，请阅读 [项目资料使用条款](https://sibman54.github.io/3x-ui-auto-nginx/en/terms/).
 
 <a id="windows-flag-emojis"></a>
 
@@ -700,7 +700,7 @@ Tribute 支持 Visa 和 Mastercard；CloudTips 是俄罗斯银行用户的备选
 - **🇷🇺 俄罗斯:** [通过 SBP / Mir 支持（银行应用）](https://pay.cloudtips.ru/p/9f240c8b)
 - **加密货币:** [USDT, USDC, GRAM, Bitcoin](docs/SUPPORT_ZH_CN.md#cryptocurrency).
 
-[在英文网站支持项目](https://xpromsx.github.io/3x-ui-auto-nginx/en/support/)
+[在英文网站支持项目](https://sibman54.github.io/3x-ui-auto-nginx/en/support/)
 
 ⭐ 如果这个安装脚本对你有帮助，欢迎在 [GitHub 上点个 Star](https://github.com/SibMan54/3x-ui-auto-nginx)，让更多人发现它。
 
@@ -708,6 +708,6 @@ Tribute 支持 Visa 和 Mastercard；CloudTips 是俄罗斯银行用户的备选
 
 **两个域名，几分钟，搭建自己的 3x-ui / Xray 服务器。**
 
-[安装](#installation) · [更新](#installation-vs-update) · [文档](https://xpromsx.github.io/3x-ui-auto-nginx/en/) · [发布版本](https://github.com/SibMan54/3x-ui-auto-nginx/releases) · [问题反馈](https://github.com/SibMan54/3x-ui-auto-nginx/issues)
+[安装](#installation) · [更新](#installation-vs-update) · [文档](https://sibman54.github.io/3x-ui-auto-nginx/en/) · [发布版本](https://github.com/SibMan54/3x-ui-auto-nginx/releases) · [问题反馈](https://github.com/SibMan54/3x-ui-auto-nginx/issues)
 
 </div>
