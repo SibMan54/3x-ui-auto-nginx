@@ -20,8 +20,8 @@
 [![文档](https://img.shields.io/badge/%E6%96%87%E6%A1%A3-7046A8?style=for-the-badge)](https://xpromsx.github.io/3x-ui-auto-nginx/en/)
 [![支持项目](https://img.shields.io/badge/%E6%94%AF%E6%8C%81%E9%A1%B9%E7%9B%AE-EA4AAA?style=for-the-badge)](#support-development)
 
-[![Releases](https://img.shields.io/github/v/release/xPROMSx/3x-ui-auto-nginx)](https://github.com/xPROMSx/3x-ui-auto-nginx/releases)
-[![Downloads](https://img.shields.io/github/downloads/xPROMSx/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/xPROMSx/3x-ui-auto-nginx/releases)
+[![Releases](https://img.shields.io/github/v/release/xPROMSx/3x-ui-auto-nginx)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
+[![Downloads](https://img.shields.io/github/downloads/xPROMSx/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](#technical-details)
 [![Debian](https://img.shields.io/badge/Debian-13-A81D33?logo=debian&logoColor=white)](#technical-details)
 
@@ -85,7 +85,7 @@
 | 连接两台 VPS | [级联](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
 | 搭建自己的 Telegram 代理 | [Telegram WEB 代理](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/) |
 
-[所有英文指南](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/) · [最新版本](https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest)
+[所有英文指南](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/) · [最新版本](https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest)
 
 <a id="installation"></a>
 <a id="-quick-start"></a>
@@ -115,7 +115,7 @@
 <a id="download-manager"></a>
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 选择 **1 — English**进入主菜单。全新 VPS 请选择 **1 — Installation**。安装完成后，妥善保存面板凭据和订阅 URL，将订阅添加到客户端应用并测试连接。
@@ -134,7 +134,7 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 **`main` 分支包含项目的 Alpha 测试版。** 不建议安装。请使用上方主命令安装稳定版本。
 
 ```bash
-curl -fSL https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 </details>
@@ -176,7 +176,7 @@ curl -fSL https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/main/x-ui-l
 **警告：** 携带安装参数运行脚本会直接开始 Installation，跳过语言选择和主菜单。仅用于全新 VPS，或在将 Backup 保存到 VPS 之外后有意重装。可以直接传入两个域名：
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
 ```
 
 将 `panel.example.com` 和 `reality.example.com` 替换为自己的域名。其他可选功能仍需在安装过程中选择。
@@ -328,7 +328,7 @@ DoT 主要用于 Android 的“私人 DNS”，该设置仅接收主机名。若
 在运行中的 VPS 上以 root 身份执行（如有需要，先运行 `sudo -i`）：
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 选择 **1 — English → 7 — Update**，阅读警告并输入 `y` 确认。
@@ -702,12 +702,12 @@ Tribute 支持 Visa 和 Mastercard；CloudTips 是俄罗斯银行用户的备选
 
 [在英文网站支持项目](https://xpromsx.github.io/3x-ui-auto-nginx/en/support/)
 
-⭐ 如果这个安装脚本对你有帮助，欢迎在 [GitHub 上点个 Star](https://github.com/xPROMSx/3x-ui-auto-nginx)，让更多人发现它。
+⭐ 如果这个安装脚本对你有帮助，欢迎在 [GitHub 上点个 Star](https://github.com/SibMan54/3x-ui-auto-nginx)，让更多人发现它。
 
 <div align="center">
 
 **两个域名，几分钟，搭建自己的 3x-ui / Xray 服务器。**
 
-[安装](#installation) · [更新](#installation-vs-update) · [文档](https://xpromsx.github.io/3x-ui-auto-nginx/en/) · [发布版本](https://github.com/xPROMSx/3x-ui-auto-nginx/releases) · [问题反馈](https://github.com/xPROMSx/3x-ui-auto-nginx/issues)
+[安装](#installation) · [更新](#installation-vs-update) · [文档](https://xpromsx.github.io/3x-ui-auto-nginx/en/) · [发布版本](https://github.com/SibMan54/3x-ui-auto-nginx/releases) · [问题反馈](https://github.com/SibMan54/3x-ui-auto-nginx/issues)
 
 </div>
