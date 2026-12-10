@@ -281,7 +281,7 @@ XKeen также входит в число решений, которые мы 
 Управляй собственным сервером, выбирай удобные приложения и используй современные возможности Xray без привязки к конкретному VPN-сервису.
 
 [Установить свой сервер](../start.md){ .md-button .md-button--primary }
-[Проект на GitHub](https://github.com/xPROMSx/3x-ui-auto-nginx){ .md-button target="_blank" rel="noopener noreferrer" }
+[Проект на GitHub](https://github.com/SibMan54/3x-ui-auto-nginx){ .md-button target="_blank" rel="noopener noreferrer" }
 
 Если тебе достаточно REALITY Vision и XHTTP, а веб-панель не нужна, [XRAY AUTO LITE](xray-auto-lite.md) тоже позволяет получать персональные подписки для совместимых клиентов.
 
