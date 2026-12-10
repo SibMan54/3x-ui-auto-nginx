@@ -77,7 +77,7 @@ curl --noproxy '*' -fsS --connect-timeout 10 --max-time 30 https://api.telegram.
 В SSH-сеансе **на VPS от root** скачай и открой актуальный менеджер 3X-UI:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Не выбирай пункт «Установка» 3X-UI: существующий стек нам менять не нужно.
@@ -219,7 +219,7 @@ curl --noproxy '' --proxy socks5h://127.0.0.1:10808 --connect-timeout 10 --max-t
 В открытом SSH-сеансе **российского входного VPS от root** скачай и открой актуальный менеджер 3X-UI:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Не выбирай пункт «Установка» 3X-UI: существующий стек нам менять не нужно.
@@ -267,7 +267,7 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 Для обычного обслуживания подключись по SSH, при необходимости выполни `sudo -i`. **На VPS от root** скачай актуальный менеджер:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Выбери **4. Telegram Web Proxy Manager**. Этот пункт загружает актуальную версию отдельного менеджера TWPM, но сам не обновляет Telemt. Для обновления движка используется пункт 2 в меню TWPM.
