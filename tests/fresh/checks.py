@@ -740,10 +740,709 @@ def transports(vision=True, panel_domain='panel.example.test', positive_only=Fal
         (root/'transport-result.json').write_text(json.dumps(results))
     return results
 
-def awg_transfer_context(restore, response, process, binary):
+def awg_transfer_context(restore, response, process, binary, counters_before):
     # curl reports pretransfer after SOCKS negotiation. The origin probe
-    # bypasses AWG and executes only after the single transfer has failed.
-    metrics = re.search(rb'^CI AWG curl: ([0-9]{1,3}\.[0-9]{6}) ([0-9]{3})$', response.stderr, re.M)
+    # bypasses AWG and executes only after the bounded transfer retries fail.
+    metrics = re.search(rb'^CI AWG curl: ([0-9]{1,3}\.[0-9]{6}) ([0-9]{3})
+    socks = 'unknown' if not metrics else 'connected' if float(metrics[1]) else 'incomplete'
+    status = metrics[2].decode() if metrics else '000'
+    owner = client = 'unknown'
+    with suppress(OSError, subprocess.SubprocessError):
+        children = subprocess.run(['pgrep', '-P', str(process.pid)], capture_output=True, timeout=2)
+        if children.returncode in (0, 1):
+            client = 'missing'
+            for pid in children.stdout.split():
+                with suppress(FileNotFoundError):
+                    if Path(f'/proc/{int(pid)}/exe').samefile(binary):
+                        client = 'running'
+                        break
+    with suppress(OSError, subprocess.SubprocessError):
+        result = subprocess.run(
+            ['bash', '-c', 'source "$1"; check_awg_reinstall_owner', 'fixture', ROOT/'x-ui-latest.sh'],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5,
+        )
+        owner = 'ok' if result.returncode == 0 else 'failed'
+    origin = 'failed'
+    connection = http.client.HTTPConnection('10.0.2.2', 18081, timeout=2)
+    with suppress(OSError, http.client.HTTPException):
+        connection.request('GET', '/AWG-diagnostic')
+        reply = connection.getresponse()
+        expected = b'FRESH-INSTALL-/AWG-diagnostic'
+        if reply.status == 200 and reply.read(len(expected) + 1) == expected:
+            origin = 'ok'
+    connection.close()
+    print(f'CI AWG context: {restore} socks={socks} http={status} origin={origin} '
+          f'owner={owner} client-xray={client}', flush=True)
+    server_udp = 'unknown'
+    with suppress(OSError, subprocess.SubprocessError):
+        listeners = subprocess.run(['ss','-H','-lunp'],capture_output=True,text=True,timeout=3).stdout
+        server_udp = 'present' if any(line.split()[4].rsplit(':',1)[-1] == '8443'
+                                      for line in listeners.splitlines() if len(line.split()) > 4) else 'missing'
+    counters_delta = ('unknown', 'unknown')
+    with suppress(sqlite3.Error, OSError):
+        with sqlite3.connect('file:/etc/x-ui/x-ui.db?mode=ro', uri=True, timeout=2) as db:
+            after = db.execute("SELECT up,down FROM inbounds WHERE port=8443").fetchone()
+        if after and counters_before:
+            counters_delta = (max(0, after[0]-counters_before[0]), max(0, after[1]-counters_before[1]))
+    client_log = 'empty'
+    with suppress(OSError):
+        log = (Path(binary).parent.parent/'client.private.log').read_text(errors='replace').lower()
+        if log:
+            if 'handshake' in log and any(term in log for term in ('timeout','no response','did not complete')):
+                client_log = 'handshake-no-response'
+            elif 'network is unreachable' in log or 'no route to host' in log:
+                client_log = 'route-unreachable'
+            elif 'connection refused' in log:
+                client_log = 'endpoint-refused'
+            elif 'invalid' in log and 'key' in log:
+                client_log = 'key-rejected'
+            else:
+                client_log = 'unclassified'
+    print(f'CI AWG detail: server_udp={server_udp} up_delta={counters_delta[0]} '
+          f'down_delta={counters_delta[1]} client_log={client_log}', flush=True)
+
+
+def amneziawg(restore='standalone'):
+    root=ROOT; results={}
+    with sqlite3.connect('file:/etc/x-ui/x-ui.db?mode=ro', uri=True) as source:
+        rows = source.execute("SELECT port,settings FROM inbounds WHERE protocol='amneziawg' AND enable=1").fetchall()
+        assert len(rows) == 1 and rows[0][0] == 8443
+        server_counters_before = source.execute("SELECT up,down FROM inbounds WHERE port=8443").fetchone()
+        settings = json.loads(rows[0][1])
+        assert len(settings['clients']) == 1
+        peer, server = settings['clients'][0], settings['server']
+        with tempfile.TemporaryDirectory(prefix='installed-awg-consumer-') as temporary:
+            temporary = Path(temporary)
+            for name in ('db', 'bin', 'logs'):
+                (temporary / name).mkdir(mode=0o700)
+            target = temporary / 'db/x-ui.db'
+            with sqlite3.connect(target) as db:
+                source.backup(db)
+                db.execute('DELETE FROM inbounds')
+                # Only private client state changes; the installed server is untouched.
+                obfuscation = {k:v for k,v in server.items() if k not in
+                    ('privateKey','publicKey','subnetIp','subnetCidr','primaryDns','secondaryDns')}
+                outbound = {**obfuscation, 'secretKey':peer['privateKey'], 'address':peer['allowedIPs'],
+                    'peers':[{'publicKey':server['publicKey'],'allowedIPs':['0.0.0.0/0'],
+                              'endpoint':'127.0.0.1:8443'}]}
+                allocated = set()
+                def port():
+                    for _ in range(100):
+                        with socket.socket() as probe:
+                            probe.bind(('127.0.0.1',0))
+                            value = probe.getsockname()[1]
+                        if value not in allocated:
+                            allocated.add(value)
+                            return value
+                    raise RuntimeError('No distinct client port available')
+                socks, panel, sub = port(), port(), port()
+                template = {'log':{'loglevel':'warning'}, 'inbounds':[
+                    {'listen':'127.0.0.1','port':socks,'protocol':'socks',
+                     'settings':{'auth':'noauth','udp':True}}], 'outbounds':[
+                    {'tag':'installed-awg','protocol':'amneziawg','settings':outbound}]}
+                for key,value in {'webListen':'127.0.0.1','webPort':str(panel),
+                                  'subPort':str(sub),'subEnable':'false',
+                                  'xrayTemplateConfig':json.dumps(template)}.items():
+                    db.execute('DELETE FROM settings WHERE key=?',(key,))
+                    db.execute('INSERT INTO settings(key,value) VALUES(?,?)',(key,value))
+            binary = next(Path('/usr/local/x-ui/bin').glob('xray-linux-amd64'))
+            shutil.copy2(binary, temporary / 'bin' / binary.name)
+            rule = ['iptables','-t','nat','-A','OUTPUT','-d','8.8.8.9','-p','tcp',
+                    '--dport','18081','-j','DNAT','--to-destination','10.0.2.2:18081']
+            subprocess.run(rule,check=True,timeout=10)
+            try:
+                with (temporary/'client.private.log').open('wb') as log:
+                    process = subprocess.Popen(['/usr/local/x-ui/x-ui'], stdout=log,stderr=log,
+                        start_new_session=True, env={**os.environ,
+                            'XUI_DB_FOLDER':str(temporary/'db'),'XUI_BIN_FOLDER':str(temporary/'bin'),
+                            'XUI_LOG_FOLDER':str(temporary/'logs')})
+                    try:
+                        deadline = time.monotonic()+20
+                        while True:
+                            assert process.poll() is None, 'AWG consumer exited before readiness'
+                            try:
+                                with socket.create_connection(('127.0.0.1',socks),timeout=.3):
+                                    break
+                            except OSError:
+                                if time.monotonic() >= deadline:
+                                    raise AssertionError('AWG consumer SOCKS readiness deadline')
+                                time.sleep(.05)
+                        nonce = '/AWG/'+os.urandom(8).hex()
+                        expected = ('FRESH-INSTALL-'+nonce).encode()
+                        deadline = time.monotonic()+18
+                        attempts = 0
+                        while True:
+                            attempts += 1
+                            response = subprocess.run(['curl','-q','-fsS','--noproxy','',
+                                '--proxy',f'socks5h://127.0.0.1:{socks}','--connect-timeout','3','--max-time','5',
+                                '--write-out','%{stderr}\nCI AWG curl: %{time_pretransfer} %{http_code}\n',
+                                'http://8.8.8.9:18081'+nonce],capture_output=True,timeout=8)
+                            if response.returncode == 0 and response.stdout == expected:
+                                break
+                            if time.monotonic() >= deadline:
+                                print(f'CI AWG transfer failure: curl={response.returncode} bytes={len(response.stdout)} '
+                                      f'expected={len(expected)} client-alive={int(process.poll() is None)}', flush=True)
+                                print(f'CI AWG attempts: {attempts}', flush=True)
+                                with suppress(Exception):
+                                    awg_transfer_context(restore, response, process, temporary/'bin'/binary.name,
+                                                         server_counters_before)
+                                raise AssertionError('Installed AWG did not transfer byte-exact origin response')
+                            time.sleep(.5)
+                        results['AWG_payload'] = True
+                    finally:
+                        try: os.killpg(process.pid,signal.SIGTERM)
+                        except ProcessLookupError: pass
+                        try: process.wait(timeout=5)
+                        except subprocess.TimeoutExpired: pass
+                        try: os.killpg(process.pid,signal.SIGKILL)
+                        except ProcessLookupError: pass
+                        process.wait(timeout=5)
+            finally:
+                rule[3]='-D'
+                subprocess.run(rule,check=True,timeout=10)
+    return results
+
+def search_domain_regression():
+    assert 'tech0.ru' in run('resolvectl','domain')
+    try:
+        load('old-security').verify_dns()
+    except ValueError as error:
+        assert str(error)=='Interface/VPN DNS route overrides global DoT; preserved'
+    else:
+        raise AssertionError('Old tech0.ru failure did not reproduce')
+    load('current-security').verify_dns()
+    return {'tech0_old_RED':True,'tech0_current_GREEN':True}
+
+
+@contextmanager
+def certbot_saved_lineage():
+    # The guest uses a global server override for issuance. With two accounts,
+    # renewal needs to take both the server and the account from the lineage.
+    config = Path('/etc/letsencrypt/cli.ini')
+    original = config.read_bytes()
+    assert original == b'server = https://10.0.2.2:14000/dir\n'
+    try:
+        config.write_bytes(b'')
+        yield
+    finally:
+        config.write_bytes(original)
+
+
+def renewal():
+    from configobj import ConfigObj
+    core_enable(False,names=('reality',))
+    certificates = [Path('/etc/letsencrypt/live')/domain/'fullchain.pem' for domain in
+                    ('panel.example.test','reality.example.test','vision.example.test')]
+    before = [run('openssl','x509','-in',str(cert),'-noout','-serial') for cert in certificates]
+    server = 'https://10.0.2.2:14000/dir'
+    lineages = set(Path('/etc/letsencrypt/renewal').glob('*.conf'))
+    assert {path.stem for path in lineages} == {cert.parent.name for cert in certificates}
+    accounts = {}
+    for path in lineages:
+        params = ConfigObj(str(path), file_error=True)['renewalparams']
+        assert params['server'] == server and params['account']
+        accounts[path] = params['account']
+
+    with certbot_saved_lineage():
+        result = subprocess.run(['certbot','renew','--force-renewal','--non-interactive','--no-random-sleep-on-renew'],
+                                capture_output=True,timeout=180)
+    (ROOT/'renewal.private.log').write_bytes(result.stdout+result.stderr)
+    assert result.returncode == 0, 'Installed Certbot renewal/deploy hooks failed'
+    for path, account in accounts.items():
+        params = ConfigObj(str(path), file_error=True)['renewalparams']
+        assert params['server'] == server and params['account'] == account
+    after = [run('openssl','x509','-in',str(cert),'-noout','-serial') for cert in certificates]
+    assert all(a != b for a,b in zip(before,after)), 'Renewal did not replace every managed certificate'
+    assert core_flags()==dict(reality=False,hysteria2=True,xhttp=True)
+    http3_cover()
+    core_enable(True,names=('reality',))
+    return {'three_real_renewals':True,'REALITY_OFF_Hysteria2_ON_preserved':True, **installed()}
+
+
+def manager_backup():
+    """Actual Bash menu on a TTY, actual installed Backup, private raw output."""
+    import pty, select
+    state=json.loads(Path('/etc/x-ui/auto-nginx-managed.json').read_text())
+    assert state['format']==1 and re.fullmatch('[0-9a-f]{40}',state['source_ref'])
+    assert state['features']==dict(adguard=True,vision=True,amneziawg=True,xhttp_cdn=True)
+    assert set(state['inbound_roles'])=={'reality','ws','xhttp','grpc','hysteria2','vision','amneziawg','xhttp_cdn'}
+    agh=adguard_state({'domain':'backup-persist-'+os.urandom(6).hex()+'.example.test','answer':'203.0.113.7'})
+    (ROOT/'backup-adguard.private.json').write_text(json.dumps(agh))
+    before={unit:run('systemctl','is-active',unit) for unit in ('x-ui','nginx','AdGuardHome','certbot.timer')}
+    existing=set(Path('/var/backups/x-ui').glob('*.tar.gz'))
+    master,slave=pty.openpty()
+    proc=subprocess.Popen(['bash',str(ROOT/'x-ui-latest.sh')],stdin=slave,stdout=slave,stderr=slave,
+                          env={**os.environ,**json.loads((ROOT/'environment.json').read_text()),
+                               'TERM':'dumb','NO_COLOR':'1'})
+    os.close(slave); output=bytearray();deadline=time.monotonic()+120
+    os.write(master,b'1\n6\n3\n1\n2\n0\n0\n')
+    try:
+        while time.monotonic()<deadline:
+            if select.select([master],[],[],.2)[0]:
+                try:part=os.read(master,65536)
+                except OSError:break
+                if not part:break
+                output.extend(part)
+            if proc.poll() is not None:break
+        proc.wait(timeout=2)
+        assert proc.returncode==0,'Backup menu failed (private output retained in guest)'
+    finally:
+        if proc.poll() is None:proc.kill();proc.wait()
+        os.close(master)
+        (ROOT/'manager-backup.private.log').write_bytes(output)
+    text=output.decode(errors='replace')
+    assert text.count('BACKUPS')>=2 and 'FAILED' not in text
+    created=set(Path('/var/backups/x-ui').glob('*.tar.gz'))-existing
+    assert len(created)==1
+    archive=next(iter(created));assert archive.is_file() and archive.stat().st_mode&0o777==0o600
+    assert 'BACKUP CREATED' in text and archive.name in text and re.search(r'(KiB|MiB|GiB)',text)
+    assert text.count('1. Installation')==3, 'Details did not return to menu or Create/List escaped their submenu'
+    identity=json.loads(Path('/etc/x-ui/initial-client.json').read_text())['identity']
+    assert re.search(r'^    Active:\s+1\r?$', text, re.M), 'Details did not count the live x-ui subscription'
+    assert identity['subId'] not in text, 'Details printed a private subscription identifier'
+    metadata=json.loads(Path('/opt/AdGuardHome/managed.json').read_text())
+    assert ('https://'+metadata['domain']+'/'+metadata['doh_path']) in text, 'Details did not show live AGH DoH'
+    inspected=json.loads(run('bash','/usr/local/bin/x-ui-backup','inspect',str(archive)))
+    assert inspected['format_version']==3 and inspected['adguard_home'] is True
+    for unit,value in before.items():assert run('systemctl','is-active',unit)==value
+    assert adguard_state()==agh,'Backup changed AGH upstream/rewrite settings'
+    # The next consumer phase verifies that the resumed official Xray still transfers data.
+    return {'actual_menu_backup_and_list':True,'service_states_preserved':True,'managed_state':True,
+            'details_live_subscription_count_and_private_ids':True,
+            'AGH_upstreams_and_nonempty_rewrite_preserved':True}
+
+
+def manager_tty(answers, log, timeout, *, term='dumb', color=False):
+    import pty, select
+    env = {**os.environ, **json.loads((ROOT/'environment.json').read_text()), 'TERM': term}
+    if color:
+        env.pop('NO_COLOR', None)
+    else:
+        env['NO_COLOR'] = '1'
+    master, slave = pty.openpty()
+    output = bytearray()
+    process = subprocess.Popen(['bash', str(ROOT/'x-ui-latest.sh')], stdin=slave, stdout=slave, stderr=slave, env=env)
+    os.close(slave)
+    deadline = time.monotonic()+timeout
+    try:
+        os.write(master, answers)
+        while time.monotonic() < deadline:
+            if select.select([master], [], [], .2)[0]:
+                try:
+                    part = os.read(master, 65536)
+                except OSError:
+                    break
+                if not part:
+                    break
+                output.extend(part)
+            if process.poll() is not None:
+                break
+        process.wait(timeout=2)
+        assert process.returncode == 0, 'Manager operation failed; private output retained in guest'
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait()
+        os.close(master)
+        log.write_bytes(output)
+    return output
+
+
+@contextmanager
+def domain_operation_log(log):
+    log.unlink(missing_ok=True)
+    try:
+        yield
+    except Exception:
+        with suppress(OSError):
+            if log.is_file():
+                print('CI Change Domains failure log: '+log.name, file=sys.stderr, flush=True)
+        raise
+
+
+def change_domains(single=False, panel_target='panel-next.example.test'):
+    """Same installed VM: actual menu, Backup, Pebble, SQL and real consumers."""
+    protected=('/etc/nginx/sites-available/vision.conf','/etc/nginx/sites-available/vision-acme.conf',
+               '/etc/letsencrypt/renewal-hooks/deploy/3x-ui-auto-nginx-vision',
+               '/etc/letsencrypt/live/vision.example.test/fullchain.pem','/etc/letsencrypt/live/vision.example.test/privkey.pem',
+               '/etc/letsencrypt/live/panel.example.test/fullchain.pem','/etc/letsencrypt/live/panel.example.test/privkey.pem',
+               '/etc/letsencrypt/live/reality.example.test/fullchain.pem','/etc/letsencrypt/live/reality.example.test/privkey.pem',
+               '/etc/ssh/sshd_config','/etc/ufw/user.rules','/etc/ufw/user6.rules','/etc/x-ui/initial-client.json',
+               '/usr/local/x-ui/x-ui','/usr/bin/x-ui')
+    protected += ('/etc/x-ui/cover-sites.json',) + tuple(str(path) for role in ('panel','reality','vision')
+        for path in (Path('/var/www/html')/('cover-'+role)).rglob('*') if path.is_file())
+    protected += tuple(map(str,Path('/etc/nginx/snippets').glob('xui-cover-*.conf')))
+    def hashes():return {name:hashlib.sha256(Path(name).read_bytes()).hexdigest() for name in protected}
+    def database():
+        with sqlite3.connect('file:/etc/x-ui/x-ui.db?mode=ro',uri=True) as db:
+            db.row_factory=sqlite3.Row
+            return {table:[dict(row) for row in db.execute('SELECT * FROM '+table+' ORDER BY rowid')]
+                    for table in ('users','clients','client_inbounds','inbounds','hosts','settings')}
+    original_hashes=hashes();agh=adguard_state();before=database();result={}
+    agh_metadata=Path('/opt/AdGuardHome/managed.json')
+    agh_snippet=Path('/etc/nginx/snippets/x-ui-auto-optional/adguard.conf')
+    original_metadata=json.loads(agh_metadata.read_text())
+    original_snippet=hashlib.sha256(agh_snippet.read_bytes()).hexdigest()
+    (ROOT/'before-domains-files.json').write_text(json.dumps(dict(files=original_hashes,adguard=agh,
+                                    agh_metadata=original_metadata,agh_snippet=original_snippet)))
+    panel,reality='panel.example.test','reality.example.test'
+    core_enable(False)
+    before=database()
+    operations = (('1',panel_target,reality),
+                  ('2',panel_target,'reality-next.example.test'),
+                  ('3','panel-final.example.test','reality-final.example.test'))
+    for choice,new_panel,new_reality in (operations[:1] if single else operations):
+        marker=json.loads(Path('/etc/x-ui/auto-nginx-managed.json').read_text());roles=marker['inbound_roles']
+        old_certificates={name:hashlib.sha256((Path('/etc/letsencrypt/live')/name/'fullchain.pem').read_bytes()).hexdigest() for name in (panel,reality)}
+        original=set(Path('/var/backups/x-ui').glob('*.tar.gz'))
+        language='1' if choice=='1' else '2'
+        answers=language+'\n2\n'+choice+'\n'+(new_panel+'\n' if choice in ('1','3') else '')+(new_reality+'\n' if choice in ('2','3') else '')+'YES\n0\n'
+        log = ROOT/('domains-'+choice+'.private.log')
+        with domain_operation_log(log):
+            output = manager_tty(answers.encode(), log, timeout=360)
+            assert b'ROLLBACK_UNVERIFIED' not in output and b'SUCCESS: Panel=' in output
+        created=set(Path('/var/backups/x-ui').glob('*.tar.gz'))-original
+        assert len(created)==1 and json.loads(run('bash','/usr/local/bin/x-ui-backup','inspect',str(next(iter(created)))))['format_version']==3
+        if choice=='1':(ROOT/'before-domains-archive').write_text(str(next(iter(created))))
+        for name,value in old_certificates.items():assert hashlib.sha256((Path('/etc/letsencrypt/live')/name/'fullchain.pem').read_bytes()).hexdigest()==value
+        after=database()
+        for table in before:assert len(before[table])==len(after[table]),'SQLite row identities changed'
+        for table in ('users','clients','client_inbounds'):assert before[table]==after[table],'Client/authentication identity changed'
+        old_settings={r['key']:r['value'] for r in before['settings']};new_settings={r['key']:r['value'] for r in after['settings']}
+        allowed={'webCertFile','webKeyFile','subCertFile','subKeyFile','subURI','subJsonURI','webDomain','subDomain'} if new_panel!=panel else set()
+        for key,value in old_settings.items():
+            if key not in allowed:assert new_settings[key]==value,'Unrelated panel setting changed'
+        for previous,current in zip(before['hosts'],after['hosts']):
+            for key in previous:
+                if key in ('address','sni') and previous['inbound_id']==roles['xhttp_cdn']:
+                    assert current[key]==new_panel
+                elif key=='address' and previous['inbound_id']==roles['hysteria2']:
+                    assert current[key]==new_reality
+                elif key=='address' and previous['inbound_id'] in [roles[n] for n in ('reality','ws','grpc','xhttp')]:
+                    assert current[key]==new_panel
+                else:assert previous[key]==current[key],'Host ID, metadata or v3.11 field changed'
+        changed_roles = set()
+        if new_panel != panel:
+            changed_roles.update(('ws','grpc','amneziawg'))
+        if new_reality != reality:
+            changed_roles.update(('reality','hysteria2'))
+        changed_inbounds = {roles[role] for role in changed_roles if role in roles}
+        for previous,current in zip(before['inbounds'],after['inbounds']):
+            for key in previous:
+                if key in ('up','down'):
+                    assert current[key]>=previous[key],'Traffic counters decreased'
+                elif key=='stream_settings':
+                    old_stream=json.loads(previous[key] or '{}');new_stream=json.loads(current[key] or '{}')
+                    if previous['id']==roles['reality']:
+                        assert new_stream['realitySettings']['serverNames']==[new_reality]
+                        old_stream['realitySettings'].pop('serverNames');new_stream['realitySettings'].pop('serverNames')
+                    elif previous['id']==roles['ws']:
+                        assert new_stream['wsSettings']['host']==new_panel
+                        old_stream['wsSettings'].pop('host');new_stream['wsSettings'].pop('host')
+                    elif previous['id']==roles['grpc']:
+                        assert new_stream['grpcSettings']['authority']==new_panel
+                        old_stream['grpcSettings'].pop('authority');new_stream['grpcSettings'].pop('authority')
+                    elif previous['id']==roles['hysteria2']:
+                        assert new_stream['tlsSettings']['serverName']==new_reality
+                        for item in new_stream['tlsSettings']['certificates']:
+                            assert item['certificateFile']=='/etc/letsencrypt/live/'+new_reality+'/fullchain.pem'
+                            assert item['keyFile']=='/etc/letsencrypt/live/'+new_reality+'/privkey.pem'
+                        for stream in (old_stream,new_stream):
+                            stream['tlsSettings'].pop('serverName')
+                            for item in stream['tlsSettings']['certificates']:
+                                item.pop('certificateFile');item.pop('keyFile')
+                    assert old_stream==new_stream,'Unrelated transport or private key settings changed'
+                elif key=='snapshot_revision' and previous['id'] in changed_inbounds:
+                    assert current[key] and current[key]!=previous[key], 'Changed inbound revision was not renewed'
+                elif key=='share_addr' and previous['id']==roles['amneziawg']:
+                    assert current[key]==new_panel
+                else:assert previous[key]==current[key],'Unexpected inbound field change: '+key
+        marker=json.loads(Path('/etc/x-ui/auto-nginx-managed.json').read_text())
+        assert marker['domains']==dict(panel=new_panel,reality=new_reality,vision='vision.example.test')
+        assert marker['inbound_roles']==roles and not Path('/var/lib/3x-ui-auto-nginx/change-domains/journal.json').exists()
+        assert hashes()==original_hashes and adguard_state()==agh,'Vision, binaries, SSH/firewall or AGH state changed'
+        assert json.loads(agh_metadata.read_text())==dict(original_metadata,domain=new_panel)
+        assert hashlib.sha256(agh_snippet.read_bytes()).hexdigest()==original_snippet
+        cover_rate_limits(marker['domains'])
+        if choice=='1':core_enable(True,panel_domain=new_panel)
+        transports(panel_domain=new_panel,positive_only=True)
+        panel,reality=new_panel,new_reality;before=database();result['domains_'+choice]=True
+    return {**result,'full_Backup_before_each_switch':True,'client_Host_Vision_AGH_preservation':True,
+            'real_Pebble_and_native_services':True,'post_switch_real_consumers':True}
+
+
+def native_agh_update():
+    try:
+        return _native_agh_update()
+    except Exception:
+        with suppress(Exception):
+            for line in agh_listener_diagnostics('/opt/AdGuardHome/managed.json'):
+                print('CI service: '+line, file=sys.stderr, flush=True)
+        raise
+
+
+def _native_agh_update():
+    """Same real systemd guest: historical AGH, enablement, upstream update, v3."""
+    import hashlib, shlex, tarfile
+    env={**os.environ,**json.loads((ROOT/'environment.json').read_text())}
+    os.environ.update(env)
+    directory=ROOT/'agh-update-acceptance';directory.mkdir(mode=0o700)
+    agh=Path('/opt/AdGuardHome');metadata=agh/'managed.json'
+    expected_updated=hashlib.sha256((agh/'AdGuardHome').read_bytes()).digest()
+    original_user_state=adguard_state()
+    def digest(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    protected=['/usr/local/x-ui/x-ui','/usr/bin/x-ui','/usr/sbin/nginx','/usr/bin/certbot']
+    # Native setEnable/restart regenerates this startup snapshot; component
+    # executables and all other bin assets must remain byte-identical.
+    protected += [str(p) for p in Path('/usr/local/x-ui/bin').glob('*') if p.is_file() and p.name!='config.json']
+    unchanged={path:digest(path) for path in protected}
+    def download(url,target,sha):
+        subprocess.run(['curl','-fLsS','--connect-timeout','15','--max-time','180',url,'-o',str(target)],
+                       check=True,capture_output=True,env=env,timeout=190)
+        assert digest(target)==sha,'Acceptance download checksum mismatch'
+    def private_command(name,args,input=None,timeout=180):
+        with (directory/(name+'.private.log')).open('wb') as log:
+            try:
+                result=subprocess.run(args,input=input,stdout=log,stderr=subprocess.STDOUT,env=env,timeout=timeout)
+            except subprocess.TimeoutExpired:
+                with suppress(OSError):
+                    print(f'CI AGH operation failure: {name} timeout', flush=True)
+                raise
+        if result.returncode:
+            print(f'CI AGH operation failure: {name} {result.returncode}', flush=True)
+        assert result.returncode==0,'AGH acceptance operation failed: '+name
+    download('https://github.com/AdguardTeam/AdGuardHome/releases/download/v0.107.79/AdGuardHome_linux_amd64.tar.gz',
+             directory/'legacy.tar.gz','c48f4a43000665484c5ec28177de11a004759b620dae8f77b2aabefc9ef3687f')
+    old_ref='994414f54322712ba30fc03af21bee0a2c2c4f5f'  # published v2.4.0
+    for name,path,sha in (
+        ('assets/adguard/managed.sh','/usr/local/lib/3x-ui-pro/managed-adguard.sh','7180bab258be58f9d670c786268ef21d63369d9cb8fefa9dea18ba962a10916e'),
+        ('assets/backup/x-ui-backup.sh','/usr/local/bin/x-ui-backup','4ddb3fe8b08ac43648181a7fa3ca5595099a67fadb4dc07cdc03e8ce0bef8fa5')):
+        download('https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/'+old_ref+'/'+name,
+                 directory/Path(path).name,sha)
+    run('systemctl','stop','AdGuardHome')
+    with tarfile.open(directory/'legacy.tar.gz') as archive:
+        for name in ('AdGuardHome','AdGuardHome.sig'):
+            (agh/name).write_bytes(archive.extractfile('./AdGuardHome/'+name).read())
+    (agh/'AdGuardHome').chmod(0o755)
+    # Build the historical fixture from the existing initial schema-34 template.
+    # v1.0.1 writes schema 35, which the official .79 cannot read. This is
+    # fixture preparation, not a downgrade/migration of an installed server.
+    from string import Template
+    yaml = (agh/'AdGuardHome.yaml').read_text()
+    password_hash = re.search(r"(?m)^ +password: ['\"]?(\$2[aby]\$12\$[./A-Za-z0-9]{53})['\"]?\s*$", yaml)[1]
+    template = re.search(r'cat > /opt/AdGuardHome/AdGuardHome.yaml <<EOFAGH\n(.*?)\nEOFAGH',
+                         (ROOT/'x-ui-latest.sh').read_text(), re.S)[1]
+    ports = json.loads(metadata.read_text())
+    fixture_config=Template(template).substitute(
+        AGH_WEB_PORT=ports['web_port'], AGH_DNS_PORT=ports['dns_port'], hash=password_hash)+'\n'
+    fixture_config=re.sub(r'  upstream_dns:\n.*?(?=  trusted_proxies:)',
+        ''.join('  '+key+': '+json.dumps(value)+'\n' for key,value in original_user_state['upstreams'].items()),
+        fixture_config, flags=re.S)
+    fixture_config=fixture_config.replace('filtering:\n',
+        'filtering:\n  rewrites: '+json.dumps(original_user_state['rewrites'])+'\n')
+    (agh/'AdGuardHome.yaml').write_text(fixture_config)
+    assert digest(agh/'AdGuardHome')=='7e247573e63ce771a5925d16ca4ca9344e6e888673244289dc302f0fdfdfbf4e'
+    (agh/'AdGuardHome-public.gpg').unlink()
+    state=json.loads(metadata.read_text());state['version']='v0.107.79';state.pop('updates_enabled',None)
+    state.pop('doh_path')
+    metadata.write_text(json.dumps(state)+'\n')
+    snippet=run('bash','-c','source "$1"; AGH_PATH=$2 AGH_WEB_PORT=$3 agh_snippet',
+                'historical',str(directory/'managed-adguard.sh'),state['path'],str(state['web_port']))
+    Path('/etc/nginx/snippets/x-ui-auto-optional/adguard.conf').write_text(snippet)
+    run('nginx','-t');run('systemctl','reload','nginx')
+    unit=Path('/etc/systemd/system/AdGuardHome.service')
+    lines=unit.read_text().splitlines(keepends=True)
+    for index,line in enumerate(lines):
+        if line.startswith('ExecStart='):
+            args=shlex.split(line.split('=',1)[1]);args.append('--no-check-update')
+            lines[index]='ExecStart='+shlex.join(args)+'\n'
+    unit.write_text(''.join(lines))
+    for path,mode in (('/usr/local/lib/3x-ui-pro/managed-adguard.sh',0o600),('/usr/local/bin/x-ui-backup',0o755)):
+        Path(path).write_bytes((directory/Path(path).name).read_bytes());Path(path).chmod(mode)
+    run('systemctl','daemon-reload');run('systemctl','start','AdGuardHome');installed()
+    user_state=adguard_state()
+    assert user_state==original_user_state
+    # A genuine old-helper Backup/Restore and Change Domains precede enablement.
+    # Restore preserves later certificates as foreign state but restores the
+    # old ownership manifest. Each independent scenario needs a fresh target;
+    # do not bypass the production refusal of an unowned existing lineage.
+    change_domains(single=True,panel_target='panel-legacy.example.test')
+    historical_archive=Path((ROOT/'before-domains-archive').read_text())
+    historical_digest=digest(historical_archive)
+    restore_before_domains('historical-agh')
+    enabled_before=run('systemctl','is-enabled','AdGuardHome')
+    run('systemctl','stop','AdGuardHome')
+    private_command('enable-stopped',['bash',str(ROOT/'x-ui-latest.sh'),'--enable-agh-updates'])
+    inactive=subprocess.run(['systemctl','is-active','AdGuardHome'],capture_output=True,text=True)
+    assert inactive.stdout.strip()=='inactive' and inactive.returncode==3
+    assert run('systemctl','is-enabled','AdGuardHome')==enabled_before
+    run('systemctl','start','AdGuardHome');installed()
+    for name in ('enable-first','enable-repeat'):
+        private_command(name,['bash',str(ROOT/'x-ui-latest.sh'),'--enable-agh-updates'])
+        assert run(str(agh/'AdGuardHome'),'--version')=='AdGuard Home, version v0.107.79\n'
+        assert json.loads(metadata.read_text())['version']=='v0.107.79'
+        assert json.loads(metadata.read_text())['updates_enabled'] is True
+        assert '--no-check-update' not in unit.read_text()
+        assert adguard_state()==user_state
+    change_domains(single=True,panel_target='panel-enabled.example.test');restore_before_domains('enabled-agh')
+    # Restore an archive created before enablement with the current trusted tool.
+    private_command('restore-historical',['bash','-c','source "$1"; backup_action restore','fixture',str(ROOT/'x-ui-latest.sh')],
+                    input=(str(historical_archive)+'\nn\nn\nYES\n').encode(),timeout=480)
+    assert digest(historical_archive)==historical_digest
+    assert json.loads(metadata.read_text()).get('updates_enabled',False) is False
+    assert '--no-check-update' in unit.read_text() and adguard_state()==user_state
+    restored_core_flags=core_flags()
+    assert restored_core_flags==dict(reality=False,hysteria2=False,xhttp=False)
+    private_command('enable-after-restore',['bash',str(ROOT/'x-ui-latest.sh'),'--enable-agh-updates'])
+    # The actual API is reached only through the managed nginx admin prefix.
+    state=json.loads(metadata.read_text())
+    log=re.sub(r'\x1b\[[0-9;]*m','',(ROOT/'installer.raw.log').read_text())
+    password=re.search(r'^ +Login: +admin\n +Password: +(\S+)$',log,re.M)[1]
+    headers={'Authorization':'Basic '+base64.b64encode(('admin:'+password).encode()).decode(),'Content-Type':'application/json'}
+    def request(path,body=None):
+        req=urllib.request.Request('https://panel.example.test/'+state['path']+'/control/'+path,
+            data=json.dumps(body).encode() if body is not None else None,headers=headers)
+        with urllib.request.urlopen(req,timeout=120) as response:
+            assert response.status==200
+            data=response.read()
+        if path=='update':
+            assert data==b'OK\n'
+            return None
+        return json.loads(data) if data else None
+    version=request('version.json',{'recheck_now':True})
+    assert version['new_version']=='v1.0.1' and version['can_autoupdate'] is True
+    pid=int(run('systemctl','show','AdGuardHome','-p','MainPID','--value'))
+    request('update',{})
+    deadline=time.monotonic()+15
+    while time.monotonic()<deadline:
+        try: image=Path('/proc',str(pid),'exe').read_bytes()
+        except FileNotFoundError:
+            assert Path('/proc',str(pid)).exists(),'Native updater process disappeared'
+            image=b''  # The exe link can be absent during the exec transition.
+        if hashlib.sha256(image).digest()==expected_updated: break
+        time.sleep(.05)
+    else: raise AssertionError('Native AGH updater did not exec official 1.0.1')
+    private_command('signed-updated-health',['bash','-c',
+        'source /usr/local/lib/3x-ui-pro/managed-adguard.sh; '
+        'agh_config && agh_unit || exit 1; '
+        # The new executable can already be visible before AGH binds DNS.
+        'deadline=$((SECONDS + 15)); until agh_listeners 2>/dev/null; do '
+        '(( SECONDS < deadline )) || { echo "Updated AGH listeners not ready"; exit 1; }; '
+        'sleep 0.1; done; agh_health && agh_dns_probe'])
+    assert int(run('systemctl','show','AdGuardHome','-p','MainPID','--value'))==pid
+    # This archive deliberately contains disabled core inbounds. AGH's signed
+    # health gate above checks its real listeners/DNS/DoH; preserve Disable
+    # here. The final Restore consumer phase explicitly enables core roles and
+    # performs the unchanged strict installed() check.
+    assert core_flags()==restored_core_flags
+    assert request('status')['version']=='v1.0.1' and adguard_state()==user_state
+    negative=directory/'signed-negative';negative.mkdir(mode=0o700)
+    for name in ('AdGuardHome','AdGuardHome.sig','AdGuardHome-public.gpg'):
+        shutil.copy2(agh/name,negative/name)
+    def verify_negative():
+        return subprocess.run(['bash','-c',
+            'source /usr/local/lib/3x-ui-pro/managed-adguard.sh; AGH_DIR=$1; agh_verify_binary amd64',
+            'fixture',str(negative)],capture_output=True,timeout=30).returncode
+    assert verify_negative()==0
+    signature=(negative/'AdGuardHome.sig').read_bytes()
+    (negative/'AdGuardHome.sig').write_bytes(signature[:-1]+bytes([signature[-1]^1]))
+    assert verify_negative()!=0,'Invalid real vendor signature was accepted'
+    (negative/'AdGuardHome.sig').write_bytes(signature)
+    with (negative/'AdGuardHome').open('ab') as binary: binary.write(b'altered')
+    assert verify_negative()!=0,'Altered real executable was accepted'
+    change_domains(single=True,panel_target='panel-updated.example.test');restore_before_domains('signed-agh')
+    updated_archive=Path((ROOT/'before-domains-archive').read_text())
+    assert json.loads(run('bash','/usr/local/bin/x-ui-backup','inspect',str(updated_archive)))['adguard_home'] is True
+    with tarfile.open(updated_archive) as saved:
+        assert json.load(saved.extractfile('meta.json'))['adguard_version']=='v1.0.1'
+    assert {path:digest(path) for path in protected}==unchanged
+    return dict(historical_79_Backup_Restore_Change_Domains=True,enablement_idempotent_and_binary_unchanged=True,
+                stopped_service_and_autostart_preserved=True,
+                historical_archive_restores_disabled_updates=True,native_79_to_101_systemd_exec_and_signed_health=True,
+                updated_101_Backup_Restore_Change_Domains=True,unrelated_component_binaries_unchanged=True,
+                invalid_real_signature_and_binary_refused_before_execution=True)
+
+
+def restore_before_domains(awg_restore='before-domains'):
+    """Restore the real pre-switch archive on the same installed, switched VM."""
+    import hashlib,tarfile
+    archive=Path((ROOT/'before-domains-archive').read_text())
+    digest=hashlib.sha256(archive.read_bytes()).hexdigest()
+    source=Path(tempfile.mkdtemp(prefix='before-domains-sqlite-',dir=ROOT))
+    with tarfile.open(archive) as saved:
+        assert not any('3x-ui-conntrack' in name for name in saved.getnames())
+        for suffix in ('','-wal','-shm'):
+            try:member=saved.extractfile('files/etc/x-ui/x-ui.db'+suffix)
+            except KeyError:
+                assert suffix,'Archive SQLite is missing'
+                continue
+            assert member is not None
+            target=source/('x-ui.db'+suffix);target.write_bytes(member.read());target.chmod(0o600)
+        manifest=saved.extractfile('files/etc/x-ui/auto-nginx-managed.json').read()
+    def database(path):
+        with sqlite3.connect('file:'+str(path)+'?mode=ro',uri=True) as db:
+            db.row_factory=sqlite3.Row
+            names={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            rows = {table:[dict(row) for row in db.execute('SELECT * FROM '+table+' ORDER BY rowid')]
+                    for table in ('users','clients','client_inbounds','inbounds','hosts','settings','client_traffics') if table in names}
+            triggers = [tuple(row) for row in db.execute(
+                "SELECT name,sql FROM sqlite_schema WHERE type='trigger' ORDER BY name"
+            )]
+            return rows, triggers
+    expected,triggers=database(source/'x-ui.db')
+    assert {'snapshot_revision_inbounds_insert','snapshot_revision_inbounds_update',
+            'snapshot_revision_clients_insert','snapshot_revision_clients_update'} <= {name for name,_ in triggers}
+    def mtr_packages():
+        assert run('dpkg-query','-W','-f=${Status}','mtr-tiny')=='install ok installed'
+        heavy=subprocess.run(['dpkg-query','-W','-f=${Status}','mtr'],capture_output=True,text=True)
+        assert heavy.stdout!='install ok installed','Heavy mtr replaced mtr-tiny'
+        assert all(shutil.which(name) for name in ('mtr','mtr-packet'))
+    mtr_packages()
+    env={**os.environ,**json.loads((ROOT/'environment.json').read_text())}
+    log=ROOT/'restore-before-domains.private.log'
+    run('sysctl', '-q', '-w', 'net.netfilter.nf_conntrack_max=7680')
+    started = int(time.time())
+    with log.open('wb',buffering=0) as output:
+        result=subprocess.run(['bash','-c','source "$1"; backup_action restore','fixture',str(ROOT/'x-ui-latest.sh')],
+                              input=(str(archive)+'\nn\nn\nYES\n').encode(),stdout=output,stderr=subprocess.STDOUT,
+                              env=env,timeout=480)
+        os.fsync(output.fileno())
+    if result.returncode:
+        print('CI Pre-Change Domains Restore failed', flush=True)
+        with suppress(OSError, subprocess.TimeoutExpired):
+            events = subprocess.run(
+                ['journalctl', '--since', f'@{started}', '-u', 'x-ui', '-u', 'certbot.service',
+                 '-o', 'json', '--no-pager', '-n', '200'],
+                capture_output=True, timeout=10,
+            )
+            for event, milliseconds in panel_restore_events(events.stdout):
+                print(f'CI Restore service event: {event} {milliseconds}', flush=True)
+    assert result.returncode==0,'Pre-Change Domains Restore failed; private log retained'
+    assert 'Restore: SUCCESS' in log.read_text() and 'Overall: SUCCESS' in log.read_text()
+    assert int(run('sysctl', '-n', 'net.netfilter.nf_conntrack_max')) >= 131072
+    actual,restored_triggers=database('/etc/x-ui/x-ui.db')
+    assert restored_triggers==triggers
+    assert actual.keys()==expected.keys()
+    for table,rows in expected.items():
+        assert len(actual[table])==len(rows),'Restored row count changed: '+table
+        for previous,current in zip(rows,actual[table]):
+            for key,value in previous.items():
+                if table in ('inbounds','client_traffics') and key in ('up','down'):
+                    assert current[key]>=value,'Archived traffic counters decreased'
+                else:assert current[key]==value,'Restored SQLite field changed: '+table+'.'+key
+    assert Path('/etc/x-ui/auto-nginx-managed.json').read_bytes()==manifest
+    evidence=json.loads((ROOT/'before-domains-files.json').read_text())
+    assert all(hashlib.sha256(Path(name).read_bytes()).hexdigest()==value for name,value in evidence['files'].items())
+    assert adguard_state()==evidence['adguard']
+    assert json.loads(Path('/opt/AdGuardHome/managed.json').read_text())==evidence['agh_metadata']
+    assert hashlib.sha256(Path('/etc/nginx/snippets/x-ui-auto-optional/adguard.conf').read_bytes()).hexdigest()==evidence['agh_snippet']
+    assert hashlib.sha256(archive.read_bytes()).hexdigest()==digest
+    assert core_flags()==dict(reality=False,hysteria2=False,xhttp=False)
+    core_enable(True)
+    mtr_packages();installed();transports(positive_only=True);amneziawg(awg_restore)
+    return dict(original_Backup_restored_after_Both=True,original_SQLite_clients_keys_Vision_AGH=True,
+                native_services_and_consumers=True,mtr_tiny_preserved=True,source_archive_unchanged=True)
+, response.stderr, re.M)
     socks = 'unknown' if not metrics else 'connected' if float(metrics[1]) else 'incomplete'
     status = metrics[2].decode() if metrics else '000'
     owner = client = 'unknown'
