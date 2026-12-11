@@ -17,15 +17,15 @@
 
 [![Kurulum](https://img.shields.io/badge/Kurulum-F57833?style=for-the-badge)](#installation)
 [![Güncelleme](https://img.shields.io/badge/G%C3%BCncelleme-356FA8?style=for-the-badge)](#installation-vs-update)
-[![Belgeler](https://img.shields.io/badge/Belgeler-7046A8?style=for-the-badge)](https://xpromsx.github.io/3x-ui-auto-nginx/en/)
+[![Belgeler](https://img.shields.io/badge/Belgeler-7046A8?style=for-the-badge)](https://sibman54.github.io/3x-ui-auto-nginx/en/)
 [![Projeyi destekleyin](https://img.shields.io/badge/Projeyi%20destekleyin-EA4AAA?style=for-the-badge)](#support-development)
 
-[![Releases](https://img.shields.io/github/v/release/xPROMSx/3x-ui-auto-nginx)](https://github.com/xPROMSx/3x-ui-auto-nginx/releases)
-[![Downloads](https://img.shields.io/github/downloads/xPROMSx/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/xPROMSx/3x-ui-auto-nginx/releases)
+[![Releases](https://img.shields.io/github/v/release/SibMan54/3x-ui-auto-nginx)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
+[![Downloads](https://img.shields.io/github/downloads/SibMan54/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](#technical-details)
 [![Debian](https://img.shields.io/badge/Debian-13-A81D33?logo=debian&logoColor=white)](#technical-details)
 
-[📣 Telegram kanalı](https://t.me/promsdev) · [📚 Tüm proje ve 3x-ui kılavuzları](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/)
+[📣 Telegram kanalı](https://t.me/promsdev) · [📚 Tüm proje ve 3x-ui kılavuzları](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/)
 
 </div>
 
@@ -37,7 +37,7 @@
 > - Çalışan bir sunucuyu güncellemek için Installation yerine **7 — Update** seçeneğini kullanın. Installation, onaydan sonra yönetilen verileri değiştirir.
 > - 3x-ui'yi proje yöneticisi üzerinden güncelleyin. Kullanılmayan önceden yapılandırılmış gelen bağlantıları silmek veya yeniden oluşturmak yerine devre dışı bırakın; yönetilen Host kayıtlarını koruyun.
 >
-> [Elle değiştirebileceğiniz ayarlar](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#manual-changes) · [Güncelleme kılavuzu](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/)
+> [Elle değiştirebileceğiniz ayarlar](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#manual-changes) · [Güncelleme kılavuzu](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/)
 
 <a id="-why-this-project"></a>
 <a id="why-this-project"></a>
@@ -46,14 +46,14 @@
 
 <div align="center">
 
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/start/"><img src="docs-site/assets/readme/install-en.png" alt="Projeyi ilk kez kurma" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/start/"><img src="docs-site/assets/readme/install-en.png" alt="Projeyi ilk kez kurma" width="400"></a>
 <a href="#cover-sites"><img src="docs-site/assets/readme/web-en.png" alt="🌐 Kamuflaj siteleri ve HTTP/3" width="400"></a>
 
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/cascade/"><img src="docs-site/assets/readme/cascade-en.png" alt="Kaskad" width="400"></a>
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/security/"><img src="docs-site/assets/readme/security-en.png" alt="VPS güvenlik kılavuzu" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/guides/cascade/"><img src="docs-site/assets/readme/cascade-en.png" alt="Kaskad" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/guides/security/"><img src="docs-site/assets/readme/security-en.png" alt="VPS güvenlik kılavuzu" width="400"></a>
 
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/"><img src="docs-site/assets/readme/backup-en.png" alt="Yedekleme, geri yükleme ve istemciler" width="400"></a>
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/"><img src="docs-site/assets/readme/dns-en.png" alt="AdGuard Home ve kişisel DNS" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/"><img src="docs-site/assets/readme/backup-en.png" alt="Yedekleme, geri yükleme ve istemciler" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/"><img src="docs-site/assets/readme/dns-en.png" alt="AdGuard Home ve kişisel DNS" width="400"></a>
 
 </div>
 
@@ -78,14 +78,14 @@
 
 | Hedefiniz | Kılavuz |
 | --- | --- |
-| Projeyi ilk kez kurma | [Başlangıç](https://xpromsx.github.io/3x-ui-auto-nginx/en/start/) |
-| Güncelleme veya yeni sürüme geçiş | [Güncelleme kılavuzu](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/) |
-| Yedekleme veya veri aktarımı | [Yedekleme, geri yükleme ve istemciler](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/) |
-| Kişisel DNS ve Happ'te DoH ayarlama | [AdGuard Home ve kişisel DNS](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/#happ-doh) |
-| İki VPS'yi zincirleme bağlama | [Kaskad](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
-| Kendi Telegram proxy'nizi kurma | [Telegram WEB proxy](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/) |
+| Projeyi ilk kez kurma | [Başlangıç](https://sibman54.github.io/3x-ui-auto-nginx/en/start/) |
+| Güncelleme veya yeni sürüme geçiş | [Güncelleme kılavuzu](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/) |
+| Yedekleme veya veri aktarımı | [Yedekleme, geri yükleme ve istemciler](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/) |
+| Kişisel DNS ve Happ'te DoH ayarlama | [AdGuard Home ve kişisel DNS](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/#happ-doh) |
+| İki VPS'yi zincirleme bağlama | [Kaskad](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
+| Kendi Telegram proxy'nizi kurma | [Telegram WEB proxy](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/) |
 
-[Tüm İngilizce kılavuzlar](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/) · [Son sürüm](https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest)
+[Tüm İngilizce kılavuzlar](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/) · [Son sürüm](https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest)
 
 <a id="installation"></a>
 <a id="-quick-start"></a>
@@ -99,10 +99,10 @@
 - Gelen TCP/80, TCP/443 ve UDP/443 erişimi; TCP/853 yalnızca DoT için.
 - root yetkili SSH erişimi. sudo yetkili normal kullanıcıyla giriş yaptıysanız VPS üzerinde `sudo -i` çalıştırın.
 
-İlk sunucunuzsa alan adlarını hazırlama ve ilk bağlantıyı test etme adımlarını içeren kurulum kılavuzunu izleyin. [Başlangıç](https://xpromsx.github.io/3x-ui-auto-nginx/en/start/).
+İlk sunucunuzsa alan adlarını hazırlama ve ilk bağlantıyı test etme adımlarını içeren kurulum kılavuzunu izleyin. [Başlangıç](https://sibman54.github.io/3x-ui-auto-nginx/en/start/).
 
 > [!CAUTION]
-> Çalışan bir VPS'de **1 - Installation** yalnızca bilinçli yeniden kurulum içindir; onaydan sonra eski yönetilen veriler silinir. v3.0.0 ve üzeri uyumlu kurulumlarda Update kullanın; diğer durumlarda Backup arşivini VPS dışında saklayıp temiz kurulum ve istemci aktarımı kılavuzunu izleyin. [Temiz kurulum ve istemci kurtarma](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall).
+> Çalışan bir VPS'de **1 - Installation** yalnızca bilinçli yeniden kurulum içindir; onaydan sonra eski yönetilen veriler silinir. v3.0.0 ve üzeri uyumlu kurulumlarda Update kullanın; diğer durumlarda Backup arşivini VPS dışında saklayıp temiz kurulum ve istemci aktarımı kılavuzunu izleyin. [Temiz kurulum ve istemci kurtarma](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall).
 >
 > Mevcut bir kurulum algılanırsa betik, yönetilen verilerin silineceğini bildirir ve tam olarak **YES** yazmanızı ister. Yeniden kurulum 3X-UI veritabanını ve nginx yapılandırmasını değiştirir. Ayrıca:
 > - önceki kurulumda XTLS Vision varsa ve bu kez seçmezseniz (veya farklı bir alan adı seçerseniz), yükleyicinin oluşturduğu eski Vision sertifikası silinir. YES sorulmadan önce bunun uyarısı gösterilir;
@@ -115,7 +115,7 @@ VPS üzerinde root olarak çalıştırın (sudo yetkili bir kullanıcıyla giri�
 <a id="download-manager"></a>
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 **1 — English** seçin. Ana menü açılır. Temiz bir VPS'de **1 — Installation** seçeneğini kullanın. Kurulum bitince panel giriş bilgilerini ve abonelik URL'sini güvenli bir yerde saklayın, aboneliği istemci uygulamasına ekleyip bağlantıyı test edin.
@@ -134,7 +134,7 @@ Menüden kurulum, güncelleme, alan adı değiştirme, yedekleme, Kaskad ve Tele
 **`main` dalında projenin alfa sürümü bulunur.** Bu sürümün kurulması önerilmez. Yukarıdaki ana komutla kararlı sürümü kullanın.
 
 ```bash
-curl -fSL https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 </details>
@@ -155,7 +155,7 @@ Kurulumda yedi ana soru vardır; bazılarının ek soruları bulunur. Varsayıla
 | 6 | AdGuard Home | `N` kişisel DNS gerekmiyorsa |
 | 7 | İstemci ve abonelik | `Y` ilk kurulumda, istemci aktarımında `N` |
 
-[Başlangıç](https://xpromsx.github.io/3x-ui-auto-nginx/en/start/)
+[Başlangıç](https://sibman54.github.io/3x-ui-auto-nginx/en/start/)
 
 <details>
 <summary><strong>Alan adları, başlatma parametreleri ve ek seçenekler</strong></summary>
@@ -176,7 +176,7 @@ REALITY için ikinci bir alan adı girin. Her iki alan adının DNS kayıtları 
 **Uyarı:** kurulum parametreleriyle çalıştırmak dil seçimini ve ana menüyü atlayarak Installation işlemini doğrudan başlatır. Yalnızca temiz bir VPS'de veya Backup arşivini VPS dışında sakladıktan sonra bilinçli bir yeniden kurulum için kullanın. İki alan adını komut satırında belirtebilirsiniz:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
 ```
 
 `panel.example.com` ve `reality.example.com` değerlerini kendi alan adlarınızla değiştirin. İsteğe bağlı özellikler kurulum sırasında yine sorulur.
@@ -194,7 +194,7 @@ Saatler VPS'in yerel saat dilimine göredir.
 
 **Önemli:** Bu seçenek SSH parola girişini kapatmaz ve sunucu yönetiminin yerini almaz. Önce SSH anahtarıyla girişi ayarlayın, ardından parola ile kimlik doğrulamayı kendiniz kapatın.
 
-[VPS güvenlik ayarları](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/security/)
+[VPS güvenlik ayarları](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/security/)
 
 ### 4. 🧩 Ek bağlantılar
 
@@ -256,7 +256,7 @@ Kurulum aracı, Xray yapılandırmasına `warp-masque` adlı bir giden bağlant�
 
 Kurallar yönlendirme listesinin sonuna eklenir; önceki kurallar önceliğini korur. Bu, istemciler için ayrı bir bağlantı profili veya sistem genelinde çalışan bir VPN değildir: yönlendirme Xray içinde yapılır.
 
-[Bağlantılar, nginx ve WARP](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/connections/)
+[Bağlantılar, nginx ve WARP](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/connections/)
 
 <a id="7--adguard-home--dns-over-https"></a>
 <a id="6--adguard-home--dns-over-https"></a>
@@ -275,7 +275,7 @@ AdGuard Home, VPS'nin sistem DNS'inden bağımsızdır. Kurulumu VPS'nin, Xray'i
 
 [ClientID](https://adguard-dns.io/kb/adguard-home/clients/#clientid) isteğe bağlıdır. Özellikle tahmin edilebilir `/dns-query` yolunu kullanan eski kurulumlarda cihazları ayırt etmek, ayrı kurallar belirlemek ve erişimi kısıtlamak için yararlıdır. Uzun rastgele kimliklerle kalıcı istemciler oluşturun; erişimi kısıtlamak istiyorsanız bunları **Settings → DNS settings → Access settings → Allowed clients** bölümüne ekleyin. Gerekli diğer kayıtları koruyun.
 
-[AdGuard Home ve kişisel DNS](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/)
+[AdGuard Home ve kişisel DNS](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/)
 
 #### 6.1. DNS-over-TLS (DoT)
 
@@ -286,7 +286,7 @@ DoT özellikle Android'in yalnızca alan adı alan «Özel DNS» ayarında kulla
 - DoT sorguları AdGuard Home günlüğünde `127.0.0.1` olarak görünür, çünkü Nginx bunları aynı sunucuda yerel olarak iletir. Günlükten farklı DoT cihazları ayırt edilemez.
 - İzin verilen istemciler listesi yapılandırılmışsa DoT'nin çalışması için `127.0.0.1` adresini ekleyin; yukarıdaki ClientID açıklamasına bakın.
 
-[DoT'yi ayarlama veya kapatma](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/#device-dot)
+[DoT'yi ayarlama veya kapatma](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/#device-dot)
 
 <a id="7--otomatik-istemci-ve-abonelik-oluşturma"></a>
 
@@ -321,14 +321,14 @@ Kurulum sonunda **panel adresi, kullanıcı adı ve parola, tanılama adresi ve 
 **v3.0.0 ve üzeri uyumlu kurulumlar:** VPS'de bir kopya bulunsa bile güncel kararlı yöneticiyi indirin. Yönetici uyumluluğu kontrol eder, değişikliklerden önce Backup v3 oluşturup doğrular, yönetilen yapılandırmayı ve gerektiğinde eski bileşenleri günceller. İstemciler, abonelikler, anahtarlar, panel ayarları, Kaskad ve yönlendirme kuralları korunur.
 
 > [!CAUTION]
-> **Kurulumun Update ile uyumluluğunu koruyun.** Kullanmadığınız önceden yapılandırılmış gelen bağlantıları silmek veya yeniden oluşturmak yerine devre dışı bırakın; bunların yönetilen Host kayıtlarını silmeyin. Kendi gelen bağlantılarınızı ekleyebilirsiniz. 3x-ui'yi proje üzerinden güncelleyin; Update, indirilen yönetici için doğrulanmış sürümden daha yeni bir paneli reddeder. Güncel kararlı yönetici kurulu paneli zaten destekliyorsa panel korunur; sürüm düşürmek gerekmez. Xray'i elle güncellemek desteklenir: Update aynı veya daha yeni çekirdeği korur, eski çekirdeği günceller. Doğrulanmış panelle gelen çekirdeği tercih edin; farklı bir sürüm panel işlevlerini veya bağlantıları bozabilir. Elle değişiklik yapmadan önce yedek alın. [Ayrıntılar](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#manual-changes).
+> **Kurulumun Update ile uyumluluğunu koruyun.** Kullanmadığınız önceden yapılandırılmış gelen bağlantıları silmek veya yeniden oluşturmak yerine devre dışı bırakın; bunların yönetilen Host kayıtlarını silmeyin. Kendi gelen bağlantılarınızı ekleyebilirsiniz. 3x-ui'yi proje üzerinden güncelleyin; Update, indirilen yönetici için doğrulanmış sürümden daha yeni bir paneli reddeder. Güncel kararlı yönetici kurulu paneli zaten destekliyorsa panel korunur; sürüm düşürmek gerekmez. Xray'i elle güncellemek desteklenir: Update aynı veya daha yeni çekirdeği korur, eski çekirdeği günceller. Doğrulanmış panelle gelen çekirdeği tercih edin; farklı bir sürüm panel işlevlerini veya bağlantıları bozabilir. Elle değişiklik yapmadan önce yedek alın. [Ayrıntılar](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#manual-changes).
 
-**[Adım adım yerinde Update](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#why-no-update)**
+**[Adım adım yerinde Update](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#why-no-update)**
 
 Çalışan VPS'de root olarak (gerekiyorsa önce `sudo -i`) şu komutu çalıştırın:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 **1 — English → 7 — Update** seçin, uyarıyı okuyun ve `y` ile onaylayın.
@@ -337,7 +337,7 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 
 Update uyumlu bir kurulum (`update_contract=1`) gerektirir ve kurulumda seçmediğiniz seçenekleri eklemez. Güncelleme başarısız olursa hatayı ve geri alma sonucunu kontrol edin. `ROLLBACK UNVERIFIED` görürseniz durun, yedek ve kurtarma dosyalarını koruyun; yeniden kurulum yapmayın.
 
-[Güncelleme hata kurtarma kılavuzu](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#update-error)
+[Güncelleme hata kurtarma kılavuzu](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#update-error)
 
 <a id="update-from-2x"></a>
 
@@ -352,9 +352,9 @@ Update uyumlu bir kurulum (`update_contract=1`) gerektirir ve kurulumda seçmedi
 
 Tam Restore, projeyi güncellemek için değil arşivlenmiş yapılandırmaya dönmek içindir.
 
-**[Temiz kurulum ve istemci kurtarma](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall)**
+**[Temiz kurulum ve istemci kurtarma](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall)**
 
-[Tam geri yükleme](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#full-restore)
+[Tam geri yükleme](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#full-restore)
 
 Projenin doğrulanmış bileşen sürümleri için Update kullanın. Daha yeni bir panel Update'i engelleyebilir, ancak aynı veya daha yeni Xray çekirdeği korunur. nginx, Linux çekirdeği ve diğer sistem paketlerini işletim sistemi araçlarıyla ayrı güncelleyin.
 
@@ -393,7 +393,7 @@ CDN için XHTTP kapalı oluşturulur; etkinleştirilip istemci bağlanana kadar 
 
 İstemcileri kurulum sırasında veya daha sonra panelde oluşturabilirsiniz. AmneziaWG için ayrı istemci gerekir. Uyumluluk kullanılan istemci uygulamasına ve sürümüne, CDN XHTTP için ayrıca CDN sağlayıcısına bağlıdır.
 
-[Bağlantılar, nginx ve WARP](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/connections/)
+[Bağlantılar, nginx ve WARP](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/connections/)
 
 <a id="subscriptions"></a>
 
@@ -409,7 +409,7 @@ Düğüm, ana panel üzerinden yönetilen başka bir 3x-ui panelidir. Birden ço
 
 **Eski bağlantıları kaldırmadan önce:** ana paneldeki abonelik yenileme aralığını ve istemci uygulamasında otomatik yenilemenin açık olup olmadığını kontrol edin. Önce yeni bağlantıları ekleyin, indirildiklerini ve çalıştıklarını doğrulayın, sonra eski bağlantıların ilişkilendirmesini kaldırın. Düğüm yönetimi ve Kaskad yönlendirmesi farklı işlevlerdir. Her paneli Nodes sayfasından değil, proje yöneticisi üzerinden güncelleyin.
 
-[Adım adım kılavuz](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/nodes/) · [3x-ui düğüm belgeleri (İngilizce)](https://github.com/MHSanaei/3x-ui/blob/v3.12.0/docs/content/docs/en/operations/multi-node.mdx).
+[Adım adım kılavuz](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/nodes/) · [3x-ui düğüm belgeleri (İngilizce)](https://github.com/MHSanaei/3x-ui/blob/v3.12.0/docs/content/docs/en/operations/multi-node.mdx).
 
 <a id="change-domains"></a>
 
@@ -421,7 +421,7 @@ Değişikliklerden önce otomatik olarak tam Backup v3 oluşturulur. İstemciler
 
 Yalnızca tanınan proje kurulumları desteklenir; buna uyumlu v2.1.7 kurulumları da dahildir. Hata olursa **yedekleri veya kurtarma verilerini silmeyin**. `ROLLBACK_UNVERIFIED` görürseniz işlemi durdurun ve tanılama bilgilerini saklayın. [Ayrıntılar, sınırlamalar ve kurtarma](docs/MANAGER.md#change-domains).
 
-[Adım adım alan adı değiştirme](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/domains/)
+[Adım adım alan adı değiştirme](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/domains/)
 
 <a id="backup--restore"></a>
 
@@ -439,9 +439,9 @@ Backup v3 arşivleri `/var/backups/x-ui/` konumunda saklanır. VPS dışında bi
 
 | Hedefiniz | Kılavuz |
 | --- | --- |
-| Yedek oluşturma ve indirme | [Yedek oluşturma](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#create-backup) |
-| Önceki duruma dönme veya tüm sistemi taşıma | [Tam geri yükleme](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#full-restore) |
-| Temiz kurulumda istemcileri ve abonelik yollarını koruma | [İstemci aktarımı](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#import-clients) |
+| Yedek oluşturma ve indirme | [Yedek oluşturma](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#create-backup) |
+| Önceki duruma dönme veya tüm sistemi taşıma | [Tam geri yükleme](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#full-restore) |
+| Temiz kurulumda istemcileri ve abonelik yollarını koruma | [İstemci aktarımı](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#import-clients) |
 
 <a id="recovery-on-a-new-vps"></a>
 
@@ -495,7 +495,7 @@ Başarılı aktarımdan sonra panel alan adı ve gereken abonelik türleri korun
 
 E-posta veya abonelik kimliği çakışırsa mevcut kayıt korunur ve arşivdeki istemci atlanır. Boş kimlikler ve arşivde birden fazla kayıtta kullanılan kimlikler de atlanır. `PARTIAL` yolların uygulandığını ve bazı istemcilerin atlandığını, kayıtların eksik olduğunu veya doğrulamanın tamamlanamadığını gösterir. İstemcileri, limitleri, son kullanma tarihlerini ve bağlantıları 3x-ui panelinden kontrol edin.
 
-[İstemci aktarımı](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#import-clients) · [2.x sürümünden geçiş](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall)
+[İstemci aktarımı](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#import-clients) · [2.x sürümünden geçiş](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall)
 
 <a id="cascade"></a>
 
@@ -521,10 +521,10 @@ Kurulum için ana menüden **5 — Cascade** seçin. Yapılandırma dosyaların�
 
 | Hedefiniz | Kılavuz |
 | --- | --- |
-| İki VPS'yi bağlama | [Kaskad](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
-| REALITY veya XHTTP ile başka sunucu ekleme | [REALITY veya XHTTP ile başka sunucu ekleme](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/import-reality/) |
-| Siteler, istemciler ve gelen bağlantılar için rota seçme | [Siteler, istemciler ve gelen bağlantılar için rota seçme](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/routing/) |
-| Arıza durumunda yedek çıkışa geçme | [Arıza durumunda yedek çıkışa geçme](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/balancer/) |
+| İki VPS'yi bağlama | [Kaskad](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
+| REALITY veya XHTTP ile başka sunucu ekleme | [REALITY veya XHTTP ile başka sunucu ekleme](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/import-reality/) |
+| Siteler, istemciler ve gelen bağlantılar için rota seçme | [Siteler, istemciler ve gelen bağlantılar için rota seçme](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/routing/) |
+| Arıza durumunda yedek çıkışa geçme | [Arıza durumunda yedek çıkışa geçme](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/balancer/) |
 
 <details>
 <summary><strong>Kaskad kurulumu, durum kontrolü ve bağlantıyı kesme</strong></summary>
@@ -578,7 +578,7 @@ Ardından giriş VPS'sine bağlı bir cihazdan genel IP adresini kontrol edin.
 
 ### 4. Kaskad bağlantısını kesme
 
-Önce giriş VPS'sinde **5 — Cascade → 4 — Disable** ile giriş rolünü devre dışı bırakın. Çıkış istemcisini ancak başka bir giriş sunucusu kullanmıyorsa silin. Bir dengeleyici `cascade-exit` bağlantısına bağımlıysa önce [dengeleyici kılavuzuna](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/balancer/) göre bu bağımlılığı kaldırın.
+Önce giriş VPS'sinde **5 — Cascade → 4 — Disable** ile giriş rolünü devre dışı bırakın. Çıkış istemcisini ancak başka bir giriş sunucusu kullanmıyorsa silin. Bir dengeleyici `cascade-exit` bağlantısına bağımlıysa önce [dengeleyici kılavuzuna](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/balancer/) göre bu bağımlılığı kaldırın.
 
 **Giriş sunucusunda** yönetici `cascade-exit` bağlantısını ve üç `CASCADE` kuralını kaldırmayı önerir. Diğer bağlantılar ve panel kuralları korunur.
 
@@ -608,10 +608,10 @@ Hizmet arayüzleri doğrudan internete açılmaz: panel, abonelikler ve ek hizme
 
 **Önemli:** Sunucuya erişimi de koruyun. SSH anahtarları kullanın ve anahtarla girişin çalıştığını doğruladıktan sonra parola ile kimlik doğrulamayı kapatın. Kurulum aracı bunu otomatik yapmaz.
 
-[VPS güvenlik kılavuzu](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/security/)
+[VPS güvenlik kılavuzu](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/security/)
 
-- [SSH anahtarlarını ayarlama](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/ssh-keys/)
-- [SSH parola girişini kapatma](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/ssh-password/)
+- [SSH anahtarlarını ayarlama](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/ssh-keys/)
+- [SSH parola girişini kapatma](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/ssh-password/)
 
 ### Kişisel DNS
 
@@ -623,7 +623,7 @@ AdGuard Home, VPS'nin sistem DNS'inden bağımsızdır. Kurulumu VPS'nin, Xray'i
 
 **DoT ve izin verilen istemciler:** DoT ClientID iletmez. Listeyi etkinleştirip DoT kullanıyorsanız `127.0.0.1` adresini ekleyin; aksi takdirde DoT yanıt vermez. Böylece sunucu adresini bilen herkes DoT kullanabilir.
 
-[Kişisel DNS ve Android Özel DNS ayarlama](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/) · [Happ'te DoH](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/#happ-doh)
+[Kişisel DNS ve Android Özel DNS ayarlama](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/) · [Happ'te DoH](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/#happ-doh)
 
 <a id="telegram-web-proxy-manager"></a>
 
@@ -639,8 +639,8 @@ Telegram Web Proxy Manager, Ubuntu 24.04 ve 26.04 üzerinde kurulabilir.
 
 TWPM, Telemt ile gerçek HTTPS, kendi alan adı ve aynı Nginx örneğini kullanır. Giden trafiğini mevcut Kaskad üzerinden SOCKS5 ile yönlendirecek şekilde de yapılandırabilirsiniz. TWPM'yi ayrı yedekleyin; verileri projenin Backup v3 arşivine dahil değildir.
 
-- [Normal VPS kurulumu](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/#direct-install)
-- [Yurt dışı çıkış sunucusuyla Rusya VPS'sinde kurulum](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/#cascade-socks)
+- [Normal VPS kurulumu](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/#direct-install)
+- [Yurt dışı çıkış sunucusuyla Rusya VPS'sinde kurulum](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/#cascade-socks)
 
 <a id="-technical-details-and-compatibility"></a>
 <a id="technical-details-and-compatibility"></a>
@@ -669,7 +669,7 @@ xPROMSx tarafından geliştirilen özgün katkılar ve değişiklikler [GNU GPL-
 
 **Kodumuzu kullanmak istiyorsanız.** Bu projeyi kurup kullanmak için ayrıca bir şey yapmanız gerekmiyor; proje eskisi gibi ücretsiz. Kendi sürümünüzü yayımlıyor veya kodumuzu başka bir projeye aktarıyorsanız `© xPROMSx · github.com/xPROMSx/3x-ui-auto-nginx` ibaresini README dosyasında, etkileşimli bir yükleyiciniz varsa onun açılış ekranında veya ana menüsünde de gösterin. Sürümün değiştirildiğini açıkça belirtin ve çalışmalarımızı kendinize aitmiş gibi göstermeyin. Ayrıntılı koşullar: [docs/NOTICE.md](docs/NOTICE.md).
 
-Makalelerimizi dağıtmak, çevirmek veya uyarlamak istiyorsanız şu koşulları inceleyin: [Proje içeriklerinin kullanım koşulları](https://xpromsx.github.io/3x-ui-auto-nginx/en/terms/).
+Makalelerimizi dağıtmak, çevirmek veya uyarlamak istiyorsanız şu koşulları inceleyin: [Proje içeriklerinin kullanım koşulları](https://sibman54.github.io/3x-ui-auto-nginx/en/terms/).
 
 <a id="windows-flag-emojis"></a>
 
@@ -700,14 +700,14 @@ Tribute, Visa ve Mastercard kartlarını destekler. CloudTips Rus bankalarının
 - **🇷🇺 Rusya:** [SBP / Mir ile destekleyin (banka uygulaması)](https://pay.cloudtips.ru/p/9f240c8b)
 - **Kripto paralar:** [USDT, USDC, GRAM, Bitcoin](docs/SUPPORT_TR.md#cryptocurrency).
 
-[İngilizce web sitemizden projeyi destekleyin](https://xpromsx.github.io/3x-ui-auto-nginx/en/support/)
+[İngilizce web sitemizden projeyi destekleyin](https://sibman54.github.io/3x-ui-auto-nginx/en/support/)
 
-⭐ Kurulum aracı işinize yaradıysa başkalarının da projeyi keşfetmesi için [GitHub'da yıldız verebilirsiniz](https://github.com/xPROMSx/3x-ui-auto-nginx).
+⭐ Kurulum aracı işinize yaradıysa başkalarının da projeyi keşfetmesi için [GitHub'da yıldız verebilirsiniz](https://github.com/SibMan54/3x-ui-auto-nginx).
 
 <div align="center">
 
 **İki alan adı. Birkaç dakika. Kendi 3x-ui / Xray sunucunuz.**
 
-[Kurulum](#installation) · [Güncelleme](#installation-vs-update) · [Belgeler](https://xpromsx.github.io/3x-ui-auto-nginx/en/) · [Sürümler](https://github.com/xPROMSx/3x-ui-auto-nginx/releases) · [Sorunlar](https://github.com/xPROMSx/3x-ui-auto-nginx/issues)
+[Kurulum](#installation) · [Güncelleme](#installation-vs-update) · [Belgeler](https://sibman54.github.io/3x-ui-auto-nginx/en/) · [Sürümler](https://github.com/SibMan54/3x-ui-auto-nginx/releases) · [Sorunlar](https://github.com/SibMan54/3x-ui-auto-nginx/issues)
 
 </div>

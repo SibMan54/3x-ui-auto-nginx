@@ -44,7 +44,8 @@ class DomainFixture:
     def __init__(self, root, legacy=False, optional=False, historical=False, ws_grpc='y'):
         self.root = Path(root); self.module = helper('domains')
         self.version='3.10.2' if legacy else '3.11.0'
-        ref = 'v2.1.7' if legacy else 'f7f5cbbb2d00c1c0cdb2749745e2b4ff2aaf00c1'
+        # Pin the legacy fixture to an immutable commit available in this fork; do not depend on upstream-only tags.
+        ref = '2ae180bb36efdc1af36912fd96c673e9e7d9055a' if legacy else 'f7f5cbbb2d00c1c0cdb2749745e2b4ff2aaf00c1'
         self.source=subprocess.check_output(['git','-c','safe.directory='+str(ROOT),'show',ref+':x-ui-latest.sh'],cwd=ROOT,text=True) if legacy or historical else (ROOT/'x-ui-latest.sh').read_text()
         self.calls = []; self.fault = None; self.fault_used = False
         self.services = {'x-ui': 'active', 'nginx': 'active', 'mtr-backend': 'active', 'certbot.timer': 'active'}

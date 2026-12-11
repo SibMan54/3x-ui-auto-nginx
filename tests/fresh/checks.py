@@ -840,17 +840,25 @@ def amneziawg(restore='standalone'):
                                     raise AssertionError('AWG consumer SOCKS readiness deadline')
                                 time.sleep(.05)
                         nonce = '/AWG/'+os.urandom(8).hex()
-                        response = subprocess.run(['curl','-q','-fsS','--noproxy','',
-                            '--proxy',f'socks5h://127.0.0.1:{socks}','--max-time','30',
-                            '--write-out','%{stderr}\nCI AWG curl: %{time_pretransfer} %{http_code}\n',
-                            'http://8.8.8.9:18081'+nonce],capture_output=True,timeout=40)
                         expected = ('FRESH-INSTALL-'+nonce).encode()
-                        if response.returncode or response.stdout != expected:
-                            print(f'CI AWG transfer failure: curl={response.returncode} bytes={len(response.stdout)} '
-                                  f'expected={len(expected)} client-alive={int(process.poll() is None)}', flush=True)
-                            with suppress(Exception):
-                                awg_transfer_context(restore, response, process, temporary/'bin'/binary.name)
-                            raise AssertionError('Installed AWG did not transfer byte-exact origin response')
+                        deadline = time.monotonic()+18
+                        attempts = 0
+                        while True:
+                            attempts += 1
+                            response = subprocess.run(['curl','-q','-fsS','--noproxy','',
+                                '--proxy',f'socks5h://127.0.0.1:{socks}','--connect-timeout','3','--max-time','5',
+                                '--write-out','%{stderr}\\nCI AWG curl: %{time_pretransfer} %{http_code}\\n',
+                                'http://8.8.8.9:18081'+nonce],capture_output=True,timeout=8)
+                            if response.returncode == 0 and response.stdout == expected:
+                                break
+                            if time.monotonic() >= deadline:
+                                print(f'CI AWG transfer failure: curl={response.returncode} bytes={len(response.stdout)} '
+                                      f'expected={len(expected)} client-alive={int(process.poll() is None)}', flush=True)
+                                print(f'CI AWG attempts: {attempts}', flush=True)
+                                with suppress(Exception):
+                                    awg_transfer_context(restore, response, process, temporary/'bin'/binary.name)
+                                raise AssertionError('Installed AWG did not transfer byte-exact origin response')
+                            time.sleep(.5)
                         results['AWG_payload'] = True
                     finally:
                         try: os.killpg(process.pid,signal.SIGTERM)

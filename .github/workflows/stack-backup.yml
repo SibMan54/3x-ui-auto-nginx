@@ -24,6 +24,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
+          # Keep the complete Git history available for immutable legacy-fixture commits.
       - name: Classify diff and validate documentation scope
         id: scope
         run: python3 tests/ci_scope.py

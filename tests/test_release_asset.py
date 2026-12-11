@@ -74,7 +74,7 @@ elif args[:2]==['release','create']:
     assert flag('--target')==state['main_sha'] and state['tag']==state['main_sha']
     if state['release'] or state['fault']=='create': fail()
     state['release']={'id':42,'draft':True,'prerelease':False,'tag_name':args[2],
-        'target_commitish':flag('--target'),'html_url':'https://github.com/xPROMSx/3x-ui-auto-nginx/releases/tag/'+args[2],
+        'target_commitish':flag('--target'),'html_url':'https://github.com/SibMan54/3x-ui-auto-nginx/releases/tag/'+args[2],
         'assets':[]}
     state['mutations'].append('draft')
     for name in ('x-ui-latest.sh','x-ui-latest.sh.sha256'):
@@ -110,7 +110,7 @@ class ReleaseAsset(unittest.TestCase):
             downloader=binary/'curl'
             downloader.write_text('#!/usr/bin/env python3\nimport os,pathlib,shutil,sys\n'
                 'args=sys.argv[1:];url=next(a for a in args if a.startswith("https://"))\n'
-                'assert url.startswith("https://github.com/xPROMSx/3x-ui-auto-nginx/releases/download/v2.4.2/")\n'
+                'assert url.startswith("https://github.com/SibMan54/3x-ui-auto-nginx/releases/download/v2.4.2/")\n'
                 'source="checksum" if url.endswith(".sha256") else "script"\n'
                 'shutil.copyfile(pathlib.Path(os.environ["COMMAND_FIXTURE"])/source,args[args.index("-o")+1])\n')
             downloader.chmod(0o755)
@@ -165,7 +165,7 @@ class ReleaseAsset(unittest.TestCase):
             result=subprocess.run(['bash','-eu','-c',init+'\nread -r reply; printf "%s|%s" "$GITHUB_RAW" "$reply"'],
                 input='interactive answer\n',env={**os.environ,'XUI_AUTO_REF':override},capture_output=True,text=True,timeout=5)
             self.assertEqual(result.returncode,0)
-            self.assertEqual(result.stdout,f'https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/{expected}|interactive answer')
+            self.assertEqual(result.stdout,f'https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/{expected}|interactive answer')
 
     def test_release_tag_is_shown_from_first_language_screen_with_fixed_frame(self):
         long_tag = 'v' + '1'*70 + '.0.0'
@@ -198,7 +198,7 @@ class ReleaseAsset(unittest.TestCase):
         code = '''
 source "$1" || exit $?
 curl() {
-    [[ ${@: -3:1} == "https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/$EXPECTED_SHA/x-ui-latest.sh" ]] &&
+    [[ ${@: -3:1} == "https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/$EXPECTED_SHA/x-ui-latest.sh" ]] &&
         cp "$DOWNLOAD" "${@: -1}"
 }
 pin_project_source || exit $?
@@ -280,7 +280,7 @@ printf '%s|%s|%s' "$PROJECT_SOURCE_SHA" "$PROJECT_REF" "$MANAGER_VERSION"
         (commands/'gh').write_text(GH_FIXTURE); (commands/'gh').chmod(0o755)
         self.workflow_env={**os.environ,'PATH':str(commands)+':'+os.environ['PATH'],
             'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':'refs/heads/main','GITHUB_SHA':self.sha,
-            'GITHUB_REPOSITORY':'xPROMSx/3x-ui-auto-nginx','RELEASE_VERSION':'v2.1.5',
+            'GITHUB_REPOSITORY':'SibMan54/3x-ui-auto-nginx','RELEASE_VERSION':'v2.1.5',
             'RUNNER_TEMP':str(self.root),'GITHUB_STEP_SUMMARY':str(self.root/'summary'),
             'RELEASE_STATE':str(self.api_state)}
 
@@ -315,7 +315,7 @@ printf '%s|%s|%s' "$PROJECT_SOURCE_SHA" "$PROJECT_REF" "$MANAGER_VERSION"
         self.assertEqual(sum(path.endswith('/releases?per_page=100') for path in api_paths),2)
         self.assertTrue(api_paths[-1].endswith('/releases/42'))
         self.assertFalse(any('/releases/tags/' in path for path in api_paths))
-        by_tag=subprocess.run(['gh','api','repos/xPROMSx/3x-ui-auto-nginx/releases/tags/v2.1.5'],
+        by_tag=subprocess.run(['gh','api','repos/SibMan54/3x-ui-auto-nginx/releases/tags/v2.1.5'],
             env=self.workflow_env,capture_output=True,text=True,timeout=5)
         self.assertNotEqual(by_tag.returncode,0); self.assertIn('HTTP 404',by_tag.stderr)
         before={p.name:p.read_bytes() for p in self.api_assets.iterdir()}
@@ -385,6 +385,58 @@ printf '%s|%s|%s' "$PROJECT_SOURCE_SHA" "$PROJECT_REF" "$MANAGER_VERSION"
                 self.assertNotEqual(f.run_workflow().returncode,0)
                 self.assertEqual(json.loads(f.api_state.read_text())['mutations'],state['mutations'])
                 self.assertEqual(before,{p.name:p.read_bytes() for p in f.api_assets.iterdir()})
+
+
+    def test_project_owned_download_sources_and_readme_commands_use_fork(self):
+        installer = (ROOT/'x-ui-latest.sh').read_text()
+        expected = 'https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/'
+        self.assertIn(f'GITHUB_RAW="{expected}${{PROJECT_REF}}"', installer)
+        self.assertIn('https://codeload.github.com/SibMan54/3x-ui-auto-nginx/tar.gz/$PROJECT_SOURCE_SHA', installer)
+        self.assertIn('https://api.github.com/repos/SibMan54/3x-ui-auto-nginx/commits/$revision', installer)
+        self.assertNotIn('raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/', installer)
+        self.assertNotIn('codeload.github.com/xPROMSx/3x-ui-auto-nginx/', installer)
+        self.assertNotIn('api.github.com/repos/xPROMSx/3x-ui-auto-nginx/', installer)
+
+        builder = (ROOT/'tools/prepare_release.py').read_text()
+        self.assertIn('raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/', builder)
+        self.assertNotIn('raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/', builder)
+
+        for name in ('README.md', 'README_EN.md', 'README_AR.md', 'README_ES.md',
+                     'README_FA.md', 'README_TR.md', 'README_ZH_CN.md'):
+            readme = (ROOT/name).read_text()
+            with self.subTest(readme=name):
+                self.assertNotIn('github.com/xPROMSx/3x-ui-auto-nginx/releases', readme)
+                self.assertNotIn('raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/', readme)
+                self.assertNotIn('github.com/xPROMSx/3x-ui-auto-nginx/issues', readme)
+                self.assertIn('github.com/SibMan54/3x-ui-auto-nginx/releases', readme)
+                self.assertIn('raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh', readme)
+
+        # The independent Telegram Web Proxy project and upstream components
+        # are intentionally not redirected to this repository.
+        self.assertIn('https://raw.githubusercontent.com/xPROMSx/telegram-web-proxy-manager/', installer)
+        self.assertIn('https://github.com/MHSanaei/3x-ui/releases/download/', installer)
+        self.assertIn('https://github.com/AdguardTeam/AdGuardHome/releases/download/', installer)
+
+
+    def test_project_install_commands_in_docs_use_fork_source(self):
+        paths = (
+            'docs-site/start.md',
+            'docs-site/guides/update.md',
+            'docs-site/guides/backup.md',
+            'docs-site/guides/cascade.md',
+            'docs-site/guides/domains.md',
+            'docs-site/guides/telegram-web-proxy.md',
+        )
+        for relative in paths:
+            document = (ROOT/relative).read_text()
+            with self.subTest(document=relative):
+                self.assertIn('https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh', document)
+                self.assertNotIn('github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/', document)
+                self.assertNotIn('raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/', document)
+                self.assertNotIn('raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh', document)
+        index = (ROOT/'docs-site/index.md').read_text()
+        self.assertIn('https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest', index)
+        self.assertNotIn('https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest', index)
 
 
 if __name__ == '__main__': unittest.main()

@@ -7,6 +7,10 @@ import subprocess
 import sys
 
 MAINTAINER_EMAIL = '102687702+xPROMSx@users.noreply.github.com'
+# The fork owner uses this exact public GitHub profile name and noreply address.
+FORK_MAINTAINER_IDENTITIES = {
+    ('SibMan', '30374417+SibMan54@users.noreply.github.com'),
+}
 MAX_COMMITS = 1000
 LOGIN = r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?'
 NOREPLY = re.compile(rf'(?:[1-9][0-9]*\+)?({LOGIN}(?:\[bot\])?)@users\.noreply\.github\.com')
@@ -28,6 +32,8 @@ def git(repo, *args):
 
 
 def approved(name, email):
+    if (name, email) in FORK_MAINTAINER_IDENTITIES:
+        return True
     if name in ('Proms', 'xPROMSx') or email == MAINTAINER_EMAIL:
         return name in ('Proms', 'xPROMSx') and email == MAINTAINER_EMAIL
     if name == 'GitHub' and email == 'noreply@github.com':

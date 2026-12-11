@@ -54,7 +54,7 @@ description: "Как создать Backup v3, восстановить упра
 2. Скачай актуальный стабильный менеджер и открой его **на VPS от root**:
 
     ```bash
-    curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+    curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
     ```
 3. Выбери русский язык и **«3. Резервные копии» → «1. Создать резервную копию»**.
 4. Дождись сообщения «Архив создан и проверен» и запомни полный путь к архиву в `/var/backups/x-ui/`.
@@ -114,7 +114,7 @@ mkdir -p -m 700 /var/backups/x-ui
 **На новом VPS от root** скачай и запусти менеджер:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 1. Выбери русский язык, затем **«3. Резервные копии» → «3. Восстановить резервную копию»**.
@@ -140,7 +140,7 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 Подключись к VPS по SSH и при необходимости выполни `sudo -i`. **На VPS от root** скачай и открой актуальный менеджер:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Выбери **«3. Резервные копии» → «3. Восстановить резервную копию»**. Укажи свой проверенный архив, сверь дату и версию в предпросмотре и подтверди **YES**. После завершения проверь вход в панель, подключение клиента и новую SSH-сессию.
@@ -172,7 +172,7 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 **На VPS от root** скачай и открой актуальный менеджер:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Выбери русский язык, затем **«3. Резервные копии» → «4. Восстановить клиентов и подписки»**. Выбери номер своего архива (или укажи полный путь, если он в другом каталоге), нажми Enter для продолжения и введи данные входа в **новую** панель и код 2FA, если она включена. Проверь отчёт о переносе клиентов.

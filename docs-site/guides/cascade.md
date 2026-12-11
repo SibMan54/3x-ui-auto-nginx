@@ -135,7 +135,7 @@ description: "Пошаговая настройка каскада 3X-UI AUTO NG
 На **новом зарубежном VPS от root** выполни:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 На уже работающем VPS установку не выбирай: она удаляет прежние управляемые данные. На новом VPS выбери **2. Русский → 1. Установка**. Подробности - в [руководстве по первому запуску](../start.md).
@@ -179,7 +179,7 @@ Cloudflare WARP на выходном VPS разрешён. Однако для 
 **На новом российском VPS от root** выполни:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Если VPS уже настроен, установку не запускай: она удаляет управляемые данные. Перейди к [проверке обоих серверов](#cascade-existing-both). На новом VPS выбери **2. Русский → 1. Установка**.
@@ -223,7 +223,7 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 Подключись к нему по SSH. Если вошёл не под root, сначала выполни `sudo -i`. **На зарубежном VPS от root** скачай и открой актуальный менеджер:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Не выбирай повторную установку: для работающего сервера нам нужен только менеджер.
@@ -251,7 +251,7 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 **На российском VPS от root** скачай и открой актуальный менеджер:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Выбери:
@@ -325,7 +325,7 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 На зарубежном VPS подключись по SSH, при необходимости выполни `sudo -i`, затем **от root** скачай и открой актуальный менеджер:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Выбери **5. Каскад → 3. Состояние**.
@@ -526,7 +526,7 @@ timeout 5 bash -c 'echo > /dev/tcp/ИМЯ_ДОМЕНА/443' && echo "TCP 443 д�
 Подключись по SSH и при необходимости выполни `sudo -i`. Скачай и открой актуальный менеджер **на российском VPS от root**:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Выбери **5. Каскад → 4. Отключить**.
@@ -578,11 +578,11 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 
 ## Полезные ссылки
 
-- [3X-UI AUTO NGINX на GitHub](https://github.com/xPROMSx/3x-ui-auto-nginx)
-- [Последний стабильный релиз](https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest)
-- [Каскад в README проекта](https://github.com/xPROMSx/3x-ui-auto-nginx#cascade)
+- [3X-UI AUTO NGINX на GitHub](https://github.com/SibMan54/3x-ui-auto-nginx)
+- [Последний стабильный релиз](https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest)
+- [Каскад в README проекта](https://github.com/SibMan54/3x-ui-auto-nginx#cascade)
 - [Обсуждение проекта в Telegram](https://t.me/promsdev)
-- [Сообщить об ошибке](https://github.com/xPROMSx/3x-ui-auto-nginx/issues)
+- [Сообщить об ошибке](https://github.com/SibMan54/3x-ui-auto-nginx/issues)
 
 !!! note "Авторство и использование материалов"
     **© 2026 xPROMSx contributors · 3X-UI AUTO NGINX**

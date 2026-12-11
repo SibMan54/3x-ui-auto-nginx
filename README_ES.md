@@ -17,15 +17,15 @@
 
 [![Instalar](https://img.shields.io/badge/Instalar-F57833?style=for-the-badge)](#installation)
 [![Actualizar](https://img.shields.io/badge/Actualizar-356FA8?style=for-the-badge)](#installation-vs-update)
-[![Documentación](https://img.shields.io/badge/Documentaci%C3%B3n-7046A8?style=for-the-badge)](https://xpromsx.github.io/3x-ui-auto-nginx/en/)
+[![Documentación](https://img.shields.io/badge/Documentaci%C3%B3n-7046A8?style=for-the-badge)](https://sibman54.github.io/3x-ui-auto-nginx/en/)
 [![Apoyar el proyecto](https://img.shields.io/badge/Apoyar%20el%20proyecto-EA4AAA?style=for-the-badge)](#support-development)
 
-[![Releases](https://img.shields.io/github/v/release/xPROMSx/3x-ui-auto-nginx)](https://github.com/xPROMSx/3x-ui-auto-nginx/releases)
-[![Downloads](https://img.shields.io/github/downloads/xPROMSx/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/xPROMSx/3x-ui-auto-nginx/releases)
+[![Releases](https://img.shields.io/github/v/release/SibMan54/3x-ui-auto-nginx)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
+[![Downloads](https://img.shields.io/github/downloads/SibMan54/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](#technical-details)
 [![Debian](https://img.shields.io/badge/Debian-13-A81D33?logo=debian&logoColor=white)](#technical-details)
 
-[📣 Canal de Telegram](https://t.me/promsdev) · [📚 Todas las guías del proyecto y de 3x-ui](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/)
+[📣 Canal de Telegram](https://t.me/promsdev) · [📚 Todas las guías del proyecto y de 3x-ui](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/)
 
 </div>
 
@@ -37,7 +37,7 @@
 > - Para actualizar un servidor en funcionamiento, elige **7 — Update**, no Installation. La instalación sustituye los datos administrados tras confirmarla.
 > - Actualiza 3x-ui a través del gestor del proyecto. Desactiva las entradas preconfiguradas que no uses en vez de eliminarlas o recrearlas, y conserva sus registros Host administrados.
 >
-> [Qué puedes cambiar manualmente](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#manual-changes) · [Guía de actualización](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/)
+> [Qué puedes cambiar manualmente](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#manual-changes) · [Guía de actualización](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/)
 
 <a id="-why-this-project"></a>
 <a id="why-this-project"></a>
@@ -46,14 +46,14 @@
 
 <div align="center">
 
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/start/"><img src="docs-site/assets/readme/install-en.png" alt="Instalar el proyecto por primera vez" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/start/"><img src="docs-site/assets/readme/install-en.png" alt="Instalar el proyecto por primera vez" width="400"></a>
 <a href="#cover-sites"><img src="docs-site/assets/readme/web-en.png" alt="🌐 Sitios de camuflaje y HTTP/3" width="400"></a>
 
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/cascade/"><img src="docs-site/assets/readme/cascade-en.png" alt="Cascada" width="400"></a>
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/security/"><img src="docs-site/assets/readme/security-en.png" alt="Guía de seguridad del VPS" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/guides/cascade/"><img src="docs-site/assets/readme/cascade-en.png" alt="Cascada" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/guides/security/"><img src="docs-site/assets/readme/security-en.png" alt="Guía de seguridad del VPS" width="400"></a>
 
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/"><img src="docs-site/assets/readme/backup-en.png" alt="Copias, restauración y clientes" width="400"></a>
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/"><img src="docs-site/assets/readme/dns-en.png" alt="AdGuard Home y DNS personal" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/"><img src="docs-site/assets/readme/backup-en.png" alt="Copias, restauración y clientes" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/"><img src="docs-site/assets/readme/dns-en.png" alt="AdGuard Home y DNS personal" width="400"></a>
 
 </div>
 
@@ -78,14 +78,14 @@
 
 | Tu objetivo | Guía |
 | --- | --- |
-| Instalar el proyecto por primera vez | [Primeros pasos](https://xpromsx.github.io/3x-ui-auto-nginx/en/start/) |
-| Actualizar o migrar a una versión nueva | [Guía de actualización](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/) |
-| Hacer copias o transferir datos | [Copias, restauración y clientes](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/) |
-| Configurar DNS personal y DoH en Happ | [AdGuard Home y DNS personal](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/#happ-doh) |
-| Conectar dos VPS en cadena | [Cascada](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
-| Montar tu propio proxy de Telegram | [Proxy Telegram WEB](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/) |
+| Instalar el proyecto por primera vez | [Primeros pasos](https://sibman54.github.io/3x-ui-auto-nginx/en/start/) |
+| Actualizar o migrar a una versión nueva | [Guía de actualización](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/) |
+| Hacer copias o transferir datos | [Copias, restauración y clientes](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/) |
+| Configurar DNS personal y DoH en Happ | [AdGuard Home y DNS personal](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/#happ-doh) |
+| Conectar dos VPS en cadena | [Cascada](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
+| Montar tu propio proxy de Telegram | [Proxy Telegram WEB](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/) |
 
-[Todas las guías en inglés](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/) · [Última versión](https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest)
+[Todas las guías en inglés](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/) · [Última versión](https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest)
 
 <a id="installation"></a>
 <a id="-quick-start"></a>
@@ -99,10 +99,10 @@
 - Acceso entrante a TCP/80, TCP/443 y UDP/443; TCP/853 solo para DoT.
 - Acceso SSH con permisos root. Si accedes con un usuario con sudo, ejecuta `sudo -i` en el VPS.
 
-Si es tu primer servidor, sigue la guía de instalación paso a paso, incluida la preparación de dominios y la primera conexión. [Primeros pasos](https://xpromsx.github.io/3x-ui-auto-nginx/en/start/).
+Si es tu primer servidor, sigue la guía de instalación paso a paso, incluida la preparación de dominios y la primera conexión. [Primeros pasos](https://sibman54.github.io/3x-ui-auto-nginx/en/start/).
 
 > [!CAUTION]
-> En un VPS en funcionamiento, elige **1 - Installation** solo para una reinstalación deliberada: tras confirmar, se eliminan los datos administrados anteriores. Usa Update en instalaciones compatibles desde v3.0.0; en caso contrario, guarda un Backup fuera del VPS y sigue la guía de instalación nueva y transferencia de clientes. [Instalación nueva y recuperación de clientes](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall).
+> En un VPS en funcionamiento, elige **1 - Installation** solo para una reinstalación deliberada: tras confirmar, se eliminan los datos administrados anteriores. Usa Update en instalaciones compatibles desde v3.0.0; en caso contrario, guarda un Backup fuera del VPS y sigue la guía de instalación nueva y transferencia de clientes. [Instalación nueva y recuperación de clientes](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall).
 >
 > Si detecta una instalación existente, el script advierte de que eliminará los datos gestionados y solicita escribir **YES** exactamente. La reinstalación sustituye la base de datos de 3X-UI y la configuración de nginx. Además:
 > - si antes tenías XTLS Vision y ahora no lo seleccionas (o eliges otro dominio), elimina el certificado del antiguo dominio Vision creado por el instalador. Avisará de ello antes de pedir YES;
@@ -115,7 +115,7 @@ En el VPS, como root (si accediste con un usuario con permisos sudo, ejecuta pri
 <a id="download-manager"></a>
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Elige **1 — English**. Se abrirá el menú principal. En un VPS limpio, selecciona **1 — Installation**. Al terminar, guarda en privado las credenciales del panel y la URL de suscripción, añade la suscripción a tu aplicación cliente y prueba una conexión.
@@ -134,7 +134,7 @@ El menú permite instalar y actualizar el proyecto, cambiar dominios, crear y re
 **La rama `main` contiene una versión alfa del proyecto.** No se recomienda instalarla. Utiliza la versión estable con el comando principal de arriba.
 
 ```bash
-curl -fSL https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 </details>
@@ -155,7 +155,7 @@ Hay siete preguntas principales de instalación, algunas con opciones adicionale
 | 6 | AdGuard Home | `N` si no necesitas DNS personal |
 | 7 | Cliente y suscripción | `Y` en la primera instalación, `N` al transferir clientes |
 
-[Primeros pasos](https://xpromsx.github.io/3x-ui-auto-nginx/en/start/)
+[Primeros pasos](https://sibman54.github.io/3x-ui-auto-nginx/en/start/)
 
 <details>
 <summary><strong>Dominios, parámetros de inicio y opciones adicionales</strong></summary>
@@ -176,7 +176,7 @@ Indica un segundo dominio para REALITY. Los registros DNS de ambos dominios debe
 **Advertencia:** ejecutar el script con parámetros de instalación inicia Installation directamente, sin pasar por la selección de idioma ni el menú principal. Úsalo solo en un VPS limpio o para una reinstalación deliberada tras guardar un Backup fuera del VPS. Puedes indicar ambos dominios en la línea de comandos:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
 ```
 
 Sustituye `panel.example.com` y `reality.example.com` por tus propios dominios. Las funciones opcionales se seguirán eligiendo de forma interactiva.
@@ -194,7 +194,7 @@ Los horarios corresponden a la zona horaria local del VPS.
 
 **Importante:** esta opción no desactiva el acceso SSH mediante contraseña ni sustituye la administración del servidor. Configura primero el acceso con claves SSH y después desactiva manualmente la autenticación por contraseña.
 
-[Ajustes de seguridad del VPS](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/security/)
+[Ajustes de seguridad del VPS](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/security/)
 
 ### 4. 🧩 Conexiones adicionales
 
@@ -256,7 +256,7 @@ El instalador añade una salida llamada `warp-masque` y tres reglas de enrutamie
 
 Las reglas se añaden al final de la lista. Las reglas anteriores conservan su prioridad. No es un perfil de conexión independiente para el cliente ni una VPN de todo el sistema: el enrutamiento se realiza dentro de Xray.
 
-[Conexiones, nginx y WARP](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/connections/)
+[Conexiones, nginx y WARP](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/connections/)
 
 <a id="7--adguard-home--dns-over-https"></a>
 <a id="6--adguard-home--dns-over-https"></a>
@@ -275,7 +275,7 @@ La ruta DoH aleatoria basta para uso personal si no hay una lista de clientes pe
 
 El [ClientID](https://adguard-dns.io/kb/adguard-home/clients/#clientid) es opcional. Ayuda a identificar dispositivos, asignar reglas individuales y restringir el acceso, especialmente en instalaciones antiguas con la ruta predecible `/dns-query`. Crea clientes persistentes con identificadores aleatorios largos y añádelos en **Settings → DNS settings → Access settings → Allowed clients** si quieres restringir el acceso. Conserva las demás entradas necesarias.
 
-[AdGuard Home y DNS personal](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/)
+[AdGuard Home y DNS personal](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/)
 
 #### 6.1. DNS-over-TLS (DoT)
 
@@ -286,7 +286,7 @@ DoT se utiliza sobre todo con «DNS privado» de Android, que solo admite un nom
 - En los registros de AdGuard Home, las consultas DoT aparecen como `127.0.0.1`, porque Nginx las reenvía localmente. No se pueden distinguir los dispositivos DoT.
 - Si hay una lista de clientes permitidos, añade `127.0.0.1` para que DoT siga funcionando; consulta la explicación de ClientID anterior.
 
-[Configurar o desactivar DoT](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/#device-dot)
+[Configurar o desactivar DoT](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/#device-dot)
 
 <a id="7--creación-automática-del-cliente-y-la-suscripción"></a>
 
@@ -321,14 +321,14 @@ Si una actualización del sistema operativo requiere reiniciar, el instalador lo
 **Instalaciones compatibles desde v3.0.0:** descarga el gestor estable actual aunque ya tengas una copia en el VPS. Comprueba la compatibilidad, crea y verifica un Backup v3 antes de realizar cambios y actualiza la configuración administrada y los componentes antiguos cuando sea necesario. Se conservan clientes, suscripciones, claves, ajustes del panel, cascada y reglas de enrutamiento.
 
 > [!CAUTION]
-> **Mantén la compatibilidad con Update.** Desactiva las conexiones de entrada preconfiguradas que no uses en vez de eliminarlas o crearlas de nuevo; no elimines sus registros Host administrados. Puedes añadir tus propias entradas. Actualiza 3x-ui a través del proyecto: Update rechaza un panel más reciente que la versión verificada del gestor descargado. Si el gestor estable actual ya admite la versión instalada, la conserva; no hace falta volver a una versión anterior. Se admite actualizar Xray manualmente: Update conserva un núcleo de versión igual o posterior y actualiza uno anterior. Es preferible usar el núcleo incluido con el panel verificado; otra versión puede afectar al funcionamiento del panel o de las conexiones. Crea una copia antes de hacer cambios manuales. [Detalles](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#manual-changes).
+> **Mantén la compatibilidad con Update.** Desactiva las conexiones de entrada preconfiguradas que no uses en vez de eliminarlas o crearlas de nuevo; no elimines sus registros Host administrados. Puedes añadir tus propias entradas. Actualiza 3x-ui a través del proyecto: Update rechaza un panel más reciente que la versión verificada del gestor descargado. Si el gestor estable actual ya admite la versión instalada, la conserva; no hace falta volver a una versión anterior. Se admite actualizar Xray manualmente: Update conserva un núcleo de versión igual o posterior y actualiza uno anterior. Es preferible usar el núcleo incluido con el panel verificado; otra versión puede afectar al funcionamiento del panel o de las conexiones. Crea una copia antes de hacer cambios manuales. [Detalles](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#manual-changes).
 
-**[Guía paso a paso de Update](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#why-no-update)**
+**[Guía paso a paso de Update](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#why-no-update)**
 
 En el VPS en funcionamiento, como root (usa `sudo -i` si es necesario), ejecuta:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 Elige **1 — English → 7 — Update**, lee la advertencia y confirma con `y`.
@@ -337,7 +337,7 @@ Elige **1 — English → 7 — Update**, lee la advertencia y confirma con `y`.
 
 Update requiere una instalación compatible (`update_contract=1`) y no añade opciones de instalación que no seleccionaste. Si falla, revisa el error y el resultado de la reversión. Si aparece `ROLLBACK UNVERIFIED`, detente y conserva la copia y los archivos de recuperación; no reinstales.
 
-[Guía de recuperación ante errores](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#update-error)
+[Guía de recuperación ante errores](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#update-error)
 
 <a id="update-from-2x"></a>
 
@@ -352,9 +352,9 @@ Update requiere una instalación compatible (`update_contract=1`) y no añade op
 
 Restore completo recupera la configuración archivada; no actualiza el proyecto.
 
-**[Instalación nueva y recuperación de clientes](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall)**
+**[Instalación nueva y recuperación de clientes](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall)**
 
-[Restauración completa](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#full-restore)
+[Restauración completa](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#full-restore)
 
 Usa Update para obtener las versiones de componentes verificadas por el proyecto. Un panel más reciente puede bloquear Update, pero se conserva un núcleo Xray de versión igual o posterior. Actualiza nginx, el núcleo de Linux y los demás paquetes por separado con las herramientas del sistema operativo.
 
@@ -393,7 +393,7 @@ XHTTP para CDN se crea desactivada y no aparece en las suscripciones hasta que l
 
 Puedes crear clientes durante la instalación o después desde el panel. AmneziaWG necesita un cliente aparte. La compatibilidad depende de la aplicación cliente y su versión; XHTTP para CDN también depende del proveedor.
 
-[Conexiones, nginx y WARP](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/connections/)
+[Conexiones, nginx y WARP](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/connections/)
 
 <a id="subscriptions"></a>
 
@@ -409,7 +409,7 @@ Un nodo es otro panel 3x-ui administrado desde el panel principal. Puedes gestio
 
 **Antes de retirar las conexiones antiguas:** comprueba el intervalo de actualización de suscripciones del panel principal y si la actualización automática está activa en la aplicación. Añade primero las conexiones nuevas, confirma que se han descargado y funcionan y, después, desvincula las antiguas. Los nodos y el enrutamiento en cascada son funciones distintas. Actualiza cada panel mediante el gestor del proyecto, no desde Nodes.
 
-[Guía paso a paso](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/nodes/) · [Documentación de nodos de 3x-ui (en inglés)](https://github.com/MHSanaei/3x-ui/blob/v3.12.0/docs/content/docs/en/operations/multi-node.mdx).
+[Guía paso a paso](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/nodes/) · [Documentación de nodos de 3x-ui (en inglés)](https://github.com/MHSanaei/3x-ui/blob/v3.12.0/docs/content/docs/en/operations/multi-node.mdx).
 
 <a id="change-domains"></a>
 
@@ -421,7 +421,7 @@ Antes de los cambios se crea automáticamente un Backup v3 completo. Se conserva
 
 Solo se admiten instalaciones del proyecto que puedan reconocerse, incluidas las instalaciones v2.1.7 compatibles. Si ocurre un error, **no elimines las copias ni los datos de recuperación**. Si aparece `ROLLBACK_UNVERIFIED`, detente y conserva los datos de diagnóstico. [Detalles, limitaciones y recuperación](docs/MANAGER.md#change-domains).
 
-[Cambiar dominios paso a paso](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/domains/)
+[Cambiar dominios paso a paso](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/domains/)
 
 <a id="backup--restore"></a>
 
@@ -439,9 +439,9 @@ Los archivos Backup v3 se guardan en `/var/backups/x-ui/`. Guarda una copia fuer
 
 | Tu objetivo | Guía |
 | --- | --- |
-| Crear y descargar una copia | [Crear una copia](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#create-backup) |
-| Volver al estado anterior o trasladar todo el entorno | [Restauración completa](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#full-restore) |
-| Conservar clientes y rutas de suscripción en una instalación nueva | [Transferir clientes](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#import-clients) |
+| Crear y descargar una copia | [Crear una copia](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#create-backup) |
+| Volver al estado anterior o trasladar todo el entorno | [Restauración completa](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#full-restore) |
+| Conservar clientes y rutas de suscripción en una instalación nueva | [Transferir clientes](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#import-clients) |
 
 <a id="recovery-on-a-new-vps"></a>
 
@@ -495,7 +495,7 @@ Las URL de suscripción anteriores siguen siendo válidas tras una importación 
 
 Si coincide el correo o el identificador de suscripción, se conserva el registro existente y se omite el cliente del archivo. También se omiten los identificadores vacíos o compartidos por varios registros del archivo. `PARTIAL` indica que se aplicaron las rutas y hubo clientes omitidos, registros incompletos o comprobaciones sin confirmar. Revisa clientes, límites, caducidad y conexiones en 3x-ui.
 
-[Transferir clientes](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#import-clients) · [Migrar desde 2.x](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall)
+[Transferir clientes](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#import-clients) · [Migrar desde 2.x](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall)
 
 <a id="cascade"></a>
 
@@ -521,10 +521,10 @@ La configuración se realiza desde **5 — Cascade** en el menú principal, sin 
 
 | Tu objetivo | Guía |
 | --- | --- |
-| Conectar dos VPS | [Cascada](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
-| Añadir otro servidor mediante REALITY o XHTTP | [Añadir otro servidor mediante REALITY o XHTTP](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/import-reality/) |
-| Elegir rutas para sitios, clientes y entradas | [Elegir rutas para sitios, clientes y entradas](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/routing/) |
-| Cambiar a una salida de reserva si falla la principal | [Cambiar a una salida de reserva si falla la principal](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/balancer/) |
+| Conectar dos VPS | [Cascada](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
+| Añadir otro servidor mediante REALITY o XHTTP | [Añadir otro servidor mediante REALITY o XHTTP](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/import-reality/) |
+| Elegir rutas para sitios, clientes y entradas | [Elegir rutas para sitios, clientes y entradas](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/routing/) |
+| Cambiar a una salida de reserva si falla la principal | [Cambiar a una salida de reserva si falla la principal](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/balancer/) |
 
 <details>
 <summary><strong>Cómo configurar la cascada, comprobar el estado y desconectarla</strong></summary>
@@ -578,7 +578,7 @@ Después, comprueba la IP pública desde un dispositivo conectado al VPS de entr
 
 ### 4. Desconectar la cascada
 
-Desactiva primero la función de entrada con **5 — Cascade → 4 — Disable** en el VPS de entrada. Elimina el cliente de salida solo si ningún otro servidor de entrada lo utiliza. Si un balanceador depende de `cascade-exit`, elimina primero esa dependencia según la [guía del balanceador](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/balancer/).
+Desactiva primero la función de entrada con **5 — Cascade → 4 — Disable** en el VPS de entrada. Elimina el cliente de salida solo si ningún otro servidor de entrada lo utiliza. Si un balanceador depende de `cascade-exit`, elimina primero esa dependencia según la [guía del balanceador](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/balancer/).
 
 **En el servidor de entrada**, el gestor propone eliminar `cascade-exit` y las tres reglas `CASCADE`. Las demás conexiones y reglas del panel se conservan.
 
@@ -608,10 +608,10 @@ Las interfaces de servicio no se exponen directamente a internet: el panel, las 
 
 **Importante:** protege también el acceso al servidor. Usa claves SSH y comprueba que funcionan antes de desactivar la autenticación por contraseña. El instalador no la desactiva automáticamente.
 
-[Guía de seguridad del VPS](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/security/)
+[Guía de seguridad del VPS](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/security/)
 
-- [Configurar claves SSH](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/ssh-keys/)
-- [Desactivar el acceso SSH por contraseña](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/ssh-password/)
+- [Configurar claves SSH](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/ssh-keys/)
+- [Desactivar el acceso SSH por contraseña](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/ssh-password/)
 
 ### DNS personal
 
@@ -623,7 +623,7 @@ La ruta DoH aleatoria basta para uso personal si no hay una lista de clientes pe
 
 **DoT y clientes permitidos:** DoT no transmite ClientID. Si activas la lista y usas DoT, añade `127.0.0.1`; de lo contrario DoT deja de responder. Esto permite usar DoT a cualquiera que conozca la dirección del servidor.
 
-[Configurar DNS personal y DNS privado de Android](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/) · [DoH en Happ](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/#happ-doh)
+[Configurar DNS personal y DNS privado de Android](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/) · [DoH en Happ](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/#happ-doh)
 
 <a id="telegram-web-proxy-manager"></a>
 
@@ -639,8 +639,8 @@ Telegram Web Proxy Manager se instala en Ubuntu 24.04 y 26.04.
 
 TWPM utiliza Telemt con HTTPS real, su propio dominio y la misma instancia de Nginx. También puedes configurar su tráfico de salida mediante SOCKS5 usando una cascada existente. Haz las copias de TWPM por separado: sus datos no están incluidos en Backup v3 del proyecto.
 
-- [Instalación normal en un VPS](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/#direct-install)
-- [Instalación en un VPS ruso con salida en otro país](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/#cascade-socks)
+- [Instalación normal en un VPS](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/#direct-install)
+- [Instalación en un VPS ruso con salida en otro país](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/#cascade-socks)
 
 <a id="-technical-details-and-compatibility"></a>
 <a id="technical-details-and-compatibility"></a>
@@ -669,7 +669,7 @@ Las contribuciones originales y modificaciones de xPROMSx se distribuyen bajo [G
 
 **Si quieres reutilizar nuestro código.** No tienes que hacer nada para instalar y usar este proyecto; sigue siendo gratuito. Si publicas tu propia versión o incorporas nuestro código a otro proyecto, conserva el crédito `© xPROMSx · github.com/xPROMSx/3x-ui-auto-nginx` en el README y, si tu proyecto incluye un instalador interactivo, en su pantalla de inicio o menú principal. Indica claramente que has modificado la versión y no presentes nuestro trabajo como si fuera tuyo. Condiciones completas: [docs/NOTICE.md](docs/NOTICE.md).
 
-Si quieres distribuir, traducir o adaptar nuestros artículos, consulta las [Condiciones de uso de los materiales del proyecto](https://xpromsx.github.io/3x-ui-auto-nginx/en/terms/).
+Si quieres distribuir, traducir o adaptar nuestros artículos, consulta las [Condiciones de uso de los materiales del proyecto](https://sibman54.github.io/3x-ui-auto-nginx/en/terms/).
 
 <a id="windows-flag-emojis"></a>
 
@@ -700,14 +700,14 @@ Tribute admite tarjetas Visa y Mastercard. CloudTips es una alternativa para usu
 - **🇷🇺 Rusia:** [Apoyar mediante SBP / Mir (aplicación bancaria)](https://pay.cloudtips.ru/p/9f240c8b)
 - **Criptomonedas:** [USDT, USDC, GRAM, Bitcoin](docs/SUPPORT_ES.md#cryptocurrency).
 
-[Apoyar el proyecto en el sitio en inglés](https://xpromsx.github.io/3x-ui-auto-nginx/en/support/)
+[Apoyar el proyecto en el sitio en inglés](https://sibman54.github.io/3x-ui-auto-nginx/en/support/)
 
-⭐ Si este instalador te ha resultado útil, puedes darle una [estrella en GitHub](https://github.com/xPROMSx/3x-ui-auto-nginx) para ayudar a otros a descubrirlo.
+⭐ Si este instalador te ha resultado útil, puedes darle una [estrella en GitHub](https://github.com/SibMan54/3x-ui-auto-nginx) para ayudar a otros a descubrirlo.
 
 <div align="center">
 
 **Dos dominios. Unos minutos. Tu propio servidor 3x-ui / Xray.**
 
-[Instalar](#installation) · [Actualizar](#installation-vs-update) · [Documentación](https://xpromsx.github.io/3x-ui-auto-nginx/en/) · [Versiones](https://github.com/xPROMSx/3x-ui-auto-nginx/releases) · [Incidencias](https://github.com/xPROMSx/3x-ui-auto-nginx/issues)
+[Instalar](#installation) · [Actualizar](#installation-vs-update) · [Documentación](https://sibman54.github.io/3x-ui-auto-nginx/en/) · [Versiones](https://github.com/SibMan54/3x-ui-auto-nginx/releases) · [Incidencias](https://github.com/SibMan54/3x-ui-auto-nginx/issues)
 
 </div>

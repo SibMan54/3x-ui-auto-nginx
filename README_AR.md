@@ -17,15 +17,15 @@
 
 [![التثبيت](https://img.shields.io/badge/%D8%A7%D9%84%D8%AA%D8%AB%D8%A8%D9%8A%D8%AA-F57833?style=for-the-badge)](#installation)
 [![التحديث](https://img.shields.io/badge/%D8%A7%D9%84%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB-356FA8?style=for-the-badge)](#installation-vs-update)
-[![التوثيق](https://img.shields.io/badge/%D8%A7%D9%84%D8%AA%D9%88%D8%AB%D9%8A%D9%82-7046A8?style=for-the-badge)](https://xpromsx.github.io/3x-ui-auto-nginx/en/)
+[![التوثيق](https://img.shields.io/badge/%D8%A7%D9%84%D8%AA%D9%88%D8%AB%D9%8A%D9%82-7046A8?style=for-the-badge)](https://sibman54.github.io/3x-ui-auto-nginx/en/)
 [![دعم المشروع](https://img.shields.io/badge/%D8%AF%D8%B9%D9%85%20%D8%A7%D9%84%D9%85%D8%B4%D8%B1%D9%88%D8%B9-EA4AAA?style=for-the-badge)](#support-development)
 
-[![Releases](https://img.shields.io/github/v/release/xPROMSx/3x-ui-auto-nginx)](https://github.com/xPROMSx/3x-ui-auto-nginx/releases)
-[![Downloads](https://img.shields.io/github/downloads/xPROMSx/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/xPROMSx/3x-ui-auto-nginx/releases)
+[![Releases](https://img.shields.io/github/v/release/SibMan54/3x-ui-auto-nginx)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
+[![Downloads](https://img.shields.io/github/downloads/SibMan54/3x-ui-auto-nginx/total?label=Downloads)](https://github.com/SibMan54/3x-ui-auto-nginx/releases)
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](#technical-details)
 [![Debian](https://img.shields.io/badge/Debian-13-A81D33?logo=debian&logoColor=white)](#technical-details)
 
-[📣 قناة تيليجرام](https://t.me/promsdev) · [📚 جميع أدلة المشروع و3x-ui](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/)
+[📣 قناة تيليجرام](https://t.me/promsdev) · [📚 جميع أدلة المشروع و3x-ui](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/)
 
 </div>
 
@@ -37,7 +37,7 @@
 > - لتحديث خادم يعمل بالفعل، اختر **7 — Update** وليس Installation. يستبدل التثبيت البيانات المُدارة بعد التأكيد.
 > - حدّث 3x-ui عبر مدير المشروع. عطّل الاتصالات الواردة المُعدّة مسبقًا التي لا تحتاج إليها بدلًا من حذفها أو إعادة إنشائها، واحتفظ بسجلات Host المُدارة المرتبطة بها.
 >
-> [ما يمكنك تغييره يدويًا](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#manual-changes) · [دليل التحديث](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/)
+> [ما يمكنك تغييره يدويًا](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#manual-changes) · [دليل التحديث](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/)
 
 <a id="-why-this-project"></a>
 <a id="why-this-project"></a>
@@ -46,14 +46,14 @@
 
 <div align="center">
 
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/start/"><img src="docs-site/assets/readme/install-en.png" alt="تثبيت المشروع لأول مرة" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/start/"><img src="docs-site/assets/readme/install-en.png" alt="تثبيت المشروع لأول مرة" width="400"></a>
 <a href="#cover-sites"><img src="docs-site/assets/readme/web-en.png" alt="🌐 مواقع التمويه وHTTP/3" width="400"></a>
 
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/cascade/"><img src="docs-site/assets/readme/cascade-en.png" alt="الربط المتسلسل" width="400"></a>
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/security/"><img src="docs-site/assets/readme/security-en.png" alt="دليل أمان VPS" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/guides/cascade/"><img src="docs-site/assets/readme/cascade-en.png" alt="الربط المتسلسل" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/guides/security/"><img src="docs-site/assets/readme/security-en.png" alt="دليل أمان VPS" width="400"></a>
 
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/"><img src="docs-site/assets/readme/backup-en.png" alt="النسخ والاستعادة والعملاء" width="400"></a>
-<a href="https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/"><img src="docs-site/assets/readme/dns-en.png" alt="AdGuard Home وDNS شخصي" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/"><img src="docs-site/assets/readme/backup-en.png" alt="النسخ والاستعادة والعملاء" width="400"></a>
+<a href="https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/"><img src="docs-site/assets/readme/dns-en.png" alt="AdGuard Home وDNS شخصي" width="400"></a>
 
 </div>
 
@@ -78,14 +78,14 @@
 
 | الهدف | الدليل |
 | --- | --- |
-| تثبيت المشروع لأول مرة | [بدء الاستخدام](https://xpromsx.github.io/3x-ui-auto-nginx/en/start/) |
-| تحديث المشروع أو الانتقال إلى إصدار جديد | [دليل التحديث](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/) |
-| النسخ الاحتياطي ونقل البيانات | [النسخ والاستعادة والعملاء](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/) |
-| إعداد DNS شخصي وDoH في Happ | [AdGuard Home وDNS شخصي](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/#happ-doh) |
-| ربط خادمين على التوالي | [الربط المتسلسل](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
-| تشغيل وكيل تيليجرام الخاص بك | [وكيل Telegram WEB](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/) |
+| تثبيت المشروع لأول مرة | [بدء الاستخدام](https://sibman54.github.io/3x-ui-auto-nginx/en/start/) |
+| تحديث المشروع أو الانتقال إلى إصدار جديد | [دليل التحديث](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/) |
+| النسخ الاحتياطي ونقل البيانات | [النسخ والاستعادة والعملاء](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/) |
+| إعداد DNS شخصي وDoH في Happ | [AdGuard Home وDNS شخصي](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/#happ-doh) |
+| ربط خادمين على التوالي | [الربط المتسلسل](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
+| تشغيل وكيل تيليجرام الخاص بك | [وكيل Telegram WEB](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/) |
 
-[جميع الأدلة باللغة الإنجليزية](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/) · [أحدث إصدار](https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest)
+[جميع الأدلة باللغة الإنجليزية](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/) · [أحدث إصدار](https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest)
 
 <a id="installation"></a>
 <a id="-quick-start"></a>
@@ -99,10 +99,10 @@
 - TCP/80 وTCP/443 وUDP/443 متاحة من الخارج؛ TCP/853 عند اختيار DoT فقط.
 - وصول SSH بصلاحيات root؛ إن دخلت بحساب عادي مع sudo فنفّذ `sudo -i`.
 
-إن كان هذا خادمك الأول، اتبع دليل التثبيت خطوة بخطوة، بما فيه إعداد النطاقات واختبار الاتصال. [بدء الاستخدام](https://xpromsx.github.io/3x-ui-auto-nginx/en/start/).
+إن كان هذا خادمك الأول، اتبع دليل التثبيت خطوة بخطوة، بما فيه إعداد النطاقات واختبار الاتصال. [بدء الاستخدام](https://sibman54.github.io/3x-ui-auto-nginx/en/start/).
 
 > [!CAUTION]
-> لا تختر **1 - Installation** على VPS يعمل بالفعل إلا لإعادة تثبيت مقصودة: تُحذف الإعدادات المُدارة بعد التأكيد. استخدم Update للتثبيتات المتوافقة من v3.0.0؛ وإلا فاحفظ Backup خارج VPS واتبع دليل التثبيت الجديد ونقل العملاء. [تثبيت جديد واستعادة العملاء](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall).
+> لا تختر **1 - Installation** على VPS يعمل بالفعل إلا لإعادة تثبيت مقصودة: تُحذف الإعدادات المُدارة بعد التأكيد. استخدم Update للتثبيتات المتوافقة من v3.0.0؛ وإلا فاحفظ Backup خارج VPS واتبع دليل التثبيت الجديد ونقل العملاء. [تثبيت جديد واستعادة العملاء](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall).
 >
 > إذا اكتُشف تثبيت موجود، يحذّر المثبّت من حذف بيانات المشروع ويطلب إدخال **YES** حرفيًا. تستبدل إعادة التثبيت قاعدة بيانات 3X-UI وإعدادات nginx. كذلك:
 > - إذا كان XTLS Vision مثبتًا سابقًا ولم تختره مرة أخرى أو اخترت نطاقًا مختلفًا، تُحذف شهادة نطاق Vision القديم التي أنشأها المثبّت. يظهر تحذير بذلك قبل طلب YES؛
@@ -115,7 +115,7 @@
 <a id="download-manager"></a>
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 اختر **1 — English** لتظهر القائمة الرئيسية. على VPS جديد اختر **1 — Installation**. بعد التثبيت، احفظ بيانات دخول اللوحة ورابط الاشتراك بشكل آمن، وأضف الاشتراك إلى تطبيق العميل واختبر الاتصال.
@@ -134,7 +134,7 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 **يحتوي فرع `main` على نسخة ألفا من المشروع.** لا يُنصح بتثبيتها. استخدم الإصدار المستقر عبر الأمر الأساسي أعلاه.
 
 ```bash
-curl -fSL https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/main/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 </details>
@@ -155,7 +155,7 @@ curl -fSL https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/main/x-ui-l
 | 6 | AdGuard Home | `N` إن لم تحتج إلى DNS شخصي |
 | 7 | العميل والاشتراك | `Y` للتثبيت الأول، `N` عند نقل العملاء |
 
-[بدء الاستخدام](https://xpromsx.github.io/3x-ui-auto-nginx/en/start/)
+[بدء الاستخدام](https://sibman54.github.io/3x-ui-auto-nginx/en/start/)
 
 <details>
 <summary><strong>النطاقات ومعاملات التشغيل والخيارات الإضافية</strong></summary>
@@ -176,7 +176,7 @@ curl -fSL https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/main/x-ui-l
 **تحذير:** يبدأ تشغيل السكربت بمعاملات التثبيت عملية Installation مباشرة ويتجاوز اختيار اللغة والقائمة الرئيسية. استخدمه فقط على VPS جديد أو لإعادة تثبيت مقصودة بعد حفظ Backup خارج VPS. يمكنك تمرير النطاقين مباشرة عبر سطر الأوامر:
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh -subdomain panel.example.com -reality_domain reality.example.com
 ```
 
 استبدل `panel.example.com` و`reality.example.com` بنطاقيك. سيستمر اختيار الميزات الاختيارية تفاعليًا أثناء التثبيت.
@@ -194,7 +194,7 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 
 **مهم:** لا يعطّل هذا الخيار تسجيل الدخول إلى SSH بكلمة مرور ولا يغني عن إدارة الخادم. اضبط الدخول بمفاتيح SSH أولًا، ثم عطّل المصادقة بكلمة المرور بنفسك.
 
-[إعدادات أمان VPS](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/security/)
+[إعدادات أمان VPS](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/security/)
 
 ### 4. 🧩 الاتصالات الإضافية
 
@@ -256,7 +256,7 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 
 تُضاف القواعد في نهاية قائمة التوجيه، وتحتفظ القواعد السابقة بأولويتها. هذا ليس ملف اتصال مستقلًا للعميل ولا VPN يشمل النظام بأكمله؛ يتم التوجيه داخل Xray.
 
-[الاتصالات وnginx وWARP](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/connections/)
+[الاتصالات وnginx وWARP](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/connections/)
 
 <a id="7--adguard-home--dns-over-https"></a>
 <a id="6--adguard-home--dns-over-https"></a>
@@ -275,7 +275,7 @@ AdGuard Home مستقل عن DNS الخاص بنظام VPS. لا يؤدي تثب
 
 استخدام [ClientID](https://adguard-dns.io/kb/adguard-home/clients/#clientid) اختياري. يساعد على تمييز الأجهزة وتعيين قواعد منفصلة وتقييد الوصول، خصوصًا في التثبيتات القديمة ذات المسار المتوقع `/dns-query`. أنشئ عملاء دائمين بمعرّفات عشوائية طويلة وأضفها إلى **Settings → DNS settings → Access settings → Allowed clients** إذا أردت تقييد الوصول. احتفظ بالإدخالات الأخرى المطلوبة.
 
-[AdGuard Home وDNS شخصي](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/)
+[AdGuard Home وDNS شخصي](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/)
 
 #### 6.1. DNS-over-TLS (DoT)
 
@@ -286,7 +286,7 @@ AdGuard Home مستقل عن DNS الخاص بنظام VPS. لا يؤدي تثب
 - تظهر طلبات DoT في سجل AdGuard Home من `127.0.0.1` لأنها تمر عبر Nginx محليًا، لذلك لا يمكن تمييز الأجهزة في سجل DoT.
 - عند تفعيل قائمة العملاء المسموح لهم، أضف `127.0.0.1` ليظل DoT يعمل؛ راجع شرح ClientID أعلاه.
 
-[إعداد DoT أو تعطيله](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/#device-dot)
+[إعداد DoT أو تعطيله](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/#device-dot)
 
 <a id="7--إنشاء-العميل-والاشتراك-تلقائيا"></a>
 
@@ -323,14 +323,14 @@ AdGuard Home مستقل عن DNS الخاص بنظام VPS. لا يؤدي تثب
 **التثبيتات المتوافقة من v3.0.0 فما بعد:** نزّل أحدث مدير مستقر حتى إن كان الملف موجودًا على VPS. يتحقق المدير من التوافق، وينشئ Backup v3 ويتحقق منه قبل التغييرات، ويحدّث الإعدادات المُدارة والمكونات الأقدم عند الحاجة. تبقى بيانات العملاء والاشتراكات والمفاتيح وإعدادات اللوحة والربط المتسلسل وقواعد التوجيه محفوظة.
 
 > [!CAUTION]
-> **حافظ على توافق التثبيت مع Update.** عطّل الاتصالات الواردة المُعدّة مسبقًا التي لا تحتاج إليها بدلًا من حذفها أو إعادة إنشائها؛ ولا تحذف سجلات Host المُدارة المرتبطة بها. يمكنك إضافة اتصالات واردة خاصة بك. حدّث 3x-ui عبر المشروع؛ يرفض Update إصدارًا من اللوحة أحدث من الإصدار المعتمد في المدير الذي نزّلته. إذا كان أحدث مدير مستقر يدعم إصدار اللوحة المثبّت بالفعل، فإنه يحتفظ به ولا يلزم خفض الإصدار. تحديث Xray يدويًا مدعوم: يحتفظ Update بالنواة المساوية أو الأحدث ويحدّث النواة الأقدم. يُفضّل استخدام النواة المرفقة باللوحة المتحقق منها؛ فقد تؤدي نسخة أخرى إلى تعطّل بعض وظائف اللوحة أو الاتصالات. أنشئ نسخة احتياطية قبل التعديلات اليدوية. [التفاصيل](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#manual-changes).
+> **حافظ على توافق التثبيت مع Update.** عطّل الاتصالات الواردة المُعدّة مسبقًا التي لا تحتاج إليها بدلًا من حذفها أو إعادة إنشائها؛ ولا تحذف سجلات Host المُدارة المرتبطة بها. يمكنك إضافة اتصالات واردة خاصة بك. حدّث 3x-ui عبر المشروع؛ يرفض Update إصدارًا من اللوحة أحدث من الإصدار المعتمد في المدير الذي نزّلته. إذا كان أحدث مدير مستقر يدعم إصدار اللوحة المثبّت بالفعل، فإنه يحتفظ به ولا يلزم خفض الإصدار. تحديث Xray يدويًا مدعوم: يحتفظ Update بالنواة المساوية أو الأحدث ويحدّث النواة الأقدم. يُفضّل استخدام النواة المرفقة باللوحة المتحقق منها؛ فقد تؤدي نسخة أخرى إلى تعطّل بعض وظائف اللوحة أو الاتصالات. أنشئ نسخة احتياطية قبل التعديلات اليدوية. [التفاصيل](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#manual-changes).
 
-**[تحديث مباشر خطوة بخطوة](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#why-no-update)**
+**[تحديث مباشر خطوة بخطوة](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#why-no-update)**
 
 على VPS العامل بصلاحيات root (نفّذ `sudo -i` أولًا عند الحاجة):
 
 ```bash
-curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
 اختر **1 — English → 7 — Update**، واقرأ التحذير ثم أكّد بإدخال `y`.
@@ -339,7 +339,7 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 
 يتطلب Update تثبيتًا متوافقًا (`update_contract=1`) ولا يضيف خيارات تثبيت لم تخترها. عند الفشل راجع الخطأ ونتيجة التراجع. إذا ظهرت `ROLLBACK UNVERIFIED`، فتوقّف واحتفظ بالنسخة الاحتياطية وملفات الاسترداد؛ لا تُعد التثبيت.
 
-[التعامل مع خطأ التحديث](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#update-error)
+[التعامل مع خطأ التحديث](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#update-error)
 
 <a id="update-from-2x"></a>
 
@@ -354,9 +354,9 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 
 تُستخدم الاستعادة الكاملة للعودة إلى الإعدادات المحفوظة في الأرشيف، لا لترقية المشروع.
 
-**[تثبيت جديد واستعادة العملاء](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall)**
+**[تثبيت جديد واستعادة العملاء](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall)**
 
-[الاستعادة الكاملة](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#full-restore)
+[الاستعادة الكاملة](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#full-restore)
 
 استخدم Update للحصول على إصدارات المكونات التي تحقّق منها المشروع. قد يمنع إصدار أحدث من اللوحة استخدام Update، بينما تُحفظ نواة Xray المساوية أو الأحدث. حدّث nginx ونواة Linux وحزم النظام الأخرى بشكل منفصل بأدوات نظام التشغيل.
 
@@ -395,7 +395,7 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 
 أنشئ العملاء أثناء التثبيت أو يدويًا في اللوحة. يحتاج AmneziaWG إلى عميل مستقل. يعتمد التوافق على تطبيق العميل وإصداره، وبالنسبة إلى CDN يعتمد أيضًا على مزوّد الخدمة.
 
-[الاتصالات وnginx وWARP](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/connections/)
+[الاتصالات وnginx وWARP](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/connections/)
 
 <a id="subscriptions"></a>
 
@@ -411,7 +411,7 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 
 **قبل إزالة الاتصالات القديمة:** تحقّق من فترة تحديث الاشتراك في اللوحة الرئيسية ومن تفعيل التحديث التلقائي في تطبيق العميل. أضف الاتصالات الجديدة أولًا وتأكد من تنزيلها وعملها، ثم ألغِ ارتباط الاتصالات القديمة. إدارة العُقد والتوجيه المتسلسل وظيفتان منفصلتان. حدّث كل لوحة عبر مدير المشروع لا من صفحة Nodes.
 
-[دليل خطوة بخطوة](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/nodes/) · [وثائق عُقد 3x-ui (بالإنجليزية)](https://github.com/MHSanaei/3x-ui/blob/v3.12.0/docs/content/docs/en/operations/multi-node.mdx).
+[دليل خطوة بخطوة](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/nodes/) · [وثائق عُقد 3x-ui (بالإنجليزية)](https://github.com/MHSanaei/3x-ui/blob/v3.12.0/docs/content/docs/en/operations/multi-node.mdx).
 
 <a id="change-domains"></a>
 
@@ -423,7 +423,7 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 
 لا تُدعم إلا تثبيتات المشروع التي يمكن التعرف عليها، ومنها تثبيتات v2.1.7 المتوافقة. عند حدوث خطأ، **لا تحذف النسخ الاحتياطية أو بيانات الاسترداد**. إذا ظهر `ROLLBACK_UNVERIFIED`، فتوقّف واحتفظ بمعلومات التشخيص. [التفاصيل والقيود والاسترداد](docs/MANAGER.md#change-domains).
 
-[تغيير النطاقات خطوة بخطوة](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/domains/)
+[تغيير النطاقات خطوة بخطوة](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/domains/)
 
 <a id="backup--restore"></a>
 
@@ -441,9 +441,9 @@ curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x
 
 | الهدف | الدليل |
 | --- | --- |
-| إنشاء نسخة احتياطية وتنزيلها | [إنشاء نسخة احتياطية](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#create-backup) |
-| استعادة الحالة السابقة أو نقل المنظومة كاملة | [الاستعادة الكاملة](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#full-restore) |
-| الاحتفاظ بالعملاء ومسارات الاشتراك في تثبيت جديد | [نقل العملاء](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#import-clients) |
+| إنشاء نسخة احتياطية وتنزيلها | [إنشاء نسخة احتياطية](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#create-backup) |
+| استعادة الحالة السابقة أو نقل المنظومة كاملة | [الاستعادة الكاملة](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#full-restore) |
+| الاحتفاظ بالعملاء ومسارات الاشتراك في تثبيت جديد | [نقل العملاء](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#import-clients) |
 
 <a id="recovery-on-a-new-vps"></a>
 
@@ -497,7 +497,7 @@ x-ui-backup extract /path/to/archive.tar.gz ./recovered-backup
 
 عند تطابق البريد الإلكتروني أو معرّف الاشتراك، يبقى السجل الحالي ويُتخطّى العميل الموجود في الأرشيف. تُتخطّى أيضًا السجلات ذات المعرّف الفارغ أو المشترك بين عدة سجلات من الأرشيف. تعني `PARTIAL` أن المسارات طُبّقت مع تخطّي بعض العملاء أو وجود سجلات ناقصة أو تعذّر تأكيد عملها. راجع العملاء والحدود وتواريخ انتهاء الصلاحية والاتصالات في 3x-ui.
 
-[نقل العملاء](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/backup/#import-clients) · [الانتقال من إصدار 2.x](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall)
+[نقل العملاء](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/backup/#import-clients) · [الانتقال من إصدار 2.x](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/update/#client-reinstall)
 
 <a id="cascade"></a>
 
@@ -523,10 +523,10 @@ x-ui-backup extract /path/to/archive.tar.gz ./recovered-backup
 
 | الهدف | الدليل |
 | --- | --- |
-| ربط خادمين VPS | [الربط المتسلسل](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
-| إضافة خادم صادر عبر REALITY أو XHTTP | [إضافة خادم صادر عبر REALITY أو XHTTP](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/import-reality/) |
-| اختيار المسارات للمواقع والعملاء والاتصالات الواردة | [اختيار المسارات للمواقع والعملاء والاتصالات الواردة](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/routing/) |
-| الانتقال إلى خادم احتياطي عند الفشل | [الانتقال إلى خادم احتياطي عند الفشل](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/balancer/) |
+| ربط خادمين VPS | [الربط المتسلسل](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/cascade/) |
+| إضافة خادم صادر عبر REALITY أو XHTTP | [إضافة خادم صادر عبر REALITY أو XHTTP](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/import-reality/) |
+| اختيار المسارات للمواقع والعملاء والاتصالات الواردة | [اختيار المسارات للمواقع والعملاء والاتصالات الواردة](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/routing/) |
+| الانتقال إلى خادم احتياطي عند الفشل | [الانتقال إلى خادم احتياطي عند الفشل](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/balancer/) |
 
 <details>
 <summary><strong>كيفية إعداد الربط المتسلسل والتحقق من حالته وإيقافه</strong></summary>
@@ -580,7 +580,7 @@ x-ui-backup extract /path/to/archive.tar.gz ./recovered-backup
 
 ### 4. إيقاف الربط المتسلسل
 
-عطّل دور الدخول أولًا عبر **5 — Cascade → 4 — Disable** على VPS الخاص بالدخول. لا تحذف عميل الخروج إلا إذا لم يعد أي خادم دخول آخر يستخدمه. إذا كان موزّع الحمل يعتمد على `cascade-exit`، فأزل هذا الاعتماد أولًا وفق [دليل توزيع الحمل](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/balancer/).
+عطّل دور الدخول أولًا عبر **5 — Cascade → 4 — Disable** على VPS الخاص بالدخول. لا تحذف عميل الخروج إلا إذا لم يعد أي خادم دخول آخر يستخدمه. إذا كان موزّع الحمل يعتمد على `cascade-exit`، فأزل هذا الاعتماد أولًا وفق [دليل توزيع الحمل](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/balancer/).
 
 **على خادم الدخول** سيعرض المدير إزالة الاتصال `cascade-exit` وقواعد `CASCADE` الثلاث. تبقى الاتصالات وقواعد اللوحة الأخرى دون تغيير.
 
@@ -610,10 +610,10 @@ x-ui-backup extract /path/to/archive.tar.gz ./recovered-backup
 
 **مهم:** احرص على حماية الوصول إلى الخادم نفسه. استخدم مفاتيح SSH، وتحقّق من نجاح الدخول بها قبل تعطيل المصادقة بكلمة المرور. لا يعطّل المُثبّت الدخول بكلمة المرور تلقائيًا.
 
-[دليل أمان VPS](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/security/)
+[دليل أمان VPS](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/security/)
 
-- [إعداد مفاتيح SSH](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/ssh-keys/)
-- [تعطيل الدخول بكلمة مرور](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/ssh-password/)
+- [إعداد مفاتيح SSH](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/ssh-keys/)
+- [تعطيل الدخول بكلمة مرور](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/ssh-password/)
 
 ### DNS شخصي
 
@@ -625,7 +625,7 @@ AdGuard Home مستقل عن DNS الخاص بنظام VPS. لا يؤدي تثب
 
 **DoT وقائمة العملاء المسموح لهم:** لا يرسل DoT معرّف ClientID. إذا استخدمت DoT مع القائمة فأضف `127.0.0.1`، وإلا يتوقف عن الاستجابة. يتيح ذلك لأي شخص يعرف عنوان الخادم استخدام DoT.
 
-[إعداد DNS شخصي وDNS خاص في Android](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/) · [DoH في Happ](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/dns/#happ-doh)
+[إعداد DNS شخصي وDNS خاص في Android](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/) · [DoH في Happ](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/dns/#happ-doh)
 
 <a id="telegram-web-proxy-manager"></a>
 
@@ -641,8 +641,8 @@ AdGuard Home مستقل عن DNS الخاص بنظام VPS. لا يؤدي تثب
 
 يستخدم TWPM برنامج Telemt مع HTTPS حقيقي ونطاق مستقل وNginx نفسه. يمكنك توجيه اتصاله الصادر عبر SOCKS5 باستخدام ربط متسلسل موجود. احفظ نسخة TWPM بشكل منفصل؛ بياناته ليست ضمن Backup v3 للمشروع.
 
-- [تثبيت عادي على VPS](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/#direct-install)
-- [تثبيت على VPS روسي مع خروج عبر خادم في الخارج](https://xpromsx.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/#cascade-socks)
+- [تثبيت عادي على VPS](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/#direct-install)
+- [تثبيت على VPS روسي مع خروج عبر خادم في الخارج](https://sibman54.github.io/3x-ui-auto-nginx/en/guides/telegram-web-proxy/#cascade-socks)
 
 <a id="-technical-details-and-compatibility"></a>
 <a id="technical-details-and-compatibility"></a>
@@ -671,7 +671,7 @@ AdGuard Home مستقل عن DNS الخاص بنظام VPS. لا يؤدي تثب
 
 **إذا أردت استخدام شيفرتنا في مشروعك.** لا يلزمك فعل أي شيء لتثبيت هذا المشروع واستخدامه، فهو مجاني كما كان. أما إذا نشرت نسختك الخاصة أو نقلت شيفرتنا إلى مشروع آخر، فأبقِ سطر الإشارة إلى المصدر `© xPROMSx · github.com/xPROMSx/3x-ui-auto-nginx` في ملف README، وكذلك في شاشة بدء المثبّت أو قائمته الرئيسية إذا كان لمشروعك مثبّت تفاعلي. واذكر بوضوح أن نسختك معدّلة، ولا تنسب عملنا إلى نفسك. الشروط الكاملة: [docs/NOTICE.md](docs/NOTICE.md).
 
-إذا أردت توزيع مقالاتنا أو ترجمتها أو تكييفها، فراجع [شروط استخدام مواد المشروع](https://xpromsx.github.io/3x-ui-auto-nginx/en/terms/).
+إذا أردت توزيع مقالاتنا أو ترجمتها أو تكييفها، فراجع [شروط استخدام مواد المشروع](https://sibman54.github.io/3x-ui-auto-nginx/en/terms/).
 
 <a id="windows-flag-emojis"></a>
 
@@ -702,14 +702,14 @@ AdGuard Home مستقل عن DNS الخاص بنظام VPS. لا يؤدي تثب
 - **🇷🇺 روسيا:** [الدعم عبر SBP / Mir (تطبيق البنك)](https://pay.cloudtips.ru/p/9f240c8b)
 - **العملات المشفرة:** [USDT, USDC, GRAM, Bitcoin](docs/SUPPORT_AR.md#cryptocurrency).
 
-[دعم المشروع على موقعنا باللغة الإنجليزية](https://xpromsx.github.io/3x-ui-auto-nginx/en/support/)
+[دعم المشروع على موقعنا باللغة الإنجليزية](https://sibman54.github.io/3x-ui-auto-nginx/en/support/)
 
-⭐ إذا أفادك المُثبّت، فادعم المشروع بإضافة [نجمة على GitHub](https://github.com/xPROMSx/3x-ui-auto-nginx) لتساعد الآخرين على اكتشافه.
+⭐ إذا أفادك المُثبّت، فادعم المشروع بإضافة [نجمة على GitHub](https://github.com/SibMan54/3x-ui-auto-nginx) لتساعد الآخرين على اكتشافه.
 
 <div align="center">
 
 **نطاقان. بضع دقائق. خادم 3x-ui / Xray خاص بك.**
 
-[التثبيت](#installation) · [التحديث](#installation-vs-update) · [التوثيق](https://xpromsx.github.io/3x-ui-auto-nginx/en/) · [الإصدارات](https://github.com/xPROMSx/3x-ui-auto-nginx/releases) · [المشكلات](https://github.com/xPROMSx/3x-ui-auto-nginx/issues)
+[التثبيت](#installation) · [التحديث](#installation-vs-update) · [التوثيق](https://sibman54.github.io/3x-ui-auto-nginx/en/) · [الإصدارات](https://github.com/SibMan54/3x-ui-auto-nginx/releases) · [المشكلات](https://github.com/SibMan54/3x-ui-auto-nginx/issues)
 
 </div>

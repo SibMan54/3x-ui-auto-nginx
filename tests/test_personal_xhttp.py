@@ -1071,7 +1071,7 @@ sleep() { :; }
 
     def test_stack_runtime_source(self):
         self.assertEqual(re.findall(r'^\s*GITHUB_RAW="(.*)"$', SOURCE, re.M), [
-            "https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/${PROJECT_REF}",
+            "https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/${PROJECT_REF}",
         ])
         self.assertIn('PROJECT_REF="${XUI_AUTO_REF:-main}"', SOURCE)
         for line in SOURCE.splitlines():
@@ -1095,7 +1095,7 @@ sleep() { :; }
                 self.assertEqual('downloaded' in result.stdout, valid)
                 if valid:
                     selected = ref or 'main'
-                    self.assertIn(f'REF|{selected}|https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/{selected}', result.stdout)
+                    self.assertIn(f'REF|{selected}|https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/{selected}', result.stdout)
                 else: self.assertIn('Invalid XUI_AUTO_REF', result.stderr)
         self.assertLess(SOURCE.index('configure_project_source || return 1'), SOURCE.index('clean_previous_install()'))
 
@@ -1140,7 +1140,7 @@ curl() {
                     **os.environ, **FIXTURE,'XUI_AUTO_REF':ref,'ASSET_LOG':str(log),'IP4':'192.0.2.10'})
                 self.assertEqual(result.returncode,0,result.stderr)
                 self.assertCountEqual(log.read_text().splitlines(),[
-                    f'https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/{ref}/{path}' for path in expected])
+                    f'https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/{ref}/{path}' for path in expected])
 
     def test_panel_bootstrap_uses_final_random_config_without_starting_services(self):
         self.assertNotIn("asdfasdf", SOURCE)

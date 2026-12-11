@@ -29,7 +29,7 @@ def prepare(tag, commit, output):
     if git('rev-parse', '--verify', f'refs/tags/{tag}^{{commit}}').decode().strip() != commit:
         raise ValueError('Release tag does not match the selected commit')
     source = git('show', f'{commit}:x-ui-latest.sh')
-    if source.count(b'https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/') != 1:
+    if source.count(b'https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/') != 1:
         raise ValueError('Expected one shared project-owned asset source')
     asset = source
     for development, released in (
@@ -46,7 +46,7 @@ def prepare(tag, commit, output):
     for override, expected in (('', commit), ('v1.2.3', 'v1.2.3')):
         result = subprocess.run(['bash', '-eu', '-c', init[0].decode()+'\nprintf "%s" "$GITHUB_RAW"'],
             env={**os.environ, 'XUI_AUTO_REF': override}, capture_output=True, check=True)
-        if result.stdout != f'https://raw.githubusercontent.com/xPROMSx/3x-ui-auto-nginx/{expected}'.encode():
+        if result.stdout != f'https://raw.githubusercontent.com/SibMan54/3x-ui-auto-nginx/{expected}'.encode():
             raise ValueError('Release asset source-ref validation failed')
     output = Path(output)
     output.mkdir(mode=0o700)  # A new directory: never overwrite the working source or old assets.

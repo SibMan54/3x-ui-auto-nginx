@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 
 WORKFLOW = Path(__file__).resolve().parents[1] / '.github/workflows/telegram-release.yml'
-REPOSITORY = 'xPROMSx/3x-ui-auto-nginx'
+REPOSITORY = 'SibMan54/3x-ui-auto-nginx'
 RELEASE_URL = f'https://github.com/{REPOSITORY}/releases/tag/v2.8.0'
 RELEASE_TITLE = '🚀 <b>3X-UI AUTO NGINX · v2.8.0</b>'
 RELEASE_LINK = f'<a href="{RELEASE_URL}">📦 Описание и загрузка</a>'
