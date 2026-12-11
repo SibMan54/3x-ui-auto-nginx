@@ -743,7 +743,8 @@ def transports(vision=True, panel_domain='panel.example.test', positive_only=Fal
 def awg_transfer_context(restore, response, process, binary, counters_before):
     # curl reports pretransfer after SOCKS negotiation. The origin probe
     # bypasses AWG and executes only after the bounded transfer retries fail.
-    metrics = re.search(rb'^CI AWG curl: ([0-9]{1,3}\\.[0-9]{6}) ([0-9]{3})    socks = 'unknown' if not metrics else 'connected' if float(metrics[1]) else 'incomplete'
+    metrics = re.search(rb'^CI AWG curl: ([0-9]{1,3}\\.[0-9]{6}) ([0-9]{3})$', response.stderr, re.M)
+    socks = 'unknown' if not metrics else 'connected' if float(metrics[1]) else 'incomplete'
     status = metrics[2].decode() if metrics else '000'
     owner = client = 'unknown'
     with suppress(OSError, subprocess.SubprocessError):
