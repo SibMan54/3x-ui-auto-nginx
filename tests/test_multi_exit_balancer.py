@@ -61,7 +61,7 @@ class MultiExitBalancer(unittest.TestCase):
     def test_validator_rejects_broad_or_unscoped_selectors(self):
         manifest = sample_manifest()
         result = build_components(manifest)
-        result["balancers"][0]["selector"] = [""] 
+        result["balancers"][0]["selector"] = [""]
         with self.assertRaisesRegex(BalancerError, "balancer_selector_invalid"):
             validate_components(result, manifest)
         result = build_components(manifest)
