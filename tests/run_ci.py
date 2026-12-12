@@ -33,6 +33,8 @@ SUITES = {
         'test_cascade_entry.CascadeEntry',
         'test_cascade_health.CascadeHealth',
         'test_cascade_manager.CascadeManager',
+        'test_multi_exit_manager.MultiExitManager',
+        'test_multi_exit_outbound.VlessOutboundTests',
         'test_certificate_renewal.CertificateRenewal',
         'test_adguard.AdGuardInstaller',
         'test_audit_findings.AuditInstaller',
