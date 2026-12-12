@@ -65,7 +65,7 @@ class MultiExitBalancer(unittest.TestCase):
         with self.assertRaisesRegex(BalancerError, "balancer_selector_invalid"):
             validate_components(result, manifest)
         result = build_components(manifest)
-        result["observatory"]["subjectSelector"] = [""] 
+        result["observatory"]["subjectSelector"] = [""]
         with self.assertRaisesRegex(BalancerError, "observatory_selector_invalid"):
             validate_components(result, manifest)
 
