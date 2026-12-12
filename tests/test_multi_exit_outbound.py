@@ -52,7 +52,7 @@ class VlessOutboundTests(unittest.TestCase):
         cases = (
             (LINK.replace("&flow=xtls-rprx-vision", ""), "invalid_flow"),
             (LINK.replace("&security=reality", "&security=none"), "invalid_security"),
-            (LINK + "&sni=second.example", "invalid_sni"),
+            (LINK.split("#", 1)[0] + "&sni=second.example#NL", "invalid_sni"),
             (LINK.replace("&pbk=PUBLIC_KEY", ""), "invalid_pbk"),
             (LINK.replace("&sid=abcd", ""), "invalid_sid"),
         )
