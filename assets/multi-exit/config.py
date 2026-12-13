@@ -7,7 +7,7 @@ from copy import deepcopy
 MANIFEST_PATH = "/etc/x-ui-auto-nginx/multi-exit.json"
 SCHEMA_VERSION = 1
 STRATEGIES = ("random", "roundRobin", "leastPing", "leastLoad")
-DEFAULT_PROBE_URL = "https://www.google.com/generate_204"
+DEFAULT_PROBE_URL = "https://www.gstatic.com/generate_204"
 DEFAULT_PROBE_INTERVAL = "1m"
 DEFAULT_PROBE_TIMEOUT = "5s"
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
