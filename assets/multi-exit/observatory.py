@@ -24,6 +24,7 @@ def build_observatory(settings, selector=DEFAULT_SUBJECT_SELECTOR):
         "subjectSelector": [selector],
         "probeUrl": url,
         "probeInterval": interval,
+        "enableConcurrency": True,
     }
 
 
