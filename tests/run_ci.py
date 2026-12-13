@@ -38,6 +38,7 @@ SUITES = {
         'test_multi_exit_outbound.VlessOutboundTests',
         'test_multi_exit_balancer.MultiExitBalancer',
         'test_multi_exit_observatory.MultiExitObservatory',
+        'test_multi_exit_health.MultiExitHealth',
         'test_multi_exit_transactions.MultiExitTransactions',
         'test_certificate_renewal.CertificateRenewal',
         'test_adguard.AdGuardInstaller',
