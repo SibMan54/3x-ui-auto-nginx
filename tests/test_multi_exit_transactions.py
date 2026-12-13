@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "assets" / "multi-exit"))
 from config import empty_manifest
-from manager import TransactionError, add_exit, remove_exit
+from manager import TransactionError, add_exit, remove_exit, set_strategy
 from outbound import build_outbound, manifest_metadata
 
 LINK = ("vless://123e4567-e89b-12d3-a456-426614174000@exit.example.net:443"
@@ -91,6 +91,44 @@ class MultiExitTransactions(unittest.TestCase):
         self.assertEqual(tags.count("mx-blackhole"), 1)
         self.assertEqual(tags.count("mx-exit-nl-1"), 1)
         self.assertEqual(tags.count("mx-exit-de-1"), 1)
+        self.assertEqual(len(panel.template["routing"]["balancers"]), 1)
+
+    def test_strategy_change_updates_only_owned_balancer_and_manifest(self):
+        panel, store = FakePanel(), MemoryStore()
+        add_exit(panel, store, LINK, "nl-1", "Netherlands",
+                 build_outbound, manifest_metadata)
+        panel.template["routing"]["balancers"].append(
+            {"tag": "foreign-balancer", "selector": ["foreign-"]})
+        result = set_strategy(panel, store, "leastPing")
+        self.assertEqual(result, {"state": "updated", "strategy": "leastPing"})
+        self.assertEqual(store.value["strategy"], "leastPing")
+        balancers = panel.template["routing"]["balancers"]
+        self.assertEqual([item["tag"] for item in balancers],
+                         ["foreign-balancer", "mx-balancer"])
+        self.assertEqual(balancers[-1]["strategy"], {"type": "leastPing"})
+
+    def test_invalid_strategy_does_not_write(self):
+        panel, store = FakePanel(), MemoryStore()
+        add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
+        before = copy.deepcopy(panel.template)
+        with self.assertRaisesRegex(TransactionError, "strategy_invalid"):
+            set_strategy(panel, store, "cpuLoad")
+        self.assertEqual(panel.template, before)
+
+    def test_remove_one_of_two_exits_preserves_remaining_exit(self):
+        panel, store = FakePanel(), MemoryStore()
+        add_exit(panel, store, LINK, "nl-1", "Netherlands",
+                 build_outbound, manifest_metadata)
+        second_link = LINK.replace("exit.example.net", "de.example.net")
+        add_exit(panel, store, second_link, "de-1", "Germany",
+                 build_outbound, manifest_metadata)
+        result = remove_exit(panel, store, "nl-1")
+        self.assertEqual(result["remaining_exits"], 1)
+        self.assertEqual([item["id"] for item in store.value["exits"]], ["de-1"])
+        tags = [item["tag"] for item in panel.template["outbounds"]]
+        self.assertNotIn("mx-exit-nl-1", tags)
+        self.assertIn("mx-exit-de-1", tags)
+        self.assertIn("mx-blackhole", tags)
         self.assertEqual(len(panel.template["routing"]["balancers"]), 1)
 
     def test_refuses_standard_cascade_without_any_write(self):
