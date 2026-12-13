@@ -110,16 +110,17 @@ class MultiExitTransactions(unittest.TestCase):
 
     def test_readback_mismatch_triggers_rollback(self):
         panel, store = FakePanel(mismatch=True), MemoryStore()
-        with self.assertRaisesRegex(TransactionError, "transaction_failed_rolled_back"):
+        with self.assertRaisesRegex(TransactionError, "xray_readback_mismatch"):
             add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
         self.assertEqual(panel.template["outbounds"], [{"tag": "direct", "protocol": "freedom"}])
         self.assertIsNone(store.value)
 
     def test_manifest_write_failure_rolls_back_panel_config(self):
         panel, store = FakePanel(), MemoryStore(fail_write=True)
-        with self.assertRaisesRegex(TransactionError, "transaction_failed_rollback_unverified"):
+        with self.assertRaisesRegex(TransactionError, "transaction_failed_rolled_back"):
             add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
         self.assertEqual(panel.template["outbounds"], [{"tag": "direct", "protocol": "freedom"}])
+        self.assertIsNone(store.value)
 
     def test_health_failure_rolls_back_both_stores(self):
         panel, store = FakePanel(), MemoryStore()
