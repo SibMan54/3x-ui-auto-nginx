@@ -28,6 +28,10 @@ def build_observatory(settings, selector=DEFAULT_SUBJECT_SELECTOR):
 
 
 def validate_observatory(value, settings, selector=DEFAULT_SUBJECT_SELECTOR):
+    if not isinstance(value, dict):
+        raise ValueError("observatory_config_invalid")
+    if value.get("subjectSelector") != [selector]:
+        raise ValueError("observatory_selector_invalid")
     expected = build_observatory(settings, selector)
     if value != expected:
         raise ValueError("observatory_config_mismatch")
