@@ -24,7 +24,7 @@ class MultiExitObservatory(unittest.TestCase):
     def test_custom_probe_url_is_preserved(self):
         settings = {"probe_url": "https://example.net/generate_204",
                     "probe_interval": "45s", "probe_timeout": "5s"}
-        self.assertEqual(build_observatory(settings)["probeURL"], settings["probe_url"])
+        self.assertEqual(build_observatory(settings)["probeUrl"], settings["probe_url"])
 
     def test_rejects_non_https_or_credentials_in_probe_url(self):
         for url in ("http://example.net/generate_204",
@@ -38,5 +38,5 @@ class MultiExitObservatory(unittest.TestCase):
         self.assertTrue(validate_observatory(config, manifest["observatory"]))
         altered = copy.deepcopy(config)
         altered["subjectSelector"] = [""]
-        with self.assertRaisesRegex(ValueError, "observatory_config_mismatch"):
+        with self.assertRaisesRegex(ValueError, "observatory_selector_invalid"):
             validate_observatory(altered, manifest["observatory"])
