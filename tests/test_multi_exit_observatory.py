@@ -17,7 +17,7 @@ class MultiExitObservatory(unittest.TestCase):
         result = build_observatory(manifest["observatory"])
         self.assertEqual(result, {
             "subjectSelector": ["mx-exit-"],
-            "probeURL": "https://www.gstatic.com/generate_204",
+            "probeUrl": "https://www.gstatic.com/generate_204",
             "probeInterval": "1m",
         })
 
