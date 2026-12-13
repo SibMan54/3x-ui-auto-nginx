@@ -133,11 +133,16 @@ def read_template(panel):
 
 
 def _wire_template(template):
+    """Match the existing cascade adapter: nested Xray objects stay JSON objects.
+
+    The panel endpoint accepts xraySetting as a JSON string; outbound settings
+    and streamSettings are normalized recursively before serialization.
+    """
     wire = copy.deepcopy(template)
     for outbound in wire["outbounds"]:
         for field in ("settings", "streamSettings"):
-            if isinstance(outbound.get(field), dict):
-                outbound[field] = json.dumps(outbound[field], separators=(",", ":"))
+            if field in outbound and isinstance(outbound[field], str):
+                outbound[field] = _object(outbound[field], "outbound_settings_invalid")
     return wire
 
 
@@ -172,7 +177,7 @@ def _readback_matches(actual, expected):
     return actual == expected
 
 
-def _rollback(panel, store, old_template, old_manifest, test_url):
+def _rollback(panel, store, old_template, old_manifest, test_url, manifest_existed):
     failures = []
     try:
         _panel_save(panel, old_template, test_url)
@@ -185,9 +190,18 @@ def _rollback(panel, store, old_template, old_manifest, test_url):
     except Exception:
         failures.append("xray_readback")
     try:
-        _write_manifest(store, old_manifest)
-        if _read_manifest(store) != old_manifest:
-            failures.append("manifest_readback")
+        if manifest_existed:
+            _write_manifest(store, old_manifest)
+            if _read_manifest(store) != old_manifest:
+                failures.append("manifest_readback")
+        else:
+            delete = getattr(store, "delete", None)
+            if not callable(delete):
+                failures.append("manifest_absence_restore_unsupported")
+            else:
+                delete()
+                if store.read() is not None:
+                    failures.append("manifest_absence_readback")
     except Exception:
         failures.append("manifest_restore")
     if failures:
@@ -203,6 +217,7 @@ def add_exit(panel, store, link, exit_id, label, outbound_builder, metadata_buil
     A failed or uncertain write triggers restoration of the previous config.
     """
     old_template, panel_test_url = read_template(panel)
+    manifest_existed = store.read() is not None
     old_manifest = _read_manifest(store)
     if inspect_template(old_template, old_manifest)["state"] != "clean":
         raise TransactionError("xray_config_conflict")
@@ -258,7 +273,7 @@ def add_exit(panel, store, link, exit_id, label, outbound_builder, metadata_buil
             raise TransactionError("health_check_failed")
     except Exception as error:
         try:
-            _rollback(panel, store, old_template, old_manifest, candidate_test_url)
+            _rollback(panel, store, old_template, old_manifest, candidate_test_url, manifest_existed)
         except Exception as rollback_error:
             raise TransactionError("transaction_failed_rollback_unverified") from rollback_error
         if isinstance(error, TransactionError):
@@ -313,7 +328,7 @@ def remove_exit(panel, store, exit_id, *, health_check=None):
             raise TransactionError("health_check_failed")
     except Exception:
         try:
-            _rollback(panel, store, old_template, old_manifest, test_url)
+            _rollback(panel, store, old_template, old_manifest, test_url, True)
         except Exception as rollback_error:
             raise TransactionError("transaction_failed_rollback_unverified") from rollback_error
         raise TransactionError("remove_failed_rolled_back") from None
