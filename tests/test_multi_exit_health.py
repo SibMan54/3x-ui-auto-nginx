@@ -69,9 +69,11 @@ class MultiExitHealth(unittest.TestCase):
     def test_missing_and_duplicate_owned_outbounds_are_unknown(self):
         template, manifest = fixture()
         template["outbounds"].append(copy.deepcopy(template["outbounds"][0]))
-        panel = FakePanel([])
+        panel = FakePanel([{"success": True, "tag": "mx-exit-de-1",
+                            "delay": 18, "httpStatus": 204}])
         result = check_all_exits(panel, template, manifest)
         self.assertEqual(result["unknown"], 1)
+        self.assertEqual(result["healthy"], 1)
         self.assertEqual(result["exits"][0]["reason"], "outbound_missing_or_ambiguous")
         self.assertEqual(len(panel.calls), 1)
 
