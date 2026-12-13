@@ -51,5 +51,3 @@ class MultiExitRouting(unittest.TestCase):
     def test_rejects_malformed_network_values(self):
         with self.assertRaisesRegex(RoutingError, "routing_network_invalid"):
             has_universal_interceptor([{"network": 42}])
-
-
