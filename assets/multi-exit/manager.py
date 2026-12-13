@@ -146,6 +146,30 @@ def _wire_template(template):
     return wire
 
 
+def _validate_active_state(template, manifest):
+    """Require exact ownership of the currently active Multi-Exit resources."""
+    from balancer import BALANCER_TAG, FALLBACK_TAG, EXIT_SELECTOR
+    expected = {item["tag"] for item in manifest["exits"]}
+    outbounds = template["outbounds"]
+    actual_exits = [item for item in outbounds
+                    if isinstance(item.get("tag"), str) and item["tag"].startswith(EXIT_SELECTOR)]
+    if {item.get("tag") for item in actual_exits} != expected or len(actual_exits) != len(expected):
+        raise TransactionError("owned_exits_mismatch")
+    fallback = [item for item in outbounds if item.get("tag") == FALLBACK_TAG]
+    if len(fallback) != 1 or fallback[0].get("protocol") != "blackhole":
+        raise TransactionError("owned_fallback_mismatch")
+    balancers = template["routing"].get("balancers", [])
+    owned = [item for item in balancers if item.get("tag") == BALANCER_TAG]
+    if len(owned) != 1 or owned[0].get("selector") != [EXIT_SELECTOR] or owned[0].get("fallbackTag") != FALLBACK_TAG:
+        raise TransactionError("owned_balancer_mismatch")
+    observatory = template.get("observatory")
+    if not isinstance(observatory, dict) or observatory.get("subjectSelector") != [EXIT_SELECTOR]:
+        raise TransactionError("owned_observatory_mismatch")
+    if any(item.get("tag") == BALANCER_TAG for item in balancers if item not in owned):
+        raise TransactionError("owned_balancer_ambiguous")
+    return True
+
+
 def _read_manifest(store):
     value = store.read()
     if value is None:
@@ -219,10 +243,10 @@ def add_exit(panel, store, link, exit_id, label, outbound_builder, metadata_buil
     old_template, panel_test_url = read_template(panel)
     manifest_existed = store.read() is not None
     old_manifest = _read_manifest(store)
-    if inspect_template(old_template, old_manifest)["state"] != "clean":
-        raise TransactionError("xray_config_conflict")
     if old_manifest["enabled"]:
-        raise TransactionError("multi_exit_already_enabled")
+        _validate_active_state(old_template, old_manifest)
+    elif inspect_template(old_template, old_manifest)["state"] != "clean":
+        raise TransactionError("xray_config_conflict")
     if any(item["id"] == exit_id for item in old_manifest["exits"]):
         raise TransactionError("exit_already_exists")
     outbound = outbound_builder(link, exit_id)
@@ -243,8 +267,13 @@ def add_exit(panel, store, link, exit_id, label, outbound_builder, metadata_buil
 
     candidate = copy.deepcopy(old_template)
     candidate["outbounds"].append(copy.deepcopy(outbound))
+    candidate["outbounds"] = [item for item in candidate["outbounds"]
+                               if item.get("tag") != MANAGER_FALLBACK_TAG]
     candidate["outbounds"].extend(copy.deepcopy(components["outbounds"]))
-    candidate["routing"]["balancers"] = candidate["routing"].get("balancers", []) + copy.deepcopy(components["balancers"])
+    candidate["routing"]["balancers"] = [
+        item for item in candidate["routing"].get("balancers", [])
+        if item.get("tag") != MANAGER_BALANCER_TAG
+    ] + copy.deepcopy(components["balancers"])
     candidate["observatory"] = copy.deepcopy(components["observatory"])
     candidate_test_url = test_url if test_url is not None else panel_test_url
 
