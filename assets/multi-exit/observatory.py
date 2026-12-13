@@ -22,7 +22,7 @@ def build_observatory(settings, selector=DEFAULT_SUBJECT_SELECTOR):
         raise ValueError("observatory_selector_invalid")
     return {
         "subjectSelector": [selector],
-        "probeURL": url,
+        "probeUrl": url,
         "probeInterval": interval,
     }
 
