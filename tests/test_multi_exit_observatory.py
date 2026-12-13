@@ -19,6 +19,7 @@ class MultiExitObservatory(unittest.TestCase):
             "subjectSelector": ["mx-exit-"],
             "probeUrl": "https://www.gstatic.com/generate_204",
             "probeInterval": "1m",
+            "enableConcurrency": True,
         })
 
     def test_custom_probe_url_is_preserved(self):
