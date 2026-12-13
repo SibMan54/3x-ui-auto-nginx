@@ -25,6 +25,8 @@ class MemoryStore:
             raise OSError("simulated storage failure")
         import json
         self.value = json.loads(value)
+    def delete(self):
+        self.value = None
 
 
 class FakePanel:
@@ -36,6 +38,7 @@ class FakePanel:
         self.test_url = "https://example.com"
         self.fail_save = fail_save
         self.mismatch = mismatch
+        self.mismatch_used = False
         self.calls = []
     def request(self, path, data=None, method="GET", form=False, timeout=None):
         self.calls.append((path, method))
@@ -50,8 +53,9 @@ class FakePanel:
             if self.fail_save:
                 raise OSError("simulated panel failure")
             self.template = __import__("json").loads(data["xraySetting"])
-            if self.mismatch:
+            if self.mismatch and not self.mismatch_used:
                 self.template["outbounds"].append({"tag": "unexpected", "protocol": "freedom"})
+                self.mismatch_used = True
             return {"obj": {"success": True}}
         raise AssertionError("unexpected panel endpoint: " + path)
 
@@ -82,14 +86,14 @@ class MultiExitTransactions(unittest.TestCase):
         with self.assertRaisesRegex(TransactionError, "transaction_failed_rolled_back"):
             add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
         self.assertEqual(panel.template["outbounds"], [{"tag": "direct", "protocol": "freedom"}])
-        self.assertFalse(store.value)
+        self.assertIsNone(store.value)
 
     def test_readback_mismatch_triggers_rollback(self):
         panel, store = FakePanel(mismatch=True), MemoryStore()
         with self.assertRaisesRegex(TransactionError, "transaction_failed_rolled_back"):
             add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
         self.assertEqual(panel.template["outbounds"], [{"tag": "direct", "protocol": "freedom"}])
-        self.assertFalse(store.value)
+        self.assertIsNone(store.value)
 
     def test_manifest_write_failure_rolls_back_panel_config(self):
         panel, store = FakePanel(), MemoryStore(fail_write=True)
@@ -99,11 +103,11 @@ class MultiExitTransactions(unittest.TestCase):
 
     def test_health_failure_rolls_back_both_stores(self):
         panel, store = FakePanel(), MemoryStore()
-        with self.assertRaisesRegex(TransactionError, "transaction_failed_rolled_back"):
+        with self.assertRaisesRegex(TransactionError, "health_check_failed"):
             add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata,
                      health_check=lambda *_: False)
         self.assertEqual(panel.template["outbounds"], [{"tag": "direct", "protocol": "freedom"}])
-        self.assertFalse(store.value)
+        self.assertIsNone(store.value)
 
     def test_remove_exit_preserves_foreign_outbounds_and_updates_manifest(self):
         panel, store = FakePanel(), MemoryStore()
