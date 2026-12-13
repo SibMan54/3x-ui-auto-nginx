@@ -321,9 +321,6 @@ def remove_exit(panel, store, exit_id, *, health_check=None):
     matches = [item for item in old_manifest["exits"] if item["id"] == exit_id]
     if len(matches) != 1:
         raise TransactionError("exit_not_found")
-    if inspect_template(old_template)["state"] != "clean":
-        # Manager's own resources are expected after activation; validate them below.
-        pass
     tag = matches[0]["tag"]
     outbounds = [item for item in old_template["outbounds"] if item.get("tag") == tag]
     if len(outbounds) != 1:
@@ -364,3 +361,44 @@ def remove_exit(panel, store, exit_id, *, health_check=None):
         raise TransactionError("remove_failed_rolled_back") from None
     return {"state": "removed", "exit_id": exit_id,
             "remaining_exits": len(candidate_manifest["exits"])}
+
+
+
+def set_strategy(panel, store, strategy, *, health_check=None):
+    """Transactionally change only the Multi-Exit balancer strategy."""
+    from config import STRATEGIES
+    if strategy not in STRATEGIES:
+        raise TransactionError("strategy_invalid")
+    old_template, test_url = read_template(panel)
+    old_manifest = _read_manifest(store)
+    if not old_manifest["enabled"]:
+        raise TransactionError("multi_exit_not_enabled")
+    _validate_active_state(old_template, old_manifest)
+    candidate_manifest = copy.deepcopy(old_manifest)
+    candidate_manifest["strategy"] = strategy
+    from balancer import build_components
+    components = build_components(candidate_manifest)
+    candidate = copy.deepcopy(old_template)
+    candidate["routing"]["balancers"] = [
+        item for item in candidate["routing"].get("balancers", [])
+        if item.get("tag") != MANAGER_BALANCER_TAG
+    ] + copy.deepcopy(components["balancers"])
+    try:
+        _panel_save(panel, candidate, test_url)
+        actual, _ = read_template(panel)
+        if not _readback_matches(actual, candidate):
+            raise TransactionError("xray_readback_mismatch")
+        _write_manifest(store, candidate_manifest)
+        if _read_manifest(store) != candidate_manifest:
+            raise TransactionError("manifest_readback_mismatch")
+        if health_check is not None and health_check(panel, candidate_manifest) is not True:
+            raise TransactionError("health_check_failed")
+    except Exception as error:
+        try:
+            _rollback(panel, store, old_template, old_manifest, test_url, True)
+        except Exception as rollback_error:
+            raise TransactionError("transaction_failed_rollback_unverified") from rollback_error
+        if isinstance(error, TransactionError):
+            raise
+        raise TransactionError("strategy_update_failed_rolled_back") from None
+    return {"state": "updated", "strategy": strategy}
