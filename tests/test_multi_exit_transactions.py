@@ -37,6 +37,7 @@ class FakePanel:
         })
         self.test_url = "https://example.com"
         self.fail_save = fail_save
+        self.fail_save_used = False
         self.mismatch = mismatch
         self.mismatch_used = False
         self.calls = []
@@ -50,8 +51,9 @@ class FakePanel:
             return {"obj": {"success": True, "tag": outbound["tag"], "mode": "real",
                             "delay": 12, "httpStatus": 204}}
         if path == "panel/api/xray/update":
-            if self.fail_save:
-                raise OSError("simulated panel failure")
+            if self.fail_save and not self.fail_save_used:
+                self.fail_save_used = True
+                raise OSError("simulated one-shot panel failure")
             self.template = __import__("json").loads(data["xraySetting"])
             if self.mismatch and not self.mismatch_used:
                 self.template["outbounds"].append({"tag": "unexpected", "protocol": "freedom"})
@@ -72,6 +74,24 @@ class MultiExitTransactions(unittest.TestCase):
         self.assertEqual(panel.template["routing"]["balancers"][0]["fallbackTag"], "mx-blackhole")
         paths = [call[0] for call in panel.calls]
         self.assertLess(paths.index("panel/api/xray/testOutbound"), paths.index("panel/api/xray/update"))
+
+    def test_second_exit_reuses_manager_owned_components(self):
+        panel, store = FakePanel(), MemoryStore()
+        add_exit(panel, store, LINK, "nl-1", "Netherlands",
+                 build_outbound, manifest_metadata)
+        second_link = LINK.replace("exit.example.net", "de.example.net")
+        result = add_exit(panel, store, second_link, "de-1", "Germany",
+                          build_outbound, manifest_metadata)
+        self.assertEqual(result["state"], "added")
+        self.assertEqual(store.value["exits"], [
+            manifest_metadata(LINK, "nl-1", "Netherlands"),
+            manifest_metadata(second_link, "de-1", "Germany"),
+        ])
+        tags = [item["tag"] for item in panel.template["outbounds"]]
+        self.assertEqual(tags.count("mx-blackhole"), 1)
+        self.assertEqual(tags.count("mx-exit-nl-1"), 1)
+        self.assertEqual(tags.count("mx-exit-de-1"), 1)
+        self.assertEqual(len(panel.template["routing"]["balancers"]), 1)
 
     def test_refuses_standard_cascade_without_any_write(self):
         template = FakePanel().template
