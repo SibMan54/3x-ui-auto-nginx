@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from config import ManifestError, STRATEGIES, validate_manifest
+from observatory import build_observatory, validate_observatory
 
 BALANCER_TAG = "mx-balancer"
 FALLBACK_TAG = "mx-blackhole"
@@ -32,12 +33,7 @@ def build_components(manifest):
     if len(tags) != len(exits) or any(not tag.startswith(EXIT_SELECTOR) for tag in tags):
         raise BalancerError("exit_selector_invalid")
 
-    observatory_settings = value["observatory"]
-    observatory = {
-        "subjectSelector": [EXIT_SELECTOR],
-        "probeURL": observatory_settings["probe_url"],
-        "probeInterval": observatory_settings["probe_interval"],
-    }
+    observatory = build_observatory(value["observatory"], EXIT_SELECTOR)
     balancer = {
         "tag": BALANCER_TAG,
         "selector": [EXIT_SELECTOR],
@@ -81,8 +77,10 @@ def validate_components(components, manifest):
         raise BalancerError("balancer_fallback_invalid")
     if balancer.get("selector") != [EXIT_SELECTOR]:
         raise BalancerError("balancer_selector_invalid")
-    if observatory.get("subjectSelector") != [EXIT_SELECTOR]:
-        raise BalancerError("observatory_selector_invalid")
+    try:
+        validate_observatory(observatory, value["observatory"], EXIT_SELECTOR)
+    except ValueError as error:
+        raise BalancerError(str(error)) from None
     expected = sorted(item["tag"] for item in value["exits"] if item["enabled"])
     if sorted(components.get("selected_exit_tags", [])) != expected:
         raise BalancerError("selected_exits_mismatch")
