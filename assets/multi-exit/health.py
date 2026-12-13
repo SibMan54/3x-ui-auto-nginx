@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import time
 
 TEST_ENDPOINT = "panel/api/xray/testOutbound"
 
