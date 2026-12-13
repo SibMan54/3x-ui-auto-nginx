@@ -317,6 +317,7 @@ def remove_exit(panel, store, exit_id, *, health_check=None):
     old_manifest = _read_manifest(store)
     if not old_manifest["enabled"]:
         raise TransactionError("multi_exit_not_enabled")
+    _validate_active_state(old_template, old_manifest)
     matches = [item for item in old_manifest["exits"] if item["id"] == exit_id]
     if len(matches) != 1:
         raise TransactionError("exit_not_found")
