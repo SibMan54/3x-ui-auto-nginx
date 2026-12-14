@@ -8,6 +8,7 @@ sys.path.insert(0, str(ROOT / "assets" / "multi-exit"))
 from config import empty_manifest
 from manager import TransactionError, add_exit, remove_exit, set_strategy
 from outbound import build_outbound, manifest_metadata
+from routing import RULE_COMMENTS
 
 LINK = ("vless://123e4567-e89b-12d3-a456-426614174000@exit.example.net:443"
         "?encryption=none&security=reality&sni=www.example.com&fp=chrome"
@@ -72,6 +73,9 @@ class MultiExitTransactions(unittest.TestCase):
         self.assertEqual([x["tag"] for x in panel.template["outbounds"]],
                          ["direct", "mx-exit-nl-1", "mx-blackhole"])
         self.assertEqual(panel.template["routing"]["balancers"][0]["fallbackTag"], "mx-blackhole")
+        owned_rules = [rule for rule in panel.template["routing"]["rules"] if rule.get("comment") in RULE_COMMENTS]
+        self.assertEqual([rule["comment"] for rule in owned_rules], list(RULE_COMMENTS))
+        self.assertEqual(owned_rules[-1]["balancerTag"], "mx-balancer")
         paths = [call[0] for call in panel.calls]
         self.assertLess(paths.index("panel/api/xray/testOutbound"), paths.index("panel/api/xray/update"))
 
@@ -131,6 +135,26 @@ class MultiExitTransactions(unittest.TestCase):
         self.assertIn("mx-blackhole", tags)
         self.assertEqual(len(panel.template["routing"]["balancers"]), 1)
 
+    def test_add_refuses_existing_universal_routing_rule_without_config_write(self):
+        template = FakePanel().template
+        template["routing"]["rules"].append(
+            {"type": "field", "network": "tcp,udp", "outboundTag": "direct"})
+        panel, store = FakePanel(template), MemoryStore()
+        with self.assertRaisesRegex(TransactionError, "routing_rule_intercepts_multi_exit"):
+            add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
+        self.assertNotIn("panel/api/xray/update", [call[0] for call in panel.calls])
+        self.assertFalse(store.value)
+
+    def test_add_preserves_specific_foreign_rules_and_places_manager_routes_after_them(self):
+        template = FakePanel().template
+        foreign = {"type": "field", "protocol": ["bittorrent"], "outboundTag": "blocked"}
+        template["routing"]["rules"].append(copy.deepcopy(foreign))
+        panel, store = FakePanel(template), MemoryStore()
+        add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
+        rules = panel.template["routing"]["rules"]
+        self.assertEqual(rules[0], foreign)
+        self.assertEqual([rule["comment"] for rule in rules[1:]], list(RULE_COMMENTS))
+
     def test_refuses_standard_cascade_without_any_write(self):
         template = FakePanel().template
         template["outbounds"].append({"tag": "cascade-exit", "protocol": "vless"})
@@ -177,6 +201,7 @@ class MultiExitTransactions(unittest.TestCase):
         self.assertEqual(store.value["exits"], [])
         self.assertFalse(store.value["enabled"])
         self.assertEqual([x["tag"] for x in panel.template["outbounds"]], ["direct", "foreign"])
+        self.assertFalse(any(rule.get("comment") in RULE_COMMENTS for rule in panel.template["routing"]["rules"]))
 
     def test_remove_last_exit_rollback_on_health_failure(self):
         panel, store = FakePanel(), MemoryStore()
