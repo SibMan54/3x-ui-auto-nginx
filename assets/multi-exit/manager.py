@@ -415,3 +415,118 @@ def set_strategy(panel, store, strategy, *, health_check=None):
             raise
         raise TransactionError("strategy_update_failed_rolled_back") from None
     return {"state": "updated", "strategy": strategy}
+
+
+def inspect_active(panel, store):
+    """Read-only status snapshot; never probes or mutates Xray configuration."""
+    template, _ = read_template(panel)
+    manifest = _read_manifest(store)
+    inspection = inspect_template(template, manifest)
+    if not manifest["enabled"]:
+        state = "disabled" if inspection["state"] == "clean" else "conflict"
+    else:
+        try:
+            _validate_active_state(template, manifest)
+            state = "active"
+        except TransactionError as error:
+            state = "conflict"
+            inspection["conflicts"].append(str(error))
+    return {
+        "state": state,
+        "enabled": manifest["enabled"],
+        "strategy": manifest["strategy"],
+        "exit_count": len(manifest["exits"]),
+        "enabled_exit_count": sum(item["enabled"] for item in manifest["exits"]),
+        "observatory": copy.deepcopy(manifest["observatory"]),
+        "exits": [
+            {"id": item["id"], "tag": item["tag"], "label": item["label"],
+             "host": item["host"], "port": item["port"], "enabled": item["enabled"]}
+            for item in manifest["exits"]
+        ],
+        "config": inspection,
+    }
+
+
+def set_observatory_settings(panel, store, settings, *, health_check=None):
+    """Transactionally update only Observatory settings and matching Xray block."""
+    from observatory import build_observatory
+    if not isinstance(settings, dict) or set(settings) != {
+        "probe_url", "probe_interval", "probe_timeout"
+    }:
+        raise TransactionError("observatory_settings_invalid")
+    old_template, test_url = read_template(panel)
+    old_manifest = _read_manifest(store)
+    if not old_manifest["enabled"]:
+        raise TransactionError("multi_exit_not_enabled")
+    _validate_active_state(old_template, old_manifest)
+    candidate_manifest = copy.deepcopy(old_manifest)
+    candidate_manifest["observatory"] = copy.deepcopy(settings)
+    try:
+        candidate_manifest = validate_manifest(candidate_manifest)
+        observatory = build_observatory(candidate_manifest["observatory"])
+    except (ManifestError, ValueError) as error:
+        raise TransactionError(str(error)) from None
+    candidate = copy.deepcopy(old_template)
+    candidate["observatory"] = observatory
+    try:
+        _panel_save(panel, candidate, test_url)
+        actual, _ = read_template(panel)
+        if not _readback_matches(actual, candidate):
+            raise TransactionError("xray_readback_mismatch")
+        _write_manifest(store, candidate_manifest)
+        if _read_manifest(store) != candidate_manifest:
+            raise TransactionError("manifest_readback_mismatch")
+        if health_check is not None and health_check(panel, candidate_manifest) is not True:
+            raise TransactionError("health_check_failed")
+    except Exception as error:
+        try:
+            _rollback(panel, store, old_template, old_manifest, test_url, True)
+        except Exception as rollback_error:
+            raise TransactionError("transaction_failed_rollback_unverified") from rollback_error
+        if isinstance(error, TransactionError):
+            raise
+        raise TransactionError("observatory_update_failed_rolled_back") from None
+    return {"state": "updated", "observatory": candidate_manifest["observatory"]}
+
+
+def disable_multi_exit(panel, store):
+    """Transactionally remove only verified manager-owned Xray resources."""
+    old_template, test_url = read_template(panel)
+    old_manifest = _read_manifest(store)
+    if not old_manifest["enabled"]:
+        raise TransactionError("multi_exit_not_enabled")
+    _validate_active_state(old_template, old_manifest)
+    managed_tags = {item["tag"] for item in old_manifest["exits"]}
+    candidate = copy.deepcopy(old_template)
+    candidate["outbounds"] = [
+        item for item in candidate["outbounds"]
+        if item.get("tag") not in managed_tags | {MANAGER_FALLBACK_TAG}
+    ]
+    candidate["routing"]["balancers"] = [
+        item for item in candidate["routing"].get("balancers", [])
+        if item.get("tag") != MANAGER_BALANCER_TAG
+    ]
+    from routing import remove_rules
+    candidate["routing"]["rules"] = remove_rules(candidate["routing"]["rules"])
+    candidate.pop("observatory", None)
+    candidate_manifest = copy.deepcopy(old_manifest)
+    candidate_manifest["enabled"] = False
+    candidate_manifest["exits"] = []
+    try:
+        _panel_save(panel, candidate, test_url)
+        actual, _ = read_template(panel)
+        if not _readback_matches(actual, candidate):
+            raise TransactionError("xray_readback_mismatch")
+        _write_manifest(store, candidate_manifest)
+        if _read_manifest(store) != candidate_manifest:
+            raise TransactionError("manifest_readback_mismatch")
+    except Exception as error:
+        try:
+            _rollback(panel, store, old_template, old_manifest, test_url, True)
+        except Exception as rollback_error:
+            raise TransactionError("transaction_failed_rollback_unverified") from rollback_error
+        if isinstance(error, TransactionError):
+            raise
+        raise TransactionError("disable_failed_rolled_back") from None
+    return {"state": "disabled", "removed_exits": len(managed_tags)}
+
