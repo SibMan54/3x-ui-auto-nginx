@@ -529,4 +529,3 @@ def disable_multi_exit(panel, store):
             raise
         raise TransactionError("disable_failed_rolled_back") from None
     return {"state": "disabled", "removed_exits": len(managed_tags)}
-
