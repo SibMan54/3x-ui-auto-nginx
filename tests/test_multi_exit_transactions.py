@@ -233,10 +233,10 @@ class MultiExitTransactions(unittest.TestCase):
         self.assertEqual(panel.template, before)
 
     def test_observatory_update_failure_rolls_back(self):
-        panel, store = FakePanel(), MemoryStore(fail_write=True)
+        panel, store = FakePanel(), MemoryStore()
         add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
         before = copy.deepcopy(panel.template)
-        # Enable a one-shot failure after the initial manifest was committed.
+        # Enable a one-shot failure only after the initial manifest was committed.
         store.fail_write = True
         with self.assertRaisesRegex(TransactionError, "observatory_update_failed_rolled_back"):
             set_observatory_settings(panel, store, {
@@ -276,6 +276,8 @@ class MultiExitTransactions(unittest.TestCase):
         panel, store = FakePanel(), MemoryStore()
         add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
         panel.template["routing"]["rules"] = []
+        writes_before = sum(path == "panel/api/xray/update" for path, _ in panel.calls)
         with self.assertRaisesRegex(TransactionError, "routing_rules_mismatch"):
             disable_multi_exit(panel, store)
-        self.assertFalse(any(path == "panel/api/xray/update" for path, _ in panel.calls))
+        writes_after = sum(path == "panel/api/xray/update" for path, _ in panel.calls)
+        self.assertEqual(writes_after, writes_before)
