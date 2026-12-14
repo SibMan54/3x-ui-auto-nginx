@@ -32,7 +32,7 @@ def run_profile(f):
     import socketserver,threading
     class Echo(socketserver.BaseRequestHandler):
         def handle(self):
-            self.request.settimeout(8)
+            self.request.settimeout(60)
             try:
                 while data:=self.request.recv(4096):self.request.sendall(data)
             except (OSError,socket.timeout):pass
