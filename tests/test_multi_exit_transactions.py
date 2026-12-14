@@ -24,6 +24,9 @@ class MemoryStore:
         return copy.deepcopy(self.value)
     def write(self, value):
         if self.fail_write:
+            # Simulate a single failed commit; rollback must be allowed to
+            # restore the previously committed manifest.
+            self.fail_write = False
             raise OSError("simulated storage failure")
         import json
         self.value = json.loads(value)
