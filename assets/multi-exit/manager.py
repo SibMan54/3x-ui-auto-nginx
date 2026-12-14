@@ -14,6 +14,7 @@ STANDARD_CASCADE_COMMENTS = {"CASCADE - RU", "CASCADE - RU2", "CASCADE - EXIT"}
 MANAGER_PREFIX = "mx-"
 MANAGER_BALANCER_TAG = "mx-balancer"
 MANAGER_FALLBACK_TAG = "mx-blackhole"
+MANAGER_RULE_COMMENTS = ("MULTI-EXIT - RU", "MULTI-EXIT - RU2", "MULTI-EXIT - EXIT")
 
 
 class InspectionError(ValueError):
@@ -165,6 +166,11 @@ def _validate_active_state(template, manifest):
     observatory = template.get("observatory")
     if not isinstance(observatory, dict) or observatory.get("subjectSelector") != [EXIT_SELECTOR]:
         raise TransactionError("owned_observatory_mismatch")
+    from routing import validate_rules
+    try:
+        validate_rules(template["routing"]["rules"])
+    except ValueError as error:
+        raise TransactionError(str(error)) from None
     if any(item.get("tag") == BALANCER_TAG for item in balancers if item not in owned):
         raise TransactionError("owned_balancer_ambiguous")
     return True
@@ -275,6 +281,11 @@ def add_exit(panel, store, link, exit_id, label, outbound_builder, metadata_buil
         if item.get("tag") != MANAGER_BALANCER_TAG
     ] + copy.deepcopy(components["balancers"])
     candidate["observatory"] = copy.deepcopy(components["observatory"])
+    from routing import apply_rules
+    try:
+        candidate["routing"]["rules"] = apply_rules(candidate["routing"]["rules"])
+    except ValueError as error:
+        raise TransactionError(str(error)) from None
     candidate_test_url = test_url if test_url is not None else panel_test_url
 
     # Probe the exit before applying it to live config.
@@ -343,6 +354,8 @@ def remove_exit(panel, store, exit_id, *, health_check=None):
         candidate["routing"]["balancers"] = [item for item in candidate["routing"].get("balancers", [])
                                                if item.get("tag") != "mx-balancer"]
         candidate.pop("observatory", None)
+    from routing import remove_rules
+    candidate["routing"]["rules"] = remove_rules(candidate["routing"]["rules"])
     try:
         _panel_save(panel, candidate, test_url)
         actual, _ = read_template(panel)
