@@ -6,7 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "assets" / "multi-exit"))
 from config import empty_manifest
-from manager import (TransactionError, add_exit, remove_exit, set_strategy,\n                     inspect_active, set_observatory_settings, disable_multi_exit)
+from manager import (TransactionError, add_exit, remove_exit, set_strategy,
+                     inspect_active, set_observatory_settings, disable_multi_exit)
 from outbound import build_outbound, manifest_metadata
 from routing import RULE_COMMENTS
 
@@ -278,4 +279,3 @@ class MultiExitTransactions(unittest.TestCase):
         with self.assertRaisesRegex(TransactionError, "routing_rules_mismatch"):
             disable_multi_exit(panel, store)
         self.assertFalse(any(path == "panel/api/xray/update" for path, _ in panel.calls))
-
