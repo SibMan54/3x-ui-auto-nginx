@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "assets" / "multi-exit"))
 from config import empty_manifest
-from manager import TransactionError, add_exit, remove_exit, set_strategy
+from manager import (TransactionError, add_exit, remove_exit, set_strategy,\n                     inspect_active, set_observatory_settings, disable_multi_exit)
 from outbound import build_outbound, manifest_metadata
 from routing import RULE_COMMENTS
 
@@ -210,3 +210,72 @@ class MultiExitTransactions(unittest.TestCase):
             remove_exit(panel, store, "nl-1", health_check=lambda *_: False)
         self.assertTrue(store.value["enabled"])
         self.assertIn("mx-exit-nl-1", [x["tag"] for x in panel.template["outbounds"]])
+
+    def test_observatory_settings_update_is_transactional(self):
+        panel, store = FakePanel(), MemoryStore()
+        add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
+        settings = {"probe_url": "https://www.gstatic.com/generate_204",
+                    "probe_interval": "45s", "probe_timeout": "5s"}
+        result = set_observatory_settings(panel, store, settings)
+        self.assertEqual(result["state"], "updated")
+        self.assertEqual(store.value["observatory"], settings)
+        self.assertEqual(panel.template["observatory"]["probeInterval"], "45s")
+
+    def test_invalid_observatory_settings_do_not_write(self):
+        panel, store = FakePanel(), MemoryStore()
+        add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
+        before = copy.deepcopy(panel.template)
+        settings = {"probe_url": "http://insecure.example/generate_204",
+                    "probe_interval": "1m", "probe_timeout": "5s"}
+        with self.assertRaisesRegex(TransactionError, "observatory_probe_url_invalid"):
+            set_observatory_settings(panel, store, settings)
+        self.assertEqual(panel.template, before)
+
+    def test_observatory_update_failure_rolls_back(self):
+        panel, store = FakePanel(), MemoryStore(fail_write=True)
+        add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
+        before = copy.deepcopy(panel.template)
+        # Enable a one-shot failure after the initial manifest was committed.
+        store.fail_write = True
+        with self.assertRaisesRegex(TransactionError, "observatory_update_failed_rolled_back"):
+            set_observatory_settings(panel, store, {
+                "probe_url": "https://www.gstatic.com/generate_204",
+                "probe_interval": "30s", "probe_timeout": "5s"})
+        self.assertEqual(panel.template, before)
+
+    def test_inspect_active_reports_status_without_writes(self):
+        panel, store = FakePanel(), MemoryStore()
+        add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
+        paths_before = len(panel.calls)
+        result = inspect_active(panel, store)
+        self.assertEqual(result["state"], "active")
+        self.assertEqual(result["exit_count"], 1)
+        self.assertEqual(result["exits"][0]["id"], "nl-1")
+        self.assertEqual(len(panel.calls), paths_before + 1)
+        self.assertEqual(panel.calls[-1][0], "panel/api/xray/")
+
+    def test_disable_multi_exit_removes_only_verified_owned_resources(self):
+        panel, store = FakePanel(), MemoryStore()
+        add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
+        panel.template["outbounds"].append({"tag": "foreign", "protocol": "freedom"})
+        panel.template["routing"]["balancers"].append(
+            {"tag": "foreign-balancer", "selector": ["foreign-"]})
+        result = disable_multi_exit(panel, store)
+        self.assertEqual(result, {"state": "disabled", "removed_exits": 1})
+        self.assertEqual([x["tag"] for x in panel.template["outbounds"]], ["direct", "foreign"])
+        self.assertEqual([x["tag"] for x in panel.template["routing"]["balancers"]],
+                         ["foreign-balancer"])
+        self.assertFalse(any(x.get("comment") in RULE_COMMENTS
+                             for x in panel.template["routing"]["rules"]))
+        self.assertNotIn("observatory", panel.template)
+        self.assertFalse(store.value["enabled"])
+        self.assertEqual(store.value["exits"], [])
+
+    def test_disable_conflict_refuses_to_write(self):
+        panel, store = FakePanel(), MemoryStore()
+        add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
+        panel.template["routing"]["rules"] = []
+        with self.assertRaisesRegex(TransactionError, "routing_rules_mismatch"):
+            disable_multi_exit(panel, store)
+        self.assertFalse(any(path == "panel/api/xray/update" for path, _ in panel.calls))
+
