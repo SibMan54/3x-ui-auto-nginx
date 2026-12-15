@@ -98,9 +98,11 @@ class Panel:
 class Store:
     """Root-owned, symlink-resistant, atomic JSON manifest store."""
 
-    def __init__(self, path=MANIFEST_PATH):
+    def __init__(self, path=MANIFEST_PATH, *, expected_uid=0, expected_gid=0):
         self.path = Path(path)
         self.directory = self.path.parent
+        self.expected_uid = expected_uid
+        self.expected_gid = expected_gid
 
     def _secure_directory(self, create=False):
         if create:
@@ -114,7 +116,7 @@ class Store:
         except OSError:
             raise AdapterError("manifest_directory_unavailable") from None
         if (self.directory.is_symlink() or not self.directory.is_dir()
-                or st.st_uid != 0 or st.st_mode & 0o022):
+                or st.st_uid != self.expected_uid or st.st_mode & 0o022):
             raise AdapterError("manifest_directory_unsafe")
         return True
 
@@ -126,7 +128,7 @@ class Store:
         except OSError:
             raise AdapterError("manifest_target_unavailable") from None
         if (self.path.is_symlink() or not self.path.is_file()
-                or st.st_uid != 0 or st.st_mode & 0o077):
+                or st.st_uid != self.expected_uid or st.st_mode & 0o077):
             raise AdapterError("manifest_target_unsafe")
         return True
 
@@ -156,7 +158,7 @@ class Store:
         fd, temporary = tempfile.mkstemp(prefix=".multi-exit-", dir=str(self.directory))
         try:
             os.fchmod(fd, 0o600)
-            os.fchown(fd, 0, 0)
+            os.fchown(fd, self.expected_uid, self.expected_gid)
             with os.fdopen(fd, "w", encoding="utf-8") as stream:
                 json.dump(value, stream, ensure_ascii=False, sort_keys=True)
                 stream.write("\n")
@@ -165,7 +167,7 @@ class Store:
             if self._secure_target():
                 pass
             os.replace(temporary, self.path)
-            os.chown(self.path, 0, 0)
+            os.chown(self.path, self.expected_uid, self.expected_gid)
             os.chmod(self.path, 0o600)
             directory_fd = os.open(self.directory, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
             try:
