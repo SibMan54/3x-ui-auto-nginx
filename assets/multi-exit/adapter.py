@@ -6,7 +6,6 @@ No secret is accepted as a command-line argument or written to the manifest.
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -14,7 +13,6 @@ import re
 import subprocess
 import sys
 import tempfile
-import time
 from urllib.parse import urlencode
 
 from config import MANIFEST_PATH
@@ -103,11 +101,16 @@ class Store:
             self.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         try:
             st = self.directory.lstat()
+        except FileNotFoundError:
+            if not create:
+                return False
+            raise AdapterError("manifest_directory_unavailable") from None
         except OSError:
             raise AdapterError("manifest_directory_unavailable") from None
         if (self.directory.is_symlink() or not self.directory.is_dir()
                 or st.st_uid != 0 or st.st_mode & 0o022):
             raise AdapterError("manifest_directory_unsafe")
+        return True
 
     def _secure_target(self):
         try:
@@ -122,7 +125,8 @@ class Store:
         return True
 
     def read(self):
-        self._secure_directory()
+        if not self._secure_directory():
+            return None
         if not self._secure_target():
             return None
         try:
@@ -175,6 +179,9 @@ class Store:
 
 
 def _health(panel, manifest):
+    # Removing the final exit is healthy only when the committed target is empty.
+    if not any(item.get("enabled") is True for item in manifest.get("exits", [])):
+        return manifest.get("enabled") is False
     template, _ = read_template(panel)
     result = check_all_exits(panel, template, manifest)
     return result["checked"] == result["healthy"] and result["checked"] > 0
