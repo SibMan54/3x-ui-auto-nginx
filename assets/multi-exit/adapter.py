@@ -15,6 +15,12 @@ import sys
 import tempfile
 from urllib.parse import urlencode
 
+# The installer stages this module set in a private, root-owned directory and
+# invokes it with -I. Add only this exact sibling directory for local imports.
+MODULE_DIR = str(Path(__file__).resolve().parent)
+if MODULE_DIR not in sys.path:
+    sys.path.insert(0, MODULE_DIR)
+
 from config import MANIFEST_PATH
 from manager import (
     add_exit, disable_multi_exit, inspect_active, read_template, remove_exit,
