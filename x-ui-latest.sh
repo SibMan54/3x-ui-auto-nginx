@@ -4628,6 +4628,109 @@ cascade_tool() {
     python3 -I "$CASCADE_STAGE/cascade.py" "$1" "$CASCADE_STAGE/amneziawg.py" \
         "$cascade_domain" "$cascade_path" "$CASCADE_STAGE"
 }
+multi_exit_tool() {
+    python3 -I "$CASCADE_STAGE/multi-exit/adapter.py" "$@" "$cascade_domain" "$cascade_path"
+}
+
+multi_exit_credentials() {
+    ui_text 'Panel login (hidden): ' 'Логин панели (скрыт): '
+    IFS= read -rs cascade_username || { printf '\n'; return 1; }
+    printf '\n'
+    ui_text 'Panel password (hidden): ' 'Пароль панели (скрыт): '
+    IFS= read -rs cascade_password || { printf '\n'; return 1; }
+    printf '\n'
+}
+
+multi_exit_action() (
+    set +x
+    local action=$1 command exit_id='' exit_label='' strategy='' probe_url='' probe_interval='' probe_timeout='' status=0
+    local -a arguments=()
+    trap 'unset cascade_username cascade_password cascade_link cascade_result; [[ -z "$CASCADE_STAGE" ]] || rm -rf -- "$CASCADE_STAGE"' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    acquire_stack_lock || exit $?
+    recover_domain_operation || exit $?
+    prepare_cascade_tools && cascade_panel_context || {
+        ui_refuse "$(ui_text 'Could not prepare Multi-Exit helper or read panel address. Nothing was changed.' 'Не удалось подготовить Multi-Exit или прочитать адрес панели. Ничего не изменено.')"
+        exit 1
+    }
+    case "$action" in
+        status|health|disable) command=$action ;;
+        add)
+            command=add
+            ui_text 'Exit ID (letters, digits, hyphens): ' 'ID выхода (буквы, цифры, дефисы): '
+            IFS= read -r exit_id || exit 0
+            ui_text 'Display label: ' 'Название выхода: '
+            IFS= read -r exit_label || exit 0
+            ui_text 'Paste VLESS REALITY TCP Vision link: ' 'Вставьте VLESS REALITY TCP Vision ссылку: '
+            IFS= read -r cascade_link || exit 0
+            arguments+=(--id "$exit_id" --label "$exit_label") ;;
+        remove)
+            command=remove
+            ui_text 'Exit ID to remove: ' 'ID выхода для удаления: '
+            IFS= read -r exit_id || exit 0
+            arguments+=(--id "$exit_id") ;;
+        strategy)
+            command=strategy
+            ui_text 'Strategy (random / roundRobin / leastPing / leastLoad): ' 'Стратегия (random / roundRobin / leastPing / leastLoad): '
+            IFS= read -r strategy || exit 0
+            arguments+=(--strategy "$strategy") ;;
+        observatory)
+            command=observatory
+            ui_text 'Probe URL [https://www.gstatic.com/generate_204]: ' 'URL проверки [https://www.gstatic.com/generate_204]: '
+            IFS= read -r probe_url || exit 0; [[ -n $probe_url ]] || probe_url=https://www.gstatic.com/generate_204
+            ui_text 'Probe interval [1m]: ' 'Интервал проверки [1m]: '
+            IFS= read -r probe_interval || exit 0; [[ -n $probe_interval ]] || probe_interval=1m
+            ui_text 'Probe timeout [5s]: ' 'Тайм-аут проверки [5s]: '
+            IFS= read -r probe_timeout || exit 0; [[ -n $probe_timeout ]] || probe_timeout=5s
+            arguments+=(--probe-url "$probe_url" --probe-interval "$probe_interval" --probe-timeout "$probe_timeout") ;;
+        *) exit 2 ;;
+    esac
+    if [[ $command == disable ]]; then
+        ui_wrap '38;5;208' "$(ui_text 'Only Multi-Exit-owned resources will be removed. Standard Cascade resources are not touched.' 'Будут удалены только ресурсы Multi-Exit. Ресурсы стандартного каскада не затрагиваются.')"
+        cascade_confirm || exit 0
+    fi
+    multi_exit_credentials || exit 0
+    if [[ $command == add ]]; then
+        cascade_result=$({ printf '%s\0%s\0%s\0' "$cascade_username" "$cascade_password" "$cascade_link"; } | multi_exit_tool "$command" "${arguments[@]}" "$cascade_domain" "$cascade_path" 2>/dev/null) || status=$?
+    else
+        cascade_result=$({ printf '%s\0%s\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool "$command" "${arguments[@]}" "$cascade_domain" "$cascade_path" 2>/dev/null) || status=$?
+    fi
+    unset cascade_username cascade_password cascade_link
+    printf '%s\n' "$cascade_result" | python3 -I -c 'import json,sys
+try: value=json.load(sys.stdin)
+except Exception: print("Multi-Exit: invalid helper response"); sys.exit(1)
+if value.get("ok") is not True: print("Multi-Exit error: "+str(value.get("error","operation_failed"))); sys.exit(1)
+result=value.get("result")
+if isinstance(result,dict):
+    [print(f"{k}: {v}") for k,v in result.items()]
+else: print(json.dumps(result,ensure_ascii=False,indent=2))
+' || status=1
+    exit "$status"
+)
+
+multi_exit_menu() {
+    local choice status
+    while true; do
+        ui_header "$(ui_text 'MULTI-EXIT MANAGER' 'МЕНЕДЖЕР MULTI-EXIT')"
+        ui_text '\n  1. Status\n  2. Add exit\n  3. Remove exit\n  4. Balancing strategy\n  5. Observatory settings\n  6. Health check\n  7. Disable Multi-Exit\n' '\n  1. Состояние\n  2. Добавить выход\n  3. Удалить выход\n  4. Стратегия балансировки\n  5. Настройки Observatory\n  6. Проверка доступности\n  7. Отключить Multi-Exit\n'
+        ui_back "$(ui_text '  0. Back' '  0. Назад')"
+        printf '\n'; ui_prompt
+        IFS= read -r choice || return 0
+        case "$choice" in
+            0) return 0 ;;
+            1) multi_exit_action status; status=$? ;;
+            2) multi_exit_action add; status=$? ;;
+            3) multi_exit_action remove; status=$? ;;
+            4) multi_exit_action strategy; status=$? ;;
+            5) multi_exit_action observatory; status=$? ;;
+            6) multi_exit_action health; status=$? ;;
+            7) multi_exit_action disable; status=$? ;;
+            *) ui_text 'Invalid selection.\n' 'Неверный выбор.\n'; continue ;;
+        esac
+        (( status != 130 && status != 143 )) || return "$status"
+    done
+}
 
 cascade_credentials() {
     (( cascade_attempt += 1 ))
@@ -4958,6 +5061,24 @@ cascade_menu() {
     local choice status
     while true; do
         ui_header "$(ui_text 'CASCADE' 'КАСКАД')"
+        ui_text '\n  1. Standard Cascade\n  2. Multi-Exit Manager\n' '\n  1. Стандартный каскад\n  2. Менеджер Multi-Exit\n'
+        ui_back "$(ui_text '  0. Back' '  0. Назад')"
+        printf '\n'; ui_prompt
+        IFS= read -r choice || return 0
+        case "$choice" in
+            0) return 0 ;;
+            1) cascade_standard_menu; status=$? ;;
+            2) multi_exit_menu; status=$? ;;
+            *) ui_text 'Invalid selection.\n' 'Неверный выбор.\n'; continue ;;
+        esac
+        (( status != 130 && status != 143 )) || return "$status"
+    done
+}
+
+cascade_standard_menu() {
+    local choice status
+    while true; do
+        ui_header "$(ui_text 'STANDARD CASCADE' 'СТАНДАРТНЫЙ КАСКАД')"
         ui_text '\n  1. Create key (exit server)\n  2. Connect exit server (entry server)\n  3. Status\n  4. Disable\n' '\n  1. Создать ключ (выходной сервер)\n  2. Подключить выходной сервер (входной сервер)\n  3. Состояние\n  4. Отключить\n'
         ui_back "$(ui_text '  0. Back' '  0. Назад')"
         printf '\n'; ui_prompt
