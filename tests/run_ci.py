@@ -39,6 +39,7 @@ SUITES = {
         'test_multi_exit_adapter.StdinTests',
         'test_multi_exit_adapter.PanelTests',
         'test_multi_exit_adapter.ParserTests',
+        'test_multi_exit_adapter.IsolatedModeTests',
         'test_multi_exit_outbound.VlessOutboundTests',
         'test_multi_exit_balancer.MultiExitBalancer',
         'test_multi_exit_observatory.MultiExitObservatory',
