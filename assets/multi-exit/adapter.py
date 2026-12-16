@@ -53,7 +53,7 @@ class Panel:
         self.resolve = ["--resolve", f"{resolve_host}:443:127.0.0.1"]
         self.token = None
         self.token = self.request("csrf-token")["obj"]
-        self.request("login", {"username": username, "password": password})
+        self.request("login", {"username": username, "password": password}, form=True)
         self.token = self.request("csrf-token")["obj"]
 
     def request(self, path, data=None, *, method=None, form=False, timeout=None):
@@ -197,7 +197,9 @@ def _health(panel, manifest):
 
 def _read_stdin(expected):
     raw = sys.stdin.buffer.read(16384)
-    parts = raw.split(b"\0")
+    if not raw.endswith(b"\0"):
+        raise AdapterError("stdin_payload_invalid")
+    parts = raw[:-1].split(b"\0")
     if len(parts) != expected or any(not part for part in parts):
         raise AdapterError("stdin_payload_invalid")
     try:
