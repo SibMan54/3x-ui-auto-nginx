@@ -4596,6 +4596,16 @@ prepare_cascade_tools() {
         chmod 0600 "$CASCADE_STAGE/$feature.py" || return 1
         python3 -I -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$CASCADE_STAGE/$feature.py" || return 1
     done
+    mkdir -m 0700 "$CASCADE_STAGE/multi-exit" || return 1
+    local module
+    for module in adapter balancer config health manager observatory outbound routing; do
+        curl -q -fsSL --connect-timeout 10 --max-time 30 \
+            "$GITHUB_RAW/assets/multi-exit/$module.py" -o "$CASCADE_STAGE/multi-exit/$module.py" || return 1
+        chmod 0600 "$CASCADE_STAGE/multi-exit/$module.py" || return 1
+        python3 -I -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' \
+            "$CASCADE_STAGE/multi-exit/$module.py" || return 1
+    done
+    python3 -I "$CASCADE_STAGE/multi-exit/adapter.py" --help >/dev/null || return 1
 }
 
 cascade_panel_context() {
