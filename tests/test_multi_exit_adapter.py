@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import stat
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -147,6 +148,18 @@ class PanelTests(unittest.TestCase):
             with self.assertRaisesRegex(AdapterError, "panel_path_invalid"):
                 panel.request("../etc/passwd")
             run.assert_not_called()
+
+
+class IsolatedModeTests(unittest.TestCase):
+    def test_adapter_imports_and_parses_help_under_python_isolated_mode(self):
+        script = ROOT / "assets" / "multi-exit" / "adapter.py"
+        result = subprocess.run(
+            [sys.executable, "-I", str(script), "--help"],
+            capture_output=True, text=True, timeout=10, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("status", result.stdout)
+        self.assertIn("observatory", result.stdout)
 
 
 class ParserTests(unittest.TestCase):
