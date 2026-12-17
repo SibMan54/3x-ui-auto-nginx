@@ -42,7 +42,7 @@ multi_exit_tool() {
     cat > "$FIXTURE_ROOT/stdin"
     printf '{"ok":true,"result":{"state":"ok"}}'
 }
-multi_exit_action "$3"
+multi_exit_action "$2"
 '''
                 result = subprocess.run(
                     ['bash', '-c', script, 'fixture', str(ROOT/'x-ui-latest.sh'), action],
