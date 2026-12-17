@@ -21,6 +21,42 @@ class CascadeManager(unittest.TestCase):
                                'fixture', str(ROOT/'x-ui-latest.sh'), language],
                               input=payload, text=True, capture_output=True, timeout=10)
 
+    def test_multi_exit_action_passes_panel_context_once_after_command_options(self):
+        for action, answers, expected in (
+            ('status', 'fixture-user\nfixture-password\n',
+             ['status', 'panel.example', 'private-panel']),
+            ('add', 'exit-a\nExit A\nvless://fixture-link\nfixture-user\nfixture-password\n',
+             ['add', '--id', 'exit-a', '--label', 'Exit A', 'panel.example', 'private-panel']),
+        ):
+            with self.subTest(action=action), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                script = '''
+source "$1"
+UI_LANG=en
+acquire_stack_lock() { :; }
+recover_domain_operation() { :; }
+prepare_cascade_tools() { CASCADE_STAGE=$(mktemp -d "$FIXTURE_ROOT/stage.XXXXXX"); }
+cascade_panel_context() { cascade_domain=panel.example; cascade_path=private-panel; }
+multi_exit_tool() {
+    printf '%s\\n' "$@" > "$FIXTURE_ROOT/argv"
+    cat > "$FIXTURE_ROOT/stdin"
+    printf '{"ok":true,"result":{"state":"ok"}}'
+}
+multi_exit_action "$3"
+'''
+                result = subprocess.run(
+                    ['bash', '-c', script, 'fixture', str(ROOT/'x-ui-latest.sh'), action],
+                    input=answers, text=True, capture_output=True, timeout=10,
+                    env={**os.environ, 'FIXTURE_ROOT': str(root)},
+                )
+                self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+                self.assertEqual((root/'argv').read_text().splitlines(), expected)
+                payload = (root/'stdin').read_bytes().split(b'\\0')
+                self.assertEqual(payload[:2], [b'fixture-user', b'fixture-password'])
+                if action == 'add':
+                    self.assertEqual(payload[2], b'vless://fixture-link')
+                self.assertFalse(list(root.glob('stage.*')))
+
     def test_submenu_numbers_existing_main_options_and_back(self):
         for language in ('en', 'ru'):
             result = self.shell('recover_domain_operation() { :; }; manager_menu', '5\n1\n0\n0\n', language)
