@@ -4692,9 +4692,9 @@ multi_exit_action() (
     fi
     multi_exit_credentials || exit 0
     if [[ $command == add ]]; then
-        cascade_result=$({ printf '%s\0%s\0%s\0' "$cascade_username" "$cascade_password" "$cascade_link"; } | multi_exit_tool "$command" "${arguments[@]}" "$cascade_domain" "$cascade_path" 2>/dev/null) || status=$?
+        cascade_result=$({ printf '%s\0%s\0%s\0' "$cascade_username" "$cascade_password" "$cascade_link"; } | multi_exit_tool "$command" "${arguments[@]}" 2>/dev/null) || status=$?
     else
-        cascade_result=$({ printf '%s\0%s\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool "$command" "${arguments[@]}" "$cascade_domain" "$cascade_path" 2>/dev/null) || status=$?
+        cascade_result=$({ printf '%s\0%s\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool "$command" "${arguments[@]}" 2>/dev/null) || status=$?
     fi
     unset cascade_username cascade_password cascade_link
     printf '%s\n' "$cascade_result" | python3 -I -c 'import json,sys
