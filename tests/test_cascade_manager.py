@@ -51,7 +51,7 @@ multi_exit_action "$2"
                 )
                 self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
                 self.assertEqual((root/'argv').read_text().splitlines(), expected)
-                payload = (root/'stdin').read_bytes().split(b'\\0')
+                payload = (root/'stdin').read_bytes().split(bytes([0]))
                 self.assertEqual(payload[:2], [b'fixture-user', b'fixture-password'])
                 if action == 'add':
                     self.assertEqual(payload[2], b'vless://fixture-link')
