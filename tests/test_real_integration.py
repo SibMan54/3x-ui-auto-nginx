@@ -664,6 +664,46 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                 self.client(transport,server_log='cover-server.log')
         self.passed.append('Three personalized covers: native SNI / TLS / PROXY / GET+HEAD / MIME / true 404 / assets / XHTTP')
 
+    def test_multi_exit_generated_components_validate_with_real_xray(self):
+        # Exercise the actual Multi-Exit builders against the bundled Xray
+        # parser. No remote endpoint is contacted and no live service is changed.
+        multi_exit = Path(__file__).resolve().parents[1] / 'assets' / 'multi-exit'
+        sys.path.insert(0, str(multi_exit))
+        from config import empty_manifest
+        from outbound import build_outbound, manifest_metadata
+        from balancer import build_components
+
+        link = (
+            f'vless://{self.uuid}@127.0.0.1:443'
+            '?encryption=none&security=reality&type=tcp'
+            '&flow=xtls-rprx-vision&sni=deploy.example&fp=chrome'
+            f'&pbk={quote(self.public_key)}&sid={self.short_ids[0]}'
+        )
+        outbound = build_outbound(link, 'real-xray')
+        manifest = empty_manifest()
+        manifest['enabled'] = True
+        manifest['exits'] = [manifest_metadata(link, 'real-xray', 'Real Xray fixture')]
+
+        for strategy in ('random', 'roundRobin', 'leastPing', 'leastLoad'):
+            with self.subTest(strategy=strategy):
+                manifest['strategy'] = strategy
+                components = build_components(manifest)
+                config = {
+                    'log': {'loglevel': 'warning'},
+                    'inbounds': [],
+                    'outbounds': [outbound, *components['outbounds']],
+                    'routing': {
+                        'rules': [{
+                            'type': 'field', 'network': 'tcp,udp',
+                            'balancerTag': 'mx-balancer',
+                        }],
+                        'balancers': components['balancers'],
+                    },
+                    'observatory': components['observatory'],
+                }
+                self.validate(config, 'multi-exit-'+strategy)
+        self.passed.append('multi-exit-real-xray')
+
     def test_reality(self): self.transport('reality')
 
     def test_reality_old_and_new_proxy_fallback_trust(self):
