@@ -547,10 +547,27 @@ def credentials():
 
 def fixture_panel(directory):
     cred = credentials()
-    return checks.load('session').Panel(
-        cred['url'], cred['username'], cred['password'], directory,
-        ['--resolve', 'panel.example.test:443:127.0.0.1'],
-    )
+    session = checks.load('session')
+    original_request = session.Panel.request
+
+    def diagnosed_request(panel, path, *args, **kwargs):
+        try:
+            return original_request(panel, path, *args, **kwargs)
+        except Exception as error:
+            # Keep diagnostics useful without exposing credentials, cookies,
+            # CSRF tokens, response bodies, or curl command arguments.
+            print(
+                f'CI panel fixture request failed: path={path} '
+                f'error={type(error).__name__}',
+                flush=True,
+            )
+            raise
+
+    with patch.object(session.Panel, 'request', diagnosed_request):
+        return session.Panel(
+            cred['url'], cred['username'], cred['password'], directory,
+            ['--resolve', 'panel.example.test:443:127.0.0.1'],
+        )
 
 
 def effective_template(panel):
