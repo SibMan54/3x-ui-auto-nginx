@@ -21,12 +21,12 @@ class CascadeManager(unittest.TestCase):
                                'fixture', str(ROOT/'x-ui-latest.sh'), language],
                               input=payload, text=True, capture_output=True, timeout=10)
 
-    def test_multi_exit_action_passes_panel_context_once_after_command_options(self):
+    def test_multi_exit_action_passes_command_options_and_secrets_separately(self):
         for action, answers, expected in (
             ('status', 'fixture-user\nfixture-password\n',
-             ['status', 'panel.example', 'private-panel']),
+             ['status']),
             ('add', 'exit-a\nExit A\nvless://fixture-link\nfixture-user\nfixture-password\n',
-             ['add', '--id', 'exit-a', '--label', 'Exit A', 'panel.example', 'private-panel']),
+             ['add', '--id', 'exit-a', '--label', 'Exit A']),
         ):
             with self.subTest(action=action), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
