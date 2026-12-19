@@ -811,7 +811,10 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
             ], capture_output=True, text=True, timeout=18)
             self.assertEqual(
                 result.returncode, 0,
-                result.stderr + '; client=' + (self.root/'multi-exit-two-live-client.log').read_text()[-2000:],
+                result.stderr
+                + '; client=' + (self.root/'multi-exit-two-live-client.log').read_text()[-3000:]
+                + '; exit1=' + (self.root/'multi-exit-server-1.log').read_text()[-3000:]
+                + '; exit2=' + (self.root/'multi-exit-server-2.log').read_text()[-3000:],
             )
             self.assertEqual(result.stdout, self.marker)
         self.assertEqual(len(self.origin_requests), before + 12)
