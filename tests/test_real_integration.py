@@ -734,10 +734,19 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
             reality['privateKey'] = self.private
             reality['shortIds'] = [short_id]
 
+            direct = copy.deepcopy(next(
+                item for item in self.server['outbounds'] if item.get('protocol') == 'freedom'
+            ))
+            direct['tag'] = 'direct'
+            direct.setdefault('settings', {})['finalRules'] = [{
+                'action': 'allow',
+                'ip': ['127.0.0.1'],
+                'port': str(self.origin.server_port),
+            }]
             server_config = {
                 'log': {'loglevel': 'debug'},
                 'inbounds': [inbound],
-                'outbounds': [{'protocol': 'freedom', 'tag': 'direct'}],
+                'outbounds': [direct],
             }
             server_path = self.validate(server_config, 'multi-exit-server-' + str(index))
             server = self.launch(
