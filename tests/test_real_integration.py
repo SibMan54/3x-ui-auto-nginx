@@ -777,9 +777,10 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         manifest = empty_manifest()
         manifest['enabled'] = True
         manifest['strategy'] = 'roundRobin'
-        # Probe the local HTTPS cover endpoint through each exit. A short
-        # interval makes failure detection deterministic without external net.
-        manifest['observatory']['probe_url'] = f'https://deploy.example:{self.public}/'
+        # Probe the local HTTP origin through each exit. This keeps health
+        # checks deterministic and fully offline, without relying on nginx or
+        # an external internet endpoint.
+        manifest['observatory']['probe_url'] = f'http://deploy.example:{self.origin.server_port}/'
         manifest['observatory']['probe_interval'] = '1s'
         manifest['exits'] = [
             manifest_metadata(exit_links[0], 'loopback-a', 'Loopback A'),
@@ -792,7 +793,7 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         components = build_components(manifest)
         socks = port(self.allocated_ports)
         client_config = {
-            'log': {'loglevel': 'warning'},
+            'log': {'loglevel': 'info'},
             'dns': {'hosts': {'deploy.example': '127.0.0.1'}},
             'inbounds': [{
                 'listen': '127.0.0.1',
@@ -857,7 +858,7 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         # With both exits stopped, the balancer must fail closed to blackhole;
         # it must not reach the origin through an implicit/direct fallback.
         stop(exit_servers[1])
-        time.sleep(5)
+        time.sleep(8)
         before_unavailable = len(self.origin_requests)
         unavailable = subprocess.run([
             'curl', '-fsS', '--noproxy', '', '--socks5-hostname', '127.0.0.1:' + str(socks),
@@ -866,6 +867,9 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         ], capture_output=True, text=True, timeout=8)
         self.assertNotEqual(unavailable.returncode, 0, 'Traffic unexpectedly succeeded with all exits down')
         self.assertEqual(len(self.origin_requests), before_unavailable, 'Blackhole fallback leaked traffic to origin')
+        client_log = (self.root/'multi-exit-two-live-client.log').read_text()
+        self.assertIn('fallback to [mx-blackhole]', client_log,
+                      'Xray did not select the configured blackhole fallback when all exits were down')
         self.assertEqual(components['outbounds'][0]['protocol'], 'blackhole')
 
         stop(client)
