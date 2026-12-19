@@ -53,6 +53,7 @@ jobs:
           python3 -m unittest -v \
             test_real_integration.RealIntegration.test_vision_and_initial_client_official_api \
             test_real_integration.RealIntegration.test_multi_exit_generated_components_validate_with_real_xray \
+            test_real_integration.RealIntegration.test_multi_exit_two_live_reality_exits_round_robin \
             test_real_integration.RealIntegration.test_vision_deploy_hook_waits_for_delayed_xray \
             test_real_integration.RealIntegration.test_amneziawg_tcp_udp_and_panel_restart
 
@@ -88,6 +89,7 @@ jobs:
             -e PYTHONPATH=tests -w /repo xui-debian python3 -m unittest -v \
             test_real_integration.RealIntegration.test_vision_and_initial_client_official_api \
             test_real_integration.RealIntegration.test_multi_exit_generated_components_validate_with_real_xray \
+            test_real_integration.RealIntegration.test_multi_exit_two_live_reality_exits_round_robin \
             test_real_integration.RealIntegration.test_vision_deploy_hook_waits_for_delayed_xray \
             test_real_integration.RealIntegration.test_amneziawg_tcp_udp_and_panel_restart
 
