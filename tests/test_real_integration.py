@@ -730,6 +730,13 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
             inbound = copy.deepcopy(reality_template)
             inbound['listen'] = '127.0.0.1'
             inbound['port'] = listen_port
+            # The production inbound sits behind nginx and expects a PROXY
+            # header. These test exits are reached directly by the Xray client,
+            # so disable that listener-only setting or REALITY reads the TLS
+            # ClientHello as a malformed PROXY preamble.
+            inbound.setdefault('streamSettings', {}).setdefault('tcpSettings', {})[
+                'acceptProxyProtocol'
+            ] = False
             clients = inbound.setdefault('settings', {}).setdefault('clients', [])
             self.assertTrue(clients, 'REALITY fixture inbound must contain a client template')
             clients[0]['id'] = self.uuid
