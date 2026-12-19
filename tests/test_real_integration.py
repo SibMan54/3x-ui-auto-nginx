@@ -777,10 +777,22 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         manifest = empty_manifest()
         manifest['enabled'] = True
         manifest['strategy'] = 'roundRobin'
-        # Probe the local HTTP origin through each exit. This keeps health
-        # checks deterministic and fully offline, without relying on nginx or
-        # an external internet endpoint.
-        manifest['observatory']['probe_url'] = f'http://deploy.example:{self.origin.server_port}/'
+        # Keep Observatory traffic on a dedicated local listener so health
+        # probes cannot pollute the HTTP origin request assertions below.
+        class ProbeHandler(BaseHTTPRequestHandler):
+            def do_GET(handler):
+                handler.send_response(204)
+                handler.send_header('Content-Length', '0')
+                handler.end_headers()
+            def log_message(handler, *args):
+                pass
+        probe_server = ThreadingHTTPServer(('127.0.0.1', 0), ProbeHandler)
+        probe_thread = threading.Thread(target=probe_server.serve_forever, daemon=True)
+        probe_thread.start()
+        self.addCleanup(probe_server.server_close)
+        self.addCleanup(lambda: probe_thread.join(timeout=5))
+        self.addCleanup(probe_server.shutdown)
+        manifest['observatory']['probe_url'] = f'http://deploy.example:{probe_server.server_port}/generate_204'
         manifest['observatory']['probe_interval'] = '1s'
         manifest['exits'] = [
             manifest_metadata(exit_links[0], 'loopback-a', 'Loopback A'),
