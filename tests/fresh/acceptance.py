@@ -83,7 +83,16 @@ def guest_call(operation, code, timeout, tty=False):
     if result.returncode:
         report.update(failure_phase=phase, failure_operation=operation,
                       failure_category='guest-exit', failure_exit=result.returncode)
-        failure_location(result.stdout+result.stderr)
+        output = result.stdout+result.stderr
+        failure_location(output)
+        # Forward only a deliberately redacted fixture diagnostic.
+        for line in output.splitlines():
+            prefix = b'CI panel fixture request failed: '
+            if line.startswith(prefix):
+                detail = line[len(prefix):].decode(errors='replace')
+                if re.fullmatch(r'path=[A-Za-z0-9_./-]{1,120} error=[A-Za-z][A-Za-z0-9]{0,80}', detail):
+                    report['panel_fixture_request'] = detail
+                    print('CI '+detail, flush=True)
     with suppress(OSError) if result.returncode else nullcontext():
         (ROOT/(phase+'.private.log')).write_bytes(result.stdout+result.stderr)
     return result, GUEST_EVIDENCE_READY.encode() in result.stdout.splitlines()

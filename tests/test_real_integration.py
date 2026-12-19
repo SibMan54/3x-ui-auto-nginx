@@ -664,7 +664,167 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                 self.client(transport,server_log='cover-server.log')
         self.passed.append('Three personalized covers: native SNI / TLS / PROXY / GET+HEAD / MIME / true 404 / assets / XHTTP')
 
+    def test_multi_exit_generated_components_validate_with_real_xray(self):
+        # Exercise the actual Multi-Exit builders against the bundled Xray
+        # parser. No remote endpoint is contacted and no live service is changed.
+        multi_exit = Path(__file__).resolve().parents[1] / 'assets' / 'multi-exit'
+        sys.path.insert(0, str(multi_exit))
+        from config import empty_manifest
+        from outbound import build_outbound, manifest_metadata
+        from balancer import build_components
+
+        link = (
+            f'vless://{self.uuid}@127.0.0.1:443'
+            '?encryption=none&security=reality&type=tcp'
+            '&flow=xtls-rprx-vision&sni=deploy.example&fp=chrome'
+            f'&pbk={quote(self.public_key)}&sid={self.short_ids[0]}'
+        )
+        outbound = build_outbound(link, 'real-xray')
+        manifest = empty_manifest()
+        manifest['enabled'] = True
+        manifest['exits'] = [manifest_metadata(link, 'real-xray', 'Real Xray fixture')]
+
+        for strategy in ('random', 'roundRobin', 'leastPing', 'leastLoad'):
+            with self.subTest(strategy=strategy):
+                manifest['strategy'] = strategy
+                components = build_components(manifest)
+                config = {
+                    'log': {'loglevel': 'warning'},
+                    'inbounds': [],
+                    'outbounds': [outbound, *components['outbounds']],
+                    'routing': {
+                        'rules': [{
+                            'type': 'field', 'network': 'tcp,udp',
+                            'balancerTag': 'mx-balancer',
+                        }],
+                        'balancers': components['balancers'],
+                    },
+                    'observatory': components['observatory'],
+                }
+                self.validate(config, 'multi-exit-'+strategy)
+        self.passed.append('multi-exit-real-xray')
+
     def test_reality(self): self.transport('reality')
+
+    def test_multi_exit_two_live_reality_exits_round_robin(self):
+        # Exercise two independent VLESS REALITY servers and the generated native
+        # Xray balancer end-to-end. All listeners and destinations stay on loopback.
+        multi_exit = Path(__file__).resolve().parents[1] / 'assets' / 'multi-exit'
+        sys.path.insert(0, str(multi_exit))
+        from config import empty_manifest
+        from outbound import build_outbound, manifest_metadata
+        from balancer import build_components
+
+        reality_template = next(
+            item for item in self.server['inbounds']
+            if item.get('streamSettings', {}).get('security') == 'reality'
+        )
+        exit_ports = [port(self.allocated_ports), port(self.allocated_ports)]
+        exit_links = []
+        for index, listen_port in enumerate(exit_ports, 1):
+            short_id = os.urandom(8).hex()
+            inbound = copy.deepcopy(reality_template)
+            inbound['listen'] = '127.0.0.1'
+            inbound['port'] = listen_port
+            clients = inbound.setdefault('settings', {}).setdefault('clients', [])
+            self.assertTrue(clients, 'REALITY fixture inbound must contain a client template')
+            clients[0]['id'] = self.uuid
+            clients[0]['flow'] = 'xtls-rprx-vision'
+            reality = inbound['streamSettings']['realitySettings']
+            reality['privateKey'] = self.private
+            reality['shortIds'] = [short_id]
+
+            direct = copy.deepcopy(next(
+                item for item in self.server['outbounds'] if item.get('protocol') == 'freedom'
+            ))
+            direct['tag'] = 'direct'
+            direct.setdefault('settings', {})['finalRules'] = [{
+                'action': 'allow',
+                'ip': ['127.0.0.1'],
+                'port': str(self.origin.server_port),
+            }]
+            server_config = {
+                'log': {'loglevel': 'debug'},
+                'inbounds': [inbound],
+                'outbounds': [direct],
+            }
+            server_path = self.validate(server_config, 'multi-exit-server-' + str(index))
+            server = self.launch(
+                [self.xray, 'run', '-c', server_path],
+                'multi-exit-server-' + str(index),
+            )
+            self.ready(server, ('127.0.0.1', listen_port))
+
+            link = (
+                'vless://' + self.uuid + '@127.0.0.1:' + str(listen_port)
+                + '?encryption=none&security=reality&type=tcp'
+                + '&flow=xtls-rprx-vision&sni=deploy.example&fp=chrome'
+                + '&pbk=' + quote(self.public_key) + '&sid=' + short_id
+            )
+            exit_links.append(link)
+
+        manifest = empty_manifest()
+        manifest['enabled'] = True
+        manifest['strategy'] = 'roundRobin'
+        manifest['exits'] = [
+            manifest_metadata(exit_links[0], 'loopback-a', 'Loopback A'),
+            manifest_metadata(exit_links[1], 'loopback-b', 'Loopback B'),
+        ]
+        exit_outbounds = [
+            build_outbound(exit_links[0], 'loopback-a'),
+            build_outbound(exit_links[1], 'loopback-b'),
+        ]
+        components = build_components(manifest)
+        socks = port(self.allocated_ports)
+        client_config = {
+            'log': {'loglevel': 'warning'},
+            'inbounds': [{
+                'listen': '127.0.0.1',
+                'port': socks,
+                'protocol': 'socks',
+                'settings': {'auth': 'noauth', 'udp': False},
+            }],
+            'outbounds': [*exit_outbounds, *components['outbounds']],
+            'routing': {
+                'rules': [{
+                    'type': 'field',
+                    'network': 'tcp,udp',
+                    'balancerTag': 'mx-balancer',
+                }],
+                'balancers': components['balancers'],
+            },
+            'observatory': components['observatory'],
+        }
+        client_path = self.validate(client_config, 'multi-exit-two-live-client')
+        client = self.launch(
+            [self.xray, 'run', '-c', client_path],
+            'multi-exit-two-live-client',
+        )
+        self.ready(client, ('127.0.0.1', socks))
+
+        before = len(self.origin_requests)
+        for iteration in range(12):
+            result = subprocess.run([
+                'curl', '-fsS', '--noproxy', '', '--socks5-hostname', '127.0.0.1:' + str(socks),
+                '--connect-timeout', '5', '--max-time', '12',
+                'http://127.0.0.1:' + str(self.origin.server_port) + '/multi-exit-' + str(iteration),
+            ], capture_output=True, text=True, timeout=18)
+            self.assertEqual(
+                result.returncode, 0,
+                result.stderr
+                + '; client=' + (self.root/'multi-exit-two-live-client.log').read_text()[-3000:]
+                + '; exit1=' + (self.root/'multi-exit-server-1.log').read_text()[-3000:]
+                + '; exit2=' + (self.root/'multi-exit-server-2.log').read_text()[-3000:],
+            )
+            self.assertEqual(result.stdout, self.marker)
+        self.assertEqual(len(self.origin_requests), before + 12)
+
+        # Both server logs must show accepted REALITY traffic.
+        for index in (1, 2):
+            log = (self.root/('multi-exit-server-' + str(index) + '.log')).read_text()
+            self.assertIn('accepted tcp:', log, 'Exit ' + str(index) + ' did not carry traffic')
+        stop(client)
+        self.passed.append('Multi-Exit: two live REALITY exits / 12 successful round-robin requests')
 
     def test_reality_old_and_new_proxy_fallback_trust(self):
         # Frozen pre-PROXY fallback; works with Canary's depth-one checkout.
