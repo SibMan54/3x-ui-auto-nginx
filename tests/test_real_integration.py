@@ -715,6 +715,10 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         from outbound import build_outbound, manifest_metadata
         from balancer import build_components
 
+        # REALITY's decoy target is the local nginx cover listener configured
+        # by nginx_config(). Without it, each server accepts TCP but resets the
+        # handshake because the template target port has no listener.
+        self.nginx_config()
         reality_template = next(
             item for item in self.server['inbounds']
             if item.get('streamSettings', {}).get('security') == 'reality'
