@@ -743,6 +743,9 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
             clients[0]['flow'] = 'xtls-rprx-vision'
             reality = inbound['streamSettings']['realitySettings']
             reality['privateKey'] = self.private
+            # The imported VLESS links advertise deploy.example as SNI; the
+            # cloned inbound must explicitly accept the same server name.
+            reality['serverNames'] = ['deploy.example']
             reality['shortIds'] = [short_id]
 
             direct = copy.deepcopy(next(
