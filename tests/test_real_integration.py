@@ -2694,8 +2694,6 @@ finally:
             self.assertTrue(after==expected,'Provider changed unrelated settings: '+name)
         self.assertTrue(any('grpc-service-name: /10004/trojan\n' in m for m in snapshots[1].values()))
         self.passed.append('Mihomo provider gRPC: 10 byte-exact responses; other profiles unchanged')
-, pair, re.M)[1]
-            public_key = re.search(r'^Password \\(PublicKey\\): (.+)
 
     def test_reality_old_and_new_proxy_fallback_trust(self):
         # Frozen pre-PROXY fallback; works with Canary's depth-one checkout.
