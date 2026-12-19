@@ -725,6 +725,7 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         )
         exit_ports = [port(self.allocated_ports), port(self.allocated_ports)]
         exit_links = []
+        exit_servers = []
         for index, listen_port in enumerate(exit_ports, 1):
             short_id = os.urandom(8).hex()
             inbound = copy.deepcopy(reality_template)
@@ -752,11 +753,6 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                 item for item in self.server['outbounds'] if item.get('protocol') == 'freedom'
             ))
             direct['tag'] = 'direct'
-            direct.setdefault('settings', {})['finalRules'] = [{
-                'action': 'allow',
-                'ip': ['127.0.0.1'],
-                'port': str(self.origin.server_port),
-            }]
             server_config = {
                 'log': {'loglevel': 'debug'},
                 'inbounds': [inbound],
@@ -768,6 +764,7 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                 'multi-exit-server-' + str(index),
             )
             self.ready(server, ('127.0.0.1', listen_port))
+            exit_servers.append(server)
 
             link = (
                 'vless://' + self.uuid + '@127.0.0.1:' + str(listen_port)
@@ -780,6 +777,10 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         manifest = empty_manifest()
         manifest['enabled'] = True
         manifest['strategy'] = 'roundRobin'
+        # Probe the local HTTPS cover endpoint through each exit. A short
+        # interval makes failure detection deterministic without external net.
+        manifest['observatory']['probe_url'] = f'https://deploy.example:{self.public}/'
+        manifest['observatory']['probe_interval'] = '1s'
         manifest['exits'] = [
             manifest_metadata(exit_links[0], 'loopback-a', 'Loopback A'),
             manifest_metadata(exit_links[1], 'loopback-b', 'Loopback B'),
@@ -792,6 +793,7 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         socks = port(self.allocated_ports)
         client_config = {
             'log': {'loglevel': 'warning'},
+            'dns': {'hosts': {'deploy.example': '127.0.0.1'}},
             'inbounds': [{
                 'listen': '127.0.0.1',
                 'port': socks,
@@ -837,8 +839,37 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         for index in (1, 2):
             log = (self.root/('multi-exit-server-' + str(index) + '.log')).read_text()
             self.assertIn('accepted tcp:', log, 'Exit ' + str(index) + ' did not carry traffic')
+
+        # Stop one exit and let Observatory mark it unhealthy. Requests must
+        # continue through the remaining live exit.
+        stop(exit_servers[0])
+        time.sleep(5)
+        for iteration in range(4):
+            result = subprocess.run([
+                'curl', '-fsS', '--noproxy', '', '--socks5-hostname', '127.0.0.1:' + str(socks),
+                '--connect-timeout', '5', '--max-time', '12',
+                'http://127.0.0.1:' + str(self.origin.server_port) + '/multi-exit-single-down-' + str(iteration),
+            ], capture_output=True, text=True, timeout=18)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, self.marker)
+        self.assertEqual(len(self.origin_requests), before + 16)
+
+        # With both exits stopped, the balancer must fail closed to blackhole;
+        # it must not reach the origin through an implicit/direct fallback.
+        stop(exit_servers[1])
+        time.sleep(5)
+        before_unavailable = len(self.origin_requests)
+        unavailable = subprocess.run([
+            'curl', '-fsS', '--noproxy', '', '--socks5-hostname', '127.0.0.1:' + str(socks),
+            '--connect-timeout', '3', '--max-time', '5',
+            'http://127.0.0.1:' + str(self.origin.server_port) + '/multi-exit-all-down',
+        ], capture_output=True, text=True, timeout=8)
+        self.assertNotEqual(unavailable.returncode, 0, 'Traffic unexpectedly succeeded with all exits down')
+        self.assertEqual(len(self.origin_requests), before_unavailable, 'Blackhole fallback leaked traffic to origin')
+        self.assertEqual(components['outbounds'][0]['protocol'], 'blackhole')
+
         stop(client)
-        self.passed.append('Multi-Exit: two live REALITY exits / 12 successful round-robin requests')
+        self.passed.append('Multi-Exit: two live exits, single-exit failover and all-down blackhole PASS')
 
     def test_reality_old_and_new_proxy_fallback_trust(self):
         # Frozen pre-PROXY fallback; works with Canary's depth-one checkout.
