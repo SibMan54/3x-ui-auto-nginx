@@ -719,11 +719,107 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         )
         exit_ports = [port(self.allocated_ports), port(self.allocated_ports)]
         exit_links = []
-        server_processes = []
-
         for index, listen_port in enumerate(exit_ports, 1):
-            pair = subprocess.check_output([self.xray, 'x25519'], text=True, timeout=10)
-            private_key = re.search(r'^PrivateKey: (.+)
+            short_id = os.urandom(8).hex()
+            inbound = copy.deepcopy(reality_template)
+            inbound['listen'] = '127.0.0.1'
+            inbound['port'] = listen_port
+            clients = inbound.setdefault('settings', {}).setdefault('clients', [])
+            self.assertTrue(clients, 'REALITY fixture inbound must contain a client template')
+            clients[0]['id'] = self.uuid
+            clients[0]['flow'] = 'xtls-rprx-vision'
+            reality = inbound['streamSettings']['realitySettings']
+            reality['privateKey'] = self.private
+            reality['shortIds'] = [short_id]
+
+            direct = copy.deepcopy(next(
+                item for item in self.server['outbounds'] if item.get('protocol') == 'freedom'
+            ))
+            direct['tag'] = 'direct'
+            direct.setdefault('settings', {})['finalRules'] = [{
+                'action': 'allow',
+                'ip': ['127.0.0.1'],
+                'port': str(self.origin.server_port),
+            }]
+            server_config = {
+                'log': {'loglevel': 'debug'},
+                'inbounds': [inbound],
+                'outbounds': [direct],
+            }
+            server_path = self.validate(server_config, 'multi-exit-server-' + str(index))
+            server = self.launch(
+                [self.xray, 'run', '-c', server_path],
+                'multi-exit-server-' + str(index),
+            )
+            self.ready(server, ('127.0.0.1', listen_port))
+
+            link = (
+                'vless://' + self.uuid + '@127.0.0.1:' + str(listen_port)
+                + '?encryption=none&security=reality&type=tcp'
+                + '&flow=xtls-rprx-vision&sni=deploy.example&fp=chrome'
+                + '&pbk=' + quote(self.public_key) + '&sid=' + short_id
+            )
+            exit_links.append(link)
+
+        manifest = empty_manifest()
+        manifest['enabled'] = True
+        manifest['strategy'] = 'roundRobin'
+        manifest['exits'] = [
+            manifest_metadata(exit_links[0], 'loopback-a', 'Loopback A'),
+            manifest_metadata(exit_links[1], 'loopback-b', 'Loopback B'),
+        ]
+        exit_outbounds = [
+            build_outbound(exit_links[0], 'loopback-a'),
+            build_outbound(exit_links[1], 'loopback-b'),
+        ]
+        components = build_components(manifest)
+        socks = port(self.allocated_ports)
+        client_config = {
+            'log': {'loglevel': 'warning'},
+            'inbounds': [{
+                'listen': '127.0.0.1',
+                'port': socks,
+                'protocol': 'socks',
+                'settings': {'auth': 'noauth', 'udp': False},
+            }],
+            'outbounds': [*exit_outbounds, *components['outbounds']],
+            'routing': {
+                'rules': [{
+                    'type': 'field',
+                    'network': 'tcp,udp',
+                    'balancerTag': 'mx-balancer',
+                }],
+                'balancers': components['balancers'],
+            },
+            'observatory': components['observatory'],
+        }
+        client_path = self.validate(client_config, 'multi-exit-two-live-client')
+        client = self.launch(
+            [self.xray, 'run', '-c', client_path],
+            'multi-exit-two-live-client',
+        )
+        self.ready(client, ('127.0.0.1', socks))
+
+        before = len(self.origin_requests)
+        for iteration in range(12):
+            result = subprocess.run([
+                'curl', '-fsS', '--noproxy', '', '--socks5-hostname', '127.0.0.1:' + str(socks),
+                '--connect-timeout', '5', '--max-time', '12',
+                'http://127.0.0.1:' + str(self.origin.server_port) + '/multi-exit-' + str(iteration),
+            ], capture_output=True, text=True, timeout=18)
+            self.assertEqual(
+                result.returncode, 0,
+                result.stderr + '; client=' + (self.root/'multi-exit-two-live-client.log').read_text()[-2000:],
+            )
+            self.assertEqual(result.stdout, self.marker)
+        self.assertEqual(len(self.origin_requests), before + 12)
+
+        # Both server logs must show accepted REALITY traffic.
+        for index in (1, 2):
+            log = (self.root/('multi-exit-server-' + str(index) + '.log')).read_text()
+            self.assertIn('accepted tcp:', log, 'Exit ' + str(index) + ' did not carry traffic')
+        stop(client)
+        self.passed.append('Multi-Exit: two live REALITY exits / 12 successful round-robin requests')
 
     def test_reality_old_and_new_proxy_fallback_trust(self):
         # Frozen pre-PROXY fallback; works with Canary's depth-one checkout.
