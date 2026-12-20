@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/xtls/xray-core/app/observatory"
+	"github.com/xtls/xray-core/features/extension"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -19,10 +20,14 @@ func (o *multiExitTestObserver) GetObservation(context.Context) (proto.Message, 
 	return o.result, nil
 }
 
-// Close satisfies Xray's extension.Observatory interface. The deterministic
-// test observer owns no resources, so closing it is intentionally a no-op.
+// Start and Close satisfy Xray's feature lifecycle. The deterministic observer
+// owns no resources and needs no background work.
 func (o *multiExitTestObserver) Start() error {
 	return nil
+}
+
+func (o *multiExitTestObserver) Type() interface{} {
+	return extension.ObservatoryType()
 }
 
 func (o *multiExitTestObserver) Close() error {
