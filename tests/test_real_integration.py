@@ -720,37 +720,40 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         # handshake because the template target port has no listener.
         self.nginx_config()
 
-        # Each exit redirects only the dedicated 127.0.0.2:80 test destination
-        # to a different local marker server. This lets the test prove which
-        # exit actually carried each request, while Observatory probes and the
-        # normal failover traffic continue to use the ordinary direct outbound.
+        # The two server-side freedom outbounds bind distinct loopback source
+        # addresses. One local marker origin can therefore identify which REALITY
+        # exit carried each request without relying on DNS or redirect routing.
         marker_requests = {'EXIT-A': [], 'EXIT-B': []}
 
-        def marker_server(marker):
-            body = marker.encode('ascii')
-            requests = marker_requests[marker]
-            class MarkerHandler(BaseHTTPRequestHandler):
-                def do_GET(handler):
-                    requests.append(handler.path)
-                    handler.send_response(200)
-                    handler.send_header('Content-Length', str(len(body)))
-                    handler.send_header('Connection', 'close')
-                    handler.end_headers()
-                    handler.wfile.write(body)
-                def log_message(handler, *args):
-                    pass
-            server = ThreadingHTTPServer(('127.0.0.1', 0), MarkerHandler)
-            thread = threading.Thread(target=server.serve_forever, daemon=True)
-            thread.start()
-            def close_server():
-                server.shutdown()
-                server.server_close()
-                thread.join(timeout=5)
-            self.addCleanup(close_server)
-            self.allocated_ports.add(server.server_port)
-            return server.server_port
+        class MarkerHandler(BaseHTTPRequestHandler):
+            def do_GET(handler):
+                marker = {'127.0.0.2': 'EXIT-A', '127.0.0.3': 'EXIT-B'}.get(
+                    handler.client_address[0]
+                )
+                if marker is None:
+                    handler.send_error(500, 'unexpected source address')
+                    return
+                marker_requests[marker].append(handler.path)
+                body = marker.encode('ascii')
+                handler.send_response(200)
+                handler.send_header('Content-Length', str(len(body)))
+                handler.send_header('Connection', 'close')
+                handler.end_headers()
+                handler.wfile.write(body)
+            def log_message(handler, *args):
+                pass
 
-        marker_ports = [marker_server('EXIT-A'), marker_server('EXIT-B')]
+        marker_origin = ThreadingHTTPServer(('127.0.0.1', 0), MarkerHandler)
+        marker_thread = threading.Thread(target=marker_origin.serve_forever, daemon=True)
+        marker_thread.start()
+        def close_marker_origin():
+            marker_origin.shutdown()
+            marker_origin.server_close()
+            marker_thread.join(timeout=5)
+        self.addCleanup(close_marker_origin)
+        self.allocated_ports.add(marker_origin.server_port)
+        marker_port = marker_origin.server_port
+
         reality_template = next(
             item for item in self.server['inbounds']
             if item.get('streamSettings', {}).get('security') == 'reality'
@@ -778,8 +781,6 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
             clients[0]['flow'] = 'xtls-rprx-vision'
             reality = inbound['streamSettings']['realitySettings']
             reality['privateKey'] = self.private
-            # The imported VLESS links advertise deploy.example as SNI; the
-            # cloned inbound must explicitly accept the same server name.
             reality['serverNames'] = ['deploy.example']
             reality['shortIds'] = [short_id]
 
@@ -787,27 +788,14 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                 item for item in self.server['outbounds'] if item.get('protocol') == 'freedom'
             ))
             direct['tag'] = 'direct'
-            marker_outbound = copy.deepcopy(direct)
-            marker_outbound['tag'] = 'marker-origin'
-            marker_outbound['settings'] = {
-                'redirect': '127.0.0.1:' + str(marker_ports[index - 1]),
-            }
+            # Linux routes the entire 127.0.0.0/8 range through loopback. Xray's
+            # sendThrough source is observable by the marker origin, allowing
+            # deterministic attribution of traffic to the selected exit.
+            direct['sendThrough'] = '127.0.0.' + str(index + 1)
             server_config = {
                 'log': {'loglevel': 'debug'},
                 'inbounds': [inbound],
-                'outbounds': [direct, marker_outbound],
-                'routing': {'rules': [
-                    {
-                        'type': 'field',
-                        'domain': ['full:www.gstatic.com'],
-                        'outboundTag': 'direct',
-                    },
-                    {
-                        'type': 'field',
-                        'domain': ['full:example.com'],
-                        'outboundTag': 'marker-origin',
-                    },
-                ]},
+                'outbounds': [direct],
             }
             server_path = self.validate(server_config, 'multi-exit-server-' + str(index))
             exit_server_configs.append(server_path)
@@ -842,7 +830,7 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
             strategy_socks = port(self.allocated_ports)
             strategy_config = {
                 'log': {'loglevel': 'warning'},
-                'dns': {'hosts': {'deploy.example': '127.0.0.1'}},
+                
                 'inbounds': [{
                     'listen': '127.0.0.1',
                     'port': strategy_socks,
@@ -880,7 +868,7 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                     'curl', '-fsS', '--noproxy', '', '--socks5-hostname',
                     '127.0.0.1:' + str(strategy_socks),
                     '--connect-timeout', '5', '--max-time', '12',
-                    'http://example.com/' + strategy + '/' + str(iteration),
+                    'http://127.0.0.1:' + str(marker_port) + '/' + strategy + '/' + str(iteration),
                 ], capture_output=True, text=True, timeout=18)
                 self.assertEqual(
                     result.returncode, 0,
@@ -900,8 +888,10 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                 self.assertGreater(used_a, 0, strategy + ' never selected exit A')
                 self.assertGreater(used_b, 0, strategy + ' never selected exit B')
             else:
-                self.assertGreater(max(used_a, used_b), 0,
-                                   strategy + ' did not select an observed healthy exit')
+                self.assertEqual(min(used_a, used_b), 0,
+                                 strategy + ' did not prefer a single best observed exit')
+                self.assertEqual(max(used_a, used_b), 12,
+                                 strategy + ' split requests instead of using the best observed exit')
             stop(strategy_client)
 
         manifest = empty_manifest()
