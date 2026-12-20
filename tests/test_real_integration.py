@@ -726,6 +726,7 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         exit_ports = [port(self.allocated_ports), port(self.allocated_ports)]
         exit_links = []
         exit_servers = []
+        exit_server_configs = []
         for index, listen_port in enumerate(exit_ports, 1):
             short_id = os.urandom(8).hex()
             inbound = copy.deepcopy(reality_template)
@@ -759,6 +760,7 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                 'outbounds': [direct],
             }
             server_path = self.validate(server_config, 'multi-exit-server-' + str(index))
+            exit_server_configs.append(server_path)
             server = self.launch(
                 [self.xray, 'run', '-c', server_path],
                 'multi-exit-server-' + str(index),
@@ -855,9 +857,47 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
             self.assertEqual(result.stdout, self.marker)
         self.assertEqual(len(self.origin_requests), before + 16)
 
+        # Restore the failed REALITY server on its original listener. The
+        # restarted process must become healthy in Observatory and rejoin the
+        # balancer without restarting or reconfiguring the client.
+        restored_exit = self.launch(
+            [self.xray, 'run', '-c', exit_server_configs[0]],
+            'multi-exit-server-1-restored',
+        )
+        self.ready(restored_exit, ('127.0.0.1', exit_ports[0]))
+        time.sleep(6)
+        before_recovery = len(self.origin_requests)
+        for iteration in range(6):
+            result = subprocess.run([
+                'curl', '-fsS', '--noproxy', '', '--socks5-hostname', '127.0.0.1:' + str(socks),
+                '--connect-timeout', '5', '--max-time', '12',
+                'http://127.0.0.1:' + str(self.origin.server_port) + '/multi-exit-recovered-' + str(iteration),
+            ], capture_output=True, text=True, timeout=18)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, self.marker)
+        self.assertEqual(len(self.origin_requests), before_recovery + 6)
+        restored_log = (self.root/'multi-exit-server-1-restored.log').read_text()
+        self.assertIn('accepted tcp:', restored_log,
+                      'Recovered REALITY exit was not selected again by the balancer')
+
+        # Prove the restored exit is independently usable after the other exit
+        # is removed, then stop it as well for the blackhole assertion below.
+        stop(exit_servers[1])
+        time.sleep(5)
+        before_restored_only = len(self.origin_requests)
+        for iteration in range(4):
+            result = subprocess.run([
+                'curl', '-fsS', '--noproxy', '', '--socks5-hostname', '127.0.0.1:' + str(socks),
+                '--connect-timeout', '5', '--max-time', '12',
+                'http://127.0.0.1:' + str(self.origin.server_port) + '/multi-exit-restored-only-' + str(iteration),
+            ], capture_output=True, text=True, timeout=18)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, self.marker)
+        self.assertEqual(len(self.origin_requests), before_restored_only + 4)
+
         # With both exits stopped, the balancer must fail closed to blackhole;
         # it must not reach the origin through an implicit/direct fallback.
-        stop(exit_servers[1])
+        stop(restored_exit)
         time.sleep(8)
         before_unavailable = len(self.origin_requests)
         unavailable = subprocess.run([
@@ -873,7 +913,7 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         self.assertEqual(components['outbounds'][0]['protocol'], 'blackhole')
 
         stop(client)
-        self.passed.append('Multi-Exit: two live exits, single-exit failover and all-down blackhole PASS')
+        self.passed.append('Multi-Exit: two live exits, failover, automatic recovery and all-down blackhole PASS')
 
     def test_reality_old_and_new_proxy_fallback_trust(self):
         # Frozen pre-PROXY fallback; works with Canary's depth-one checkout.
