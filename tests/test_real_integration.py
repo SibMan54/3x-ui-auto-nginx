@@ -788,14 +788,24 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                 item for item in self.server['outbounds'] if item.get('protocol') == 'freedom'
             ))
             direct['tag'] = 'direct'
-            # Linux routes the entire 127.0.0.0/8 range through loopback. Xray's
-            # sendThrough source is observable by the marker origin, allowing
-            # deterministic attribution of traffic to the selected exit.
-            direct['sendThrough'] = '127.0.0.' + str(index + 1)
+            # Keep public Observatory probes on an ordinary freedom outbound.
+            # Only loopback marker traffic uses a distinct loopback source address,
+            # which the local origin records to identify the selected REALITY exit.
+            marker = {
+                'tag': 'marker',
+                'protocol': 'freedom',
+                'sendThrough': '127.0.0.' + str(index + 1),
+                'settings': {},
+            }
             server_config = {
                 'log': {'loglevel': 'debug'},
                 'inbounds': [inbound],
-                'outbounds': [direct],
+                'outbounds': [direct, marker],
+                'routing': {'rules': [{
+                    'type': 'field',
+                    'ip': ['127.0.0.1/32'],
+                    'outboundTag': 'marker',
+                }]},
             }
             server_path = self.validate(server_config, 'multi-exit-server-' + str(index))
             exit_server_configs.append(server_path)
