@@ -799,7 +799,6 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                 'routing': {'rules': [{
                     'type': 'field',
                     'inboundTag': ['reality-in'],
-                    'ip': ['127.0.0.2'],
                     'port': '80',
                     'outboundTag': 'marker-origin',
                 }]},
@@ -880,7 +879,10 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                 self.assertEqual(
                     result.returncode, 0,
                     strategy + ' request failed: ' + result.stderr
-                    + '; client=' + (self.root/('multi-exit-strategy-' + strategy + '.log')).read_text()[-3000:],
+                    + '; client=' + (self.root/('multi-exit-strategy-' + strategy + '.log')).read_text()[-3000:]
+                    + '; exit-a=' + (self.root/'multi-exit-server-1.log').read_text()[-3000:]
+                    + '; exit-b=' + (self.root/'multi-exit-server-2.log').read_text()[-3000:]
+                    + '; markers=' + repr({key: len(value) for key, value in marker_requests.items()}),
                 )
                 self.assertIn(result.stdout, ('EXIT-A', 'EXIT-B'),
                               strategy + ' returned an unexpected exit marker')
