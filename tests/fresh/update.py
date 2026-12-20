@@ -548,8 +548,8 @@ def credentials():
 def fixture_panel(directory):
     cred = credentials()
     session = checks.load('session')
+    original_request = session.Panel.request
     deadline = time.monotonic() + 90
-    last_failure = None
 
     while True:
         request_state = {'path': None, 'error': None}
@@ -561,13 +561,11 @@ def fixture_panel(directory):
         def diagnosed_request(panel, path, *args, **kwargs):
             request_state['path'] = path
             try:
-                return session.Panel.request_original(panel, path, *args, **kwargs)
+                return original_request(panel, path, *args, **kwargs)
             except Exception as error:
                 request_state['error'] = type(error).__name__
                 raise
 
-        original_request = session.Panel.request
-        session.Panel.request_original = original_request
         try:
             with patch.object(session.Panel, 'request', diagnosed_request):
                 return session.Panel(
@@ -575,18 +573,19 @@ def fixture_panel(directory):
                     ['--resolve', 'panel.example.test:443:127.0.0.1'],
                 )
         except (ValueError, subprocess.TimeoutExpired, OSError) as error:
-            last_failure = (request_state['path'], type(error).__name__)
-            if request_state['path'] != 'csrf-token':
+            failed_path = request_state['path']
+            failed_type = type(error).__name__
+            if failed_path != 'csrf-token':
                 print(
-                    f'CI panel fixture request failed: path={last_failure[0]} '
-                    f'error={last_failure[1]}',
+                    f'CI panel fixture request failed: path={failed_path} '
+                    f'error={failed_type}',
                     flush=True,
                 )
                 raise
             if time.monotonic() >= deadline:
                 print(
-                    f'CI panel fixture request failed: path={last_failure[0]} '
-                    f'error={last_failure[1]}',
+                    f'CI panel fixture request failed: path={failed_path} '
+                    f'error={failed_type}',
                     flush=True,
                 )
                 raise RuntimeError(
