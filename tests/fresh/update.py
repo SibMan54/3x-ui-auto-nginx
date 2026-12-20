@@ -548,25 +548,51 @@ def credentials():
 def fixture_panel(directory):
     cred = credentials()
     session = checks.load('session')
-    original_request = session.Panel.request
+    deadline = time.monotonic() + 90
+    last_failure = None
 
-    def diagnosed_request(panel, path, *args, **kwargs):
+    while True:
+        request_state = {'path': None, 'error': None}
+        # A failed pre-login probe may leave a partial cookie jar. Start each
+        # readiness attempt with a clean client session.
+        for name in ('cookies', 'csrf-header'):
+            (directory / name).unlink(missing_ok=True)
+
+        def diagnosed_request(panel, path, *args, **kwargs):
+            request_state['path'] = path
+            try:
+                return session.Panel.request_original(panel, path, *args, **kwargs)
+            except Exception as error:
+                request_state['error'] = type(error).__name__
+                raise
+
+        original_request = session.Panel.request
+        session.Panel.request_original = original_request
         try:
-            return original_request(panel, path, *args, **kwargs)
-        except Exception as error:
-            # Report only the endpoint and exception class; never response data.
-            print(
-                f'CI panel fixture request failed: path={path} '
-                f'error={type(error).__name__}',
-                flush=True,
-            )
-            raise
-
-    with patch.object(session.Panel, 'request', diagnosed_request):
-        return session.Panel(
-            cred['url'], cred['username'], cred['password'], directory,
-            ['--resolve', 'panel.example.test:443:127.0.0.1'],
-        )
+            with patch.object(session.Panel, 'request', diagnosed_request):
+                return session.Panel(
+                    cred['url'], cred['username'], cred['password'], directory,
+                    ['--resolve', 'panel.example.test:443:127.0.0.1'],
+                )
+        except (ValueError, subprocess.TimeoutExpired, OSError) as error:
+            last_failure = (request_state['path'], type(error).__name__)
+            if request_state['path'] != 'csrf-token':
+                print(
+                    f'CI panel fixture request failed: path={last_failure[0]} '
+                    f'error={last_failure[1]}',
+                    flush=True,
+                )
+                raise
+            if time.monotonic() >= deadline:
+                print(
+                    f'CI panel fixture request failed: path={last_failure[0]} '
+                    f'error={last_failure[1]}',
+                    flush=True,
+                )
+                raise RuntimeError(
+                    'Panel csrf-token endpoint did not become ready within 90 seconds'
+                ) from error
+            time.sleep(0.5)
 
 
 def effective_template(panel):
