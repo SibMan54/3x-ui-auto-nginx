@@ -720,39 +720,37 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         # handshake because the template target port has no listener.
         self.nginx_config()
 
-        # The two server-side freedom outbounds bind distinct loopback source
-        # addresses. One local marker origin can therefore identify which REALITY
-        # exit carried each request without relying on DNS or redirect routing.
+        # Each exit redirects a reserved virtual destination port to its own
+        # local marker listener. The server routing rule matches the port (not
+        # a sniffed domain), so the test is independent of DNS and sniffing.
         marker_requests = {'EXIT-A': [], 'EXIT-B': []}
 
-        class MarkerHandler(BaseHTTPRequestHandler):
-            def do_GET(handler):
-                marker = {'127.0.0.2': 'EXIT-A', '127.0.0.3': 'EXIT-B'}.get(
-                    handler.client_address[0]
-                )
-                if marker is None:
-                    handler.send_error(500, 'unexpected source address')
-                    return
-                marker_requests[marker].append(handler.path)
-                body = marker.encode('ascii')
-                handler.send_response(200)
-                handler.send_header('Content-Length', str(len(body)))
-                handler.send_header('Connection', 'close')
-                handler.end_headers()
-                handler.wfile.write(body)
-            def log_message(handler, *args):
-                pass
+        def marker_server(marker):
+            body = marker.encode('ascii')
+            requests = marker_requests[marker]
+            class MarkerHandler(BaseHTTPRequestHandler):
+                def do_GET(handler):
+                    requests.append(handler.path)
+                    handler.send_response(200)
+                    handler.send_header('Content-Length', str(len(body)))
+                    handler.send_header('Connection', 'close')
+                    handler.end_headers()
+                    handler.wfile.write(body)
+                def log_message(handler, *args):
+                    pass
+            server = ThreadingHTTPServer(('127.0.0.1', 0), MarkerHandler)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            def close_server():
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=5)
+            self.addCleanup(close_server)
+            self.allocated_ports.add(server.server_port)
+            return server.server_port
 
-        marker_origin = ThreadingHTTPServer(('127.0.0.1', 0), MarkerHandler)
-        marker_thread = threading.Thread(target=marker_origin.serve_forever, daemon=True)
-        marker_thread.start()
-        def close_marker_origin():
-            marker_origin.shutdown()
-            marker_origin.server_close()
-            marker_thread.join(timeout=5)
-        self.addCleanup(close_marker_origin)
-        self.allocated_ports.add(marker_origin.server_port)
-        marker_port = marker_origin.server_port
+        marker_ports = [marker_server('EXIT-A'), marker_server('EXIT-B')]
+        virtual_marker_port = port(self.allocated_ports)
 
         reality_template = next(
             item for item in self.server['inbounds']
@@ -788,14 +786,13 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                 item for item in self.server['outbounds'] if item.get('protocol') == 'freedom'
             ))
             direct['tag'] = 'direct'
-            # Keep public Observatory probes on an ordinary freedom outbound.
-            # Only loopback marker traffic uses a distinct loopback source address,
-            # which the local origin records to identify the selected REALITY exit.
+            # Observatory probes remain on the ordinary direct outbound.
+            # Test requests to the reserved virtual port are redirected to the
+            # unique marker listener belonging to this particular exit.
             marker = {
                 'tag': 'marker',
                 'protocol': 'freedom',
-                'sendThrough': '127.0.0.' + str(index + 1),
-                'settings': {},
+                'settings': {'redirect': '127.0.0.1:' + str(marker_ports[index - 1])},
             }
             server_config = {
                 'log': {'loglevel': 'debug'},
@@ -803,7 +800,7 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                 'outbounds': [direct, marker],
                 'routing': {'rules': [{
                     'type': 'field',
-                    'ip': ['127.0.0.1/32'],
+                    'port': str(virtual_marker_port),
                     'outboundTag': 'marker',
                 }]},
             }
@@ -878,7 +875,7 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                     'curl', '-fsS', '--noproxy', '', '--socks5-hostname',
                     '127.0.0.1:' + str(strategy_socks),
                     '--connect-timeout', '5', '--max-time', '12',
-                    'http://127.0.0.1:' + str(marker_port) + '/' + strategy + '/' + str(iteration),
+                    'http://127.0.0.1:' + str(virtual_marker_port) + '/' + strategy + '/' + str(iteration),
                 ], capture_output=True, text=True, timeout=18)
                 self.assertEqual(
                     result.returncode, 0,
@@ -924,7 +921,7 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         socks = port(self.allocated_ports)
         client_config = {
             'log': {'loglevel': 'info'},
-            'dns': {'hosts': {'deploy.example': '127.0.0.1'}},
+            
             'inbounds': [{
                 'listen': '127.0.0.1',
                 'port': socks,
