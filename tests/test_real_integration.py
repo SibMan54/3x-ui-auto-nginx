@@ -804,7 +804,7 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                     },
                     {
                         'type': 'field',
-                        'inboundTag': ['reality-in'],
+                        'domain': ['full:example.com'],
                         'outboundTag': 'marker-origin',
                     },
                 ]},
