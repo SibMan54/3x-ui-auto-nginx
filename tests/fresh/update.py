@@ -691,7 +691,15 @@ def retained_without_user_write():
     config = XRAY.with_name('config.json')
     config.unlink(missing_ok=True)
     checks.run('systemctl', 'start', 'x-ui')
-    update_worker().verified_health(json.loads(STATE.read_bytes()), target=False)
+    worker_module = update_worker()
+    try:
+        worker_module.verified_health(json.loads(STATE.read_bytes()), target=False)
+    except Exception as error:
+        # Reuse the updater's explicitly safe diagnostic formatter. Never emit
+        # raw exception text, command output, config, or panel response data.
+        detail, _ = worker_module.ui.diagnostics(error)
+        print(f'CI target preflight health failure: {detail}', flush=True)
+        raise
     assert any(outbound.get('tag') == 'incompatible-vless'
                for outbound in json.loads(config.read_bytes())['outbounds']), 'Historical Xray fixture was not generated'
 
