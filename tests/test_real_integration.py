@@ -719,6 +719,38 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         # by nginx_config(). Without it, each server accepts TCP but resets the
         # handshake because the template target port has no listener.
         self.nginx_config()
+
+        # Each exit redirects only the dedicated 127.0.0.2:80 test destination
+        # to a different local marker server. This lets the test prove which
+        # exit actually carried each request, while Observatory probes and the
+        # normal failover traffic continue to use the ordinary direct outbound.
+        marker_requests = {'EXIT-A': [], 'EXIT-B': []}
+
+        def marker_server(marker):
+            body = marker.encode('ascii')
+            requests = marker_requests[marker]
+            class MarkerHandler(BaseHTTPRequestHandler):
+                def do_GET(handler):
+                    requests.append(handler.path)
+                    handler.send_response(200)
+                    handler.send_header('Content-Length', str(len(body)))
+                    handler.send_header('Connection', 'close')
+                    handler.end_headers()
+                    handler.wfile.write(body)
+                def log_message(handler, *args):
+                    pass
+            server = ThreadingHTTPServer(('127.0.0.1', 0), MarkerHandler)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            def close_server():
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=5)
+            self.addCleanup(close_server)
+            self.allocated_ports.add(server.server_port)
+            return server.server_port
+
+        marker_ports = [marker_server('EXIT-A'), marker_server('EXIT-B')]
         reality_template = next(
             item for item in self.server['inbounds']
             if item.get('streamSettings', {}).get('security') == 'reality'
@@ -732,6 +764,7 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
             inbound = copy.deepcopy(reality_template)
             inbound['listen'] = '127.0.0.1'
             inbound['port'] = listen_port
+            inbound['tag'] = 'reality-in'
             # The production inbound sits behind nginx and expects a PROXY
             # header. These test exits are reached directly by the Xray client,
             # so disable that listener-only setting or REALITY reads the TLS
@@ -754,10 +787,22 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                 item for item in self.server['outbounds'] if item.get('protocol') == 'freedom'
             ))
             direct['tag'] = 'direct'
+            marker_outbound = copy.deepcopy(direct)
+            marker_outbound['tag'] = 'marker-origin'
+            marker_outbound['settings'] = {
+                'redirect': '127.0.0.1:' + str(marker_ports[index - 1]),
+            }
             server_config = {
                 'log': {'loglevel': 'debug'},
                 'inbounds': [inbound],
-                'outbounds': [direct],
+                'outbounds': [direct, marker_outbound],
+                'routing': {'rules': [{
+                    'type': 'field',
+                    'inboundTag': ['reality-in'],
+                    'ip': ['127.0.0.2'],
+                    'port': '80',
+                    'outboundTag': 'marker-origin',
+                }]},
             }
             server_path = self.validate(server_config, 'multi-exit-server-' + str(index))
             exit_server_configs.append(server_path)
@@ -775,6 +820,81 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                 + '&pbk=' + quote(self.public_key) + '&sid=' + short_id
             )
             exit_links.append(link)
+
+        # Exercise every supported strategy with the same two live REALITY
+        # exits. Different response bodies prove the selected path, rather than
+        # merely proving that a balancer config parses.
+        for strategy in ('random', 'roundRobin', 'leastPing', 'leastLoad'):
+            strategy_manifest = empty_manifest()
+            strategy_manifest['enabled'] = True
+            strategy_manifest['strategy'] = strategy
+            strategy_manifest['observatory']['probe_interval'] = '1s'
+            strategy_manifest['exits'] = [
+                manifest_metadata(exit_links[0], 'loopback-a', 'Loopback A'),
+                manifest_metadata(exit_links[1], 'loopback-b', 'Loopback B'),
+            ]
+            strategy_components = build_components(strategy_manifest)
+            strategy_socks = port(self.allocated_ports)
+            strategy_config = {
+                'log': {'loglevel': 'warning'},
+                'dns': {'hosts': {'deploy.example': '127.0.0.1'}},
+                'inbounds': [{
+                    'listen': '127.0.0.1',
+                    'port': strategy_socks,
+                    'protocol': 'socks',
+                    'settings': {'auth': 'noauth', 'udp': False},
+                }],
+                'outbounds': [
+                    build_outbound(exit_links[0], 'loopback-a'),
+                    build_outbound(exit_links[1], 'loopback-b'),
+                    *strategy_components['outbounds'],
+                ],
+                'routing': {
+                    'rules': [{
+                        'type': 'field', 'network': 'tcp,udp',
+                        'balancerTag': 'mx-balancer',
+                    }],
+                    'balancers': strategy_components['balancers'],
+                },
+                'observatory': strategy_components['observatory'],
+            }
+            strategy_path = self.validate(strategy_config, 'multi-exit-strategy-' + strategy)
+            strategy_client = self.launch(
+                [self.xray, 'run', '-c', strategy_path],
+                'multi-exit-strategy-' + strategy,
+            )
+            self.ready(strategy_client, ('127.0.0.1', strategy_socks))
+            # leastPing and leastLoad require an initial real Observatory
+            # observation before they can select an eligible outbound.
+            if strategy in ('leastPing', 'leastLoad'):
+                time.sleep(8)
+            before_a = len(marker_requests['EXIT-A'])
+            before_b = len(marker_requests['EXIT-B'])
+            for iteration in range(12):
+                result = subprocess.run([
+                    'curl', '-fsS', '--noproxy', '', '--socks5-hostname',
+                    '127.0.0.1:' + str(strategy_socks),
+                    '--connect-timeout', '5', '--max-time', '12',
+                    'http://127.0.0.2:80/' + strategy + '/' + str(iteration),
+                ], capture_output=True, text=True, timeout=18)
+                self.assertEqual(
+                    result.returncode, 0,
+                    strategy + ' request failed: ' + result.stderr
+                    + '; client=' + (self.root/('multi-exit-strategy-' + strategy + '.log')).read_text()[-3000:],
+                )
+                self.assertIn(result.stdout, ('EXIT-A', 'EXIT-B'),
+                              strategy + ' returned an unexpected exit marker')
+            used_a = len(marker_requests['EXIT-A']) - before_a
+            used_b = len(marker_requests['EXIT-B']) - before_b
+            self.assertEqual(used_a + used_b, 12,
+                             strategy + ' did not route all requests through a known exit')
+            if strategy in ('random', 'roundRobin'):
+                self.assertGreater(used_a, 0, strategy + ' never selected exit A')
+                self.assertGreater(used_b, 0, strategy + ' never selected exit B')
+            else:
+                self.assertGreater(max(used_a, used_b), 0,
+                                   strategy + ' did not select an observed healthy exit')
+            stop(strategy_client)
 
         manifest = empty_manifest()
         manifest['enabled'] = True
