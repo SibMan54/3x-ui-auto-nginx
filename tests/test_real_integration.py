@@ -796,12 +796,18 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                 'log': {'loglevel': 'debug'},
                 'inbounds': [inbound],
                 'outbounds': [direct, marker_outbound],
-                'routing': {'rules': [{
-                    'type': 'field',
-                    'inboundTag': ['reality-in'],
-                    'port': '80',
-                    'outboundTag': 'marker-origin',
-                }]},
+                'routing': {'rules': [
+                    {
+                        'type': 'field',
+                        'domain': ['full:www.gstatic.com'],
+                        'outboundTag': 'direct',
+                    },
+                    {
+                        'type': 'field',
+                        'inboundTag': ['reality-in'],
+                        'outboundTag': 'marker-origin',
+                    },
+                ]},
             }
             server_path = self.validate(server_config, 'multi-exit-server-' + str(index))
             exit_server_configs.append(server_path)
@@ -874,7 +880,7 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                     'curl', '-fsS', '--noproxy', '', '--socks5-hostname',
                     '127.0.0.1:' + str(strategy_socks),
                     '--connect-timeout', '5', '--max-time', '12',
-                    'http://127.0.0.2:80/' + strategy + '/' + str(iteration),
+                    'http://example.com/' + strategy + '/' + str(iteration),
                 ], capture_output=True, text=True, timeout=18)
                 self.assertEqual(
                     result.returncode, 0,
