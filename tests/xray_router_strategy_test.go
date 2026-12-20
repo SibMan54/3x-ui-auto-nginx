@@ -19,6 +19,12 @@ func (o *multiExitTestObserver) GetObservation(context.Context) (proto.Message, 
 	return o.result, nil
 }
 
+// Close satisfies Xray's extension.Observatory interface. The deterministic
+// test observer owns no resources, so closing it is intentionally a no-op.
+func (o *multiExitTestObserver) Close() error {
+	return nil
+}
+
 func TestMultiExitLeastPingSelectsLowestLiveDelay(t *testing.T) {
 	observer := &multiExitTestObserver{result: &observatory.ObservationResult{
 		Status: []*observatory.OutboundStatus{
