@@ -101,6 +101,29 @@ class MultiExitTransactions(unittest.TestCase):
         self.assertEqual(tags.count("mx-exit-de-1"), 1)
         self.assertEqual(len(panel.template["routing"]["balancers"]), 1)
 
+    def test_three_independent_exits_can_be_added_and_one_removed(self):
+        panel, store = FakePanel(), MemoryStore()
+        links = [
+            (LINK, "nl-1", "Netherlands"),
+            (LINK.replace("exit.example.net", "de.example.net"), "de-1", "Germany"),
+            (LINK.replace("exit.example.net", "fr.example.net"), "fr-1", "France"),
+        ]
+        for link, exit_id, label in links:
+            add_exit(panel, store, link, exit_id, label,
+                     build_outbound, manifest_metadata)
+        self.assertEqual([item["id"] for item in store.value["exits"]],
+                         ["nl-1", "de-1", "fr-1"])
+        result = remove_exit(panel, store, "de-1")
+        self.assertEqual(result["remaining_exits"], 2)
+        tags = [item["tag"] for item in panel.template["outbounds"]]
+        self.assertEqual(sum(tag.startswith("mx-exit-") for tag in tags), 2)
+        self.assertIn("mx-exit-nl-1", tags)
+        self.assertIn("mx-exit-fr-1", tags)
+        self.assertNotIn("mx-exit-de-1", tags)
+        owned_rules = [rule for rule in panel.template["routing"]["rules"]
+                       if rule.get("comment") in RULE_COMMENTS]
+        self.assertEqual(owned_rules, build_rules())
+
     def test_strategy_change_updates_only_owned_balancer_and_manifest(self):
         panel, store = FakePanel(), MemoryStore()
         add_exit(panel, store, LINK, "nl-1", "Netherlands",
