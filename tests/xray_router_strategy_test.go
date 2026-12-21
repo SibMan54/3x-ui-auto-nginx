@@ -92,3 +92,77 @@ func TestMultiExitLeastLoadSelectsLowestHealthDeviation(t *testing.T) {
 		t.Fatalf("leastLoad selected %v; want only mx-exit-low-jitter (lowest HealthPing deviation)", got)
 	}
 }
+
+func TestMultiExitRandomSelectsOnlyLiveCandidates(t *testing.T) {
+	observer := &multiExitTestObserver{result: &observatory.ObservationResult{
+		Status: []*observatory.OutboundStatus{
+			{OutboundTag: "mx-exit-a", Alive: true},
+			{OutboundTag: "mx-exit-dead", Alive: false},
+			{OutboundTag: "unrelated", Alive: true},
+		},
+	}}
+
+	strategy := &RandomStrategy{ctx: context.Background(), observatory: observer}
+	allowed := map[string]bool{
+		"mx-exit-a":       true,
+		"mx-exit-unknown": true, // Xray treats candidates absent from Observatory as alive.
+	}
+	candidates := []string{"mx-exit-a", "mx-exit-dead", "mx-exit-unknown"}
+
+	// Random selection is intentionally not distribution-tested: the invariant
+	// is that every selected tag belongs to the eligible candidate set.
+	for i := 0; i < 100; i++ {
+		got := strategy.PickOutbound(candidates)
+		if !allowed[got] {
+			t.Fatalf("random selected %q; want a live eligible candidate", got)
+		}
+	}
+}
+
+func TestMultiExitRandomReturnsEmptyWhenAllCandidatesAreDead(t *testing.T) {
+	observer := &multiExitTestObserver{result: &observatory.ObservationResult{
+		Status: []*observatory.OutboundStatus{
+			{OutboundTag: "mx-exit-dead-a", Alive: false},
+			{OutboundTag: "mx-exit-dead-b", Alive: false},
+		},
+	}}
+
+	strategy := &RandomStrategy{ctx: context.Background(), observatory: observer}
+	if got := strategy.PickOutbound([]string{"mx-exit-dead-a", "mx-exit-dead-b"}); got != "" {
+		t.Fatalf("random selected %q with no live candidates; want empty tag", got)
+	}
+}
+
+func TestMultiExitRoundRobinCyclesThroughLiveCandidates(t *testing.T) {
+	observer := &multiExitTestObserver{result: &observatory.ObservationResult{
+		Status: []*observatory.OutboundStatus{
+			{OutboundTag: "mx-exit-a", Alive: true},
+			{OutboundTag: "mx-exit-dead", Alive: false},
+			{OutboundTag: "mx-exit-b", Alive: true},
+		},
+	}}
+
+	strategy := &RoundRobinStrategy{ctx: context.Background(), observatory: observer}
+	candidates := []string{"mx-exit-a", "mx-exit-dead", "mx-exit-b"}
+	want := []string{"mx-exit-a", "mx-exit-b", "mx-exit-a", "mx-exit-b", "mx-exit-a"}
+	for i, expected := range want {
+		if got := strategy.PickOutbound(candidates); got != expected {
+			t.Fatalf("roundRobin selection %d = %q; want %q", i, got, expected)
+		}
+	}
+}
+
+func TestMultiExitRoundRobinReturnsEmptyWhenAllCandidatesAreDead(t *testing.T) {
+	observer := &multiExitTestObserver{result: &observatory.ObservationResult{
+		Status: []*observatory.OutboundStatus{
+			{OutboundTag: "mx-exit-dead-a", Alive: false},
+			{OutboundTag: "mx-exit-dead-b", Alive: false},
+		},
+	}}
+
+	strategy := &RoundRobinStrategy{ctx: context.Background(), observatory: observer}
+	if got := strategy.PickOutbound([]string{"mx-exit-dead-a", "mx-exit-dead-b"}); got != "" {
+		t.Fatalf("roundRobin selected %q with no live candidates; want empty tag", got)
+	}
+}
+
