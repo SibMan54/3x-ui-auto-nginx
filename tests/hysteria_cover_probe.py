@@ -75,7 +75,18 @@ def run_profile(f):
         counts={name:db.execute("SELECT json_array_length(settings,'$.clients') FROM inbounds WHERE id=?",(iid,)).fetchone()[0] for name,iid in roles.items()}
     print('NATIVE_CLIENT_SETUP '+json.dumps(dict(stored_client_counts=counts)),flush=True)
     def native_pid():
-        return int(subprocess.check_output(['pgrep','-P',str(panel.pid),'-f','xray-linux-'],text=True).strip())
+        # Match the actual Xray executable, not wrapper/launcher children whose
+        # command lines may also contain the xray-linux token.
+        rows=subprocess.check_output(
+            ['ps','-o','pid=,comm=','--ppid',str(panel.pid)],text=True).splitlines()
+        pids=[]
+        for row in rows:
+            fields=row.split(None,1)
+            if len(fields)==2 and fields[1].startswith('xray'):
+                pids.append(int(fields[0]))
+        if len(pids)!=1:
+            raise AssertionError('Expected exactly one native Xray child process')
+        return pids[0]
     def state():
         tcp=subprocess.check_output(['ss','-H','-lnt'],text=True)
         udp=subprocess.check_output(['ss','-H','-lnu'],text=True)
