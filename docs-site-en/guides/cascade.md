@@ -515,7 +515,64 @@ To recover, restore exit server availability or reconfigure the entry VPS to use
 
 <a id="cascade-disable"></a>
 
-## 9. Disable Cascade
+## 9. Manage multiple exits: Multi-Exit Manager {#multi-exit-manager}
+
+Multi-Exit Manager connects several independent exit servers to one entry VPS. Xray distributes matching traffic across available exits, while Observatory checks their availability.
+
+**Important:** Configure Multi-Exit on the entry VPS only. Each exit VPS must already have a **VLESS + REALITY + TCP + XTLS Vision** inbound profile. Prepare a separate VLESS link for every exit. Standard Cascade and Multi-Exit cannot run together: if the manager detects standard Cascade resources, it refuses to change the configuration.
+
+### Prepare the exit links
+
+On each exit VPS, open the 3X-UI panel and copy the VLESS link for the client that will be used for the inter-server connection. Check that it uses REALITY over TCP and includes the `xtls-rprx-vision` flow.
+
+Prepare one link per exit. Do not publish these links in chats or diagnostic reports: they contain server access parameters.
+
+### Open Multi-Exit on the entry VPS
+
+Connect to the entry VPS over SSH and launch the manager as root:
+
+```bash
+curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
+```
+
+In the main menu, choose **5. Cascade → 2. Multi-Exit Manager**.
+
+Perform all remaining operations on the entry VPS. The manager asks for the local panel login and password when it connects to the panel. Input is hidden, and the credentials are not saved.
+
+### Add the first exit
+
+Choose **2. Add exit** in the Multi-Exit menu and enter:
+
+1. **Exit ID** — a unique identifier containing lowercase Latin letters, digits and hyphens, for example `eu-west`.
+2. **Display label** — a readable name, for example `Europe — server 1`.
+3. **VLESS link** — the link copied from the corresponding exit VPS.
+
+The manager validates the link and tests the exit before changing the live configuration. It then applies the changes, reads the configuration back and checks the result. If an operation fails, it attempts to restore the previous configuration. If rollback cannot be verified, do not blindly repeat the operation: inspect Xray status and use the project's diagnostics.
+
+To add more independent servers, repeat **2. Add exit** with a new ID and a link from another VPS. There is no fixed two-exit limit; the practical number depends on the server and panel resources.
+
+### Check status and configure balancing
+
+- **1. Status** — displays the Multi-Exit state, strategy and registered exits.
+- **4. Balancing strategy** — choose `random`, `roundRobin`, `leastPing` or `leastLoad`. The initial strategy is `roundRobin`.
+- **5. Observatory settings** — configure the probe URL, interval and timeout. Defaults are `https://www.gstatic.com/generate_204`, `1m` and `5s`.
+- **6. Health check** — manually probes the exits and displays the results.
+
+Observatory tracks exit availability for the balancer. When an exit becomes available again, it can automatically rejoin the balancer's candidate set. If all exits are unavailable, a dedicated blackhole fallback is used so traffic is not silently sent directly to the internet.
+
+### Remove an exit or disable Multi-Exit
+
+To remove one server, choose **3. Remove exit** and enter its ID. The remaining exits and balancer stay configured. Removing the last exit changes Multi-Exit to the disabled state.
+
+To disable the manager completely and remove all of its Xray resources, choose **7. Disable Multi-Exit** and confirm. Only resources owned and namespaced by Multi-Exit are removed; standard and user-managed resources are preserved.
+
+### Custom routing priority
+
+Multi-Exit rules are appended after existing user rules. An earlier custom rule can therefore intercept some traffic and route it somewhere other than Multi-Exit. The manager detects universal catch-all rules and refuses changes when they make routing ambiguous. Review your rule order in the panel before enabling Multi-Exit.
+
+The base Multi-Exit routing policy sends Russian domains and IP addresses through `direct`, and other TCP/UDP traffic through the Multi-Exit balancer. AmneziaWG traffic is not handled by this routing scheme.
+
+## 10. Disable Cascade
 
 If you no longer need Cascade, remove it through the standard menu.
 
@@ -554,7 +611,7 @@ Each removal requires separate confirmation.
 
 <a id="cascade-backup"></a>
 
-## 10. Backups and server migration
+## 11. Backups and server migration
 
 Cascade settings are preserved in Backup v3 along with the 3x-ui configuration.
 
@@ -589,6 +646,6 @@ Cascade is now working, but you can extend it with custom rules and a backup exi
 
     Our material may be copied and distributed under the GNU GPL-3.0-only license, provided the attribution and link to the original are retained.
 
-    **Original source:** [https://xpromsx.github.io/3x-ui-auto-nginx/guides/cascade/](https://xpromsx.github.io/3x-ui-auto-nginx/guides/cascade/)
+    **Original source:** [https://sibman54.github.io/3x-ui-auto-nginx/guides/cascade/](https://xpromsx.github.io/3x-ui-auto-nginx/guides/cascade/)
 
     [Terms of use for project materials](../terms.md)
