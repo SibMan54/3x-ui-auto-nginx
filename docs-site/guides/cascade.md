@@ -515,7 +515,7 @@ timeout 5 bash -c 'echo > /dev/tcp/ИМЯ_ДОМЕНА/443' && echo "TCP 443 д�
 
 <a id="cascade-disable"></a>
 
-## 9. Как отключить каскад
+## 10. Как отключить каскад
 
 Если каскад больше не нужен, его можно удалить через штатное меню.
 
@@ -554,7 +554,7 @@ curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/
 
 <a id="cascade-backup"></a>
 
-## 10. Резервные копии и перенос серверов
+## 11. Резервные копии и перенос серверов
 
 Настройки каскада сохраняются в Backup v3 вместе с конфигурацией 3X-UI.
 
@@ -589,6 +589,6 @@ curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/
 
     Копирование и распространение нашего материала разрешено на условиях GNU GPL-3.0-only с сохранением авторства и ссылки на оригинал.
 
-    **Первоисточник:** [https://xpromsx.github.io/3x-ui-auto-nginx/guides/cascade/](https://xpromsx.github.io/3x-ui-auto-nginx/guides/cascade/)
+    **Первоисточник:** [https://sibman54.github.io/3x-ui-auto-nginx/guides/cascade/](https://xpromsx.github.io/3x-ui-auto-nginx/guides/cascade/)
 
     [Условия использования материалов](../terms.md)
