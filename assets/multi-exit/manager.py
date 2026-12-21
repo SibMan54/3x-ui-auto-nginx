@@ -354,8 +354,14 @@ def remove_exit(panel, store, exit_id, *, health_check=None):
         candidate["routing"]["balancers"] = [item for item in candidate["routing"].get("balancers", [])
                                                if item.get("tag") != "mx-balancer"]
         candidate.pop("observatory", None)
-    from routing import remove_rules
-    candidate["routing"]["rules"] = remove_rules(candidate["routing"]["rules"])
+    from routing import apply_rules, remove_rules
+    if candidate_manifest["exits"]:
+        try:
+            candidate["routing"]["rules"] = apply_rules(candidate["routing"]["rules"])
+        except ValueError as error:
+            raise TransactionError(str(error)) from None
+    else:
+        candidate["routing"]["rules"] = remove_rules(candidate["routing"]["rules"])
     try:
         _panel_save(panel, candidate, test_url)
         actual, _ = read_template(panel)
