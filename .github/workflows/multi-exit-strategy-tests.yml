@@ -1,4 +1,4 @@
-name: Multi-Exit isolated Xray strategy tests
+name: Multi-Exit Xray balancing strategy tests
 
 on:
   push:
@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   strategy-unit-tests:
-    name: Xray leastPing and leastLoad
+    name: Xray random, roundRobin, leastPing and leastLoad
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
