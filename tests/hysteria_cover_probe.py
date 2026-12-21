@@ -74,6 +74,7 @@ def run_profile(f):
     with sqlite3.connect(f.root/'db/x-ui.db') as db:
         counts={name:db.execute("SELECT json_array_length(settings,'$.clients') FROM inbounds WHERE id=?",(iid,)).fetchone()[0] for name,iid in roles.items()}
     print('NATIVE_CLIENT_SETUP '+json.dumps(dict(stored_client_counts=counts)),flush=True)
+    toggle_history=[]
     def native_pid():
         # Match the actual Xray executable, not wrapper/launcher children whose
         # command lines may also contain the xray-linux token.
@@ -194,6 +195,7 @@ def run_profile(f):
         if current['enable']==value:return
         prior=snapshot()
         api.request('panel/api/inbounds/setEnable/'+str(current['id']),{'enable':value})
+        toggle_history.append(f'{name}={int(value)}')
         with sqlite3.connect(f.root/'db/x-ui.db') as db:
             saved=db.execute('SELECT enable FROM inbounds WHERE id=?',(current['id'],)).fetchone()[0]
         if bool(saved)!=value:raise AssertionError('Native setEnable did not save the flag')
@@ -291,7 +293,36 @@ def run_profile(f):
                      any(o.get('streamSettings',{}).get('network')=='xhttp' for o in outs))
         if raw_states!=(bool(r),bool(h),bool(x)) or json_states!=raw_states:raise AssertionError('Native RAW/JSON ignored enable flags')
         unchanged(before,snapshot())
-        if native_pid()!=hot_pid:raise AssertionError('Native Disable restarted neighboring transports')
+        current_pid=native_pid()
+        if current_pid!=hot_pid:
+            try:
+                children=subprocess.check_output(
+                    ['ps','-o','pid=,ppid=,stat=,lstart=,comm=','--ppid',str(panel.pid)],
+                    text=True).strip()
+            except (OSError,subprocess.CalledProcessError) as error:
+                children=f'process snapshot unavailable: {error}'
+            log_path=f.root/'toggle-panel.log'
+            try:
+                panel_log=log_path.read_text(errors='replace').splitlines()
+                relevant=[line for line in panel_log
+                          if re.search(r'xray|restart|error|failed|handler|grpc',line,re.I)]
+                panel_events=relevant[-30:]
+            except OSError as error:
+                panel_events=[f'panel log unavailable: {error}']
+            raise AssertionError(
+                'Native Xray PID changed during native inbound toggles: '
+                +json.dumps({
+                    'expected_pid':hot_pid,
+                    'current_pid':current_pid,
+                    'panel_pid':panel.pid,
+                    'panel_exit':panel.poll(),
+                    'old_pid_still_exists':Path(f'/proc/{hot_pid}').exists(),
+                    'current_pid_exists':Path(f'/proc/{current_pid}').exists(),
+                    'listeners':state(),
+                    'toggle_history':toggle_history,
+                    'direct_children':children,
+                    'panel_events':panel_events,
+                },sort_keys=True))
         runtime()
     # Keep actual flows alive while each other protocol switches off and on.
     for name in roles:
