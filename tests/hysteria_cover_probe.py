@@ -309,7 +309,12 @@ def run_profile(f):
                         payload=os.urandom(32);channel.sendall(payload);received=b''
                         while len(received)<len(payload):
                             part=channel.recv(len(payload)-len(received))
-                            if not part:raise AssertionError('Neighbor Disable disconnected held transport')
+                            if not part:
+                                raise AssertionError(
+                                    'Neighbor toggle disconnected held transport: '
+                                    f'transport={name}, neighbor={peer}, enabled={enabled}, '
+                                    f'client_exit={process.poll()}, native_xray_pid={native_pid()}, '
+                                    f'listeners={state()}')
                             received+=part
                         if received!=payload:raise AssertionError('Held payload changed')
         finally:stop(process)
