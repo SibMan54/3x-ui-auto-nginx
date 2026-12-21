@@ -4697,15 +4697,72 @@ multi_exit_action() (
         cascade_result=$({ printf '%s\0%s\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool "$command" "${arguments[@]}" 2>/dev/null) || status=$?
     fi
     unset cascade_username cascade_password cascade_link
-    printf '%s\n' "$cascade_result" | python3 -I -c 'import json,sys
-try: value=json.load(sys.stdin)
-except Exception: print("Multi-Exit: invalid helper response"); sys.exit(1)
-if value.get("ok") is not True: print("Multi-Exit error: "+str(value.get("error","operation_failed"))); sys.exit(1)
-result=value.get("result")
-if isinstance(result,dict):
-    [print(f"{k}: {v}") for k,v in result.items()]
-else: print(json.dumps(result,ensure_ascii=False,indent=2))
-' || status=1
+    printf '%s\n' "$cascade_result" | python3 -I -c '
+import json,sys
+ru = len(sys.argv) > 1 and sys.argv[1] == "ru"
+def say(en, ru_text): print(ru_text if ru else en)
+states = {
+ "active": ("Multi-Exit is active", "Multi-Exit активен"),
+ "disabled": ("Multi-Exit is disabled", "Multi-Exit отключён"),
+ "conflict": ("Configuration conflict detected", "Обнаружен конфликт конфигурации"),
+ "added": ("Exit added successfully", "Выход успешно добавлен"),
+ "removed": ("Exit removed successfully", "Выход удалён"),
+ "updated": ("Settings updated successfully", "Настройки успешно обновлены"),
+}
+errors = {
+ "credentials_missing": ("Panel credentials are missing", "Не указаны учётные данные панели"),
+ "panel_request_failed": ("Could not contact the panel", "Не удалось связаться с панелью"),
+ "panel_response_invalid": ("The panel returned an invalid response", "Панель вернула некорректный ответ"),
+ "panel_rejected_request": ("The panel rejected the request", "Панель отклонила запрос"),
+ "multi_exit_not_enabled": ("Multi-Exit is not enabled", "Multi-Exit не включён"),
+ "exit_not_found": ("The requested exit was not found", "Указанный выход не найден"),
+ "exit_already_exists": ("An exit with this ID already exists", "Выход с таким ID уже существует"),
+ "strategy_invalid": ("Unsupported balancing strategy", "Неподдерживаемая стратегия балансировки"),
+ "outbound_test_failed": ("The exit connectivity test failed; configuration was not applied", "Проверка подключения к выходу не пройдена; конфигурация не применена"),
+ "transaction_failed_rolled_back": ("The operation failed; previous configuration was restored", "Операция не выполнена; предыдущая конфигурация восстановлена"),
+ "transaction_failed_rollback_unverified": ("The operation and rollback could not be verified; inspect Xray configuration", "Не удалось подтвердить операцию и откат; проверьте конфигурацию Xray"),
+}
+try: payload=json.load(sys.stdin)
+except Exception:
+ say("Multi-Exit: invalid helper response", "Multi-Exit: некорректный ответ модуля"); sys.exit(1)
+if payload.get("ok") is not True:
+ code=payload.get("error","operation_failed")
+ say(*errors.get(code, ("Multi-Exit operation failed: "+str(code), "Ошибка Multi-Exit: "+str(code))))
+ sys.exit(1)
+result=payload.get("result")
+if not isinstance(result,dict):
+ say("Multi-Exit operation completed", "Операция Multi-Exit завершена"); sys.exit(0)
+state=result.get("state")
+if state in states: say(*states[state])
+elif state: say("Status: "+str(state), "Состояние: "+str(state))
+labels={
+ "strategy": ("Balancing strategy","Стратегия балансировки"),
+ "exit_count": ("Configured exits","Всего выходов"),
+ "enabled_exit_count": ("Enabled exits","Активных выходов"),
+ "exit_id": ("Exit ID","ID выхода"),
+ "remaining_exits": ("Remaining exits","Осталось выходов"),
+}
+strategies={"random":"Random","roundRobin":"Round Robin","leastPing":"Least Ping","leastLoad":"Least Load"}
+for key,label in labels.items():
+ if key in result:
+  value=result[key]
+  if key=="strategy": value=strategies.get(value,value)
+  print("  {}: {}".format(label[1] if ru else label[0],value))
+exits=result.get("exits")
+if isinstance(exits,list):
+ say("Exits:", "Выходы:")
+ if not exits: say("  (none)", "  (нет)")
+ for item in exits:
+  if isinstance(item,dict):
+   enabled=item.get("enabled") is True
+   status=("enabled" if enabled else "disabled") if not ru else ("включён" if enabled else "выключен")
+   print("  - {} [{}] {}:{} — {}".format(item.get("label") or item.get("id","?"),item.get("id","?"),item.get("host","?"),item.get("port","?"),status))
+obs=result.get("observatory")
+if isinstance(obs,dict):
+ say("Observatory:", "Настройки Observatory:")
+ for key,title in (("probe_url",("URL","URL")),("probe_interval",("Interval","Интервал")),("probe_timeout",("Timeout","Тайм-аут"))):
+  if key in obs: print("  {}: {}".format(title[1] if ru else title[0],obs[key]))
+' "$UI_LANG" || status=1
     exit "$status"
 )
 
