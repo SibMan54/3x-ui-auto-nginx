@@ -206,4 +206,3 @@ func TestMultiExitBalancerUsesFallbackWhenCandidateSelectionFails(t *testing.T) 
 		t.Fatalf("PickOutbound returned %q; want fallback tag mx-fallback", got)
 	}
 }
-
