@@ -9,7 +9,7 @@ from config import empty_manifest
 from manager import (TransactionError, add_exit, remove_exit, set_strategy,
                      inspect_active, set_observatory_settings, disable_multi_exit)
 from outbound import build_outbound, manifest_metadata
-from routing import RULE_COMMENTS
+from routing import RULE_COMMENTS, build_rules
 
 LINK = ("vless://123e4567-e89b-12d3-a456-426614174000@exit.example.net:443"
         "?encryption=none&security=reality&sni=www.example.com&fp=chrome"
@@ -123,8 +123,11 @@ class MultiExitTransactions(unittest.TestCase):
             set_strategy(panel, store, "cpuLoad")
         self.assertEqual(panel.template, before)
 
-    def test_remove_one_of_two_exits_preserves_remaining_exit(self):
+    def test_remove_one_of_two_exits_preserves_remaining_exit_and_routing(self):
         panel, store = FakePanel(), MemoryStore()
+        foreign_rule = {"type": "field", "protocol": ["bittorrent"],
+                        "outboundTag": "blocked"}
+        panel.template["routing"]["rules"].append(copy.deepcopy(foreign_rule))
         add_exit(panel, store, LINK, "nl-1", "Netherlands",
                  build_outbound, manifest_metadata)
         second_link = LINK.replace("exit.example.net", "de.example.net")
@@ -138,6 +141,10 @@ class MultiExitTransactions(unittest.TestCase):
         self.assertIn("mx-exit-de-1", tags)
         self.assertIn("mx-blackhole", tags)
         self.assertEqual(len(panel.template["routing"]["balancers"]), 1)
+        rules = panel.template["routing"]["rules"]
+        self.assertEqual(rules[0], foreign_rule)
+        self.assertEqual([rule for rule in rules
+                          if rule.get("comment") in RULE_COMMENTS], build_rules())
 
     def test_add_refuses_existing_universal_routing_rule_without_config_write(self):
         template = FakePanel().template
