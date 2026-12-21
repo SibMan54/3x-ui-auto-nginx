@@ -166,3 +166,44 @@ func TestMultiExitRoundRobinReturnsEmptyWhenAllCandidatesAreDead(t *testing.T) {
 	}
 }
 
+func TestMultiExitRoundRobinAdaptsToChangingCandidateSet(t *testing.T) {
+	observer := &multiExitTestObserver{result: &observatory.ObservationResult{
+		Status: []*observatory.OutboundStatus{
+			{OutboundTag: "mx-exit-a", Alive: true},
+			{OutboundTag: "mx-exit-b", Alive: true},
+			{OutboundTag: "mx-exit-c", Alive: true},
+		},
+	}}
+	strategy := &RoundRobinStrategy{ctx: context.Background(), observatory: observer}
+
+	// The index is retained by Xray between calls and reduced modulo the
+	// current candidate count. Verify behavior as candidates disappear/return.
+	cases := []struct {
+		candidates []string
+		want       string
+	}{
+		{[]string{"mx-exit-a", "mx-exit-b", "mx-exit-c"}, "mx-exit-a"},
+		{[]string{"mx-exit-b", "mx-exit-c"}, "mx-exit-c"},
+		{[]string{"mx-exit-a", "mx-exit-b", "mx-exit-c"}, "mx-exit-a"},
+	}
+	for i, tc := range cases {
+		if got := strategy.PickOutbound(tc.candidates); got != tc.want {
+			t.Fatalf("roundRobin selection %d with candidates %v = %q; want %q",
+				i, tc.candidates, got, tc.want)
+		}
+	}
+}
+
+func TestMultiExitBalancerUsesFallbackWhenCandidateSelectionFails(t *testing.T) {
+	// A nil outbound manager makes SelectOutbounds fail before strategy
+	// selection. Balancer.PickOutbound must route that failure to fallbackTag.
+	balancer := &Balancer{fallbackTag: "mx-fallback"}
+	got, err := balancer.PickOutbound()
+	if err != nil {
+		t.Fatalf("PickOutbound returned error %v; want fallback without error", err)
+	}
+	if got != "mx-fallback" {
+		t.Fatalf("PickOutbound returned %q; want fallback tag mx-fallback", got)
+	}
+}
+
