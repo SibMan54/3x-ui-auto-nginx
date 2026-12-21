@@ -136,6 +136,31 @@ def run_profile(f):
                 f'http://127.0.0.1:{f.origin.server_port}/toggle-'+name],capture_output=True,timeout=timeout+3)
             good=result.returncode==0 and result.stdout==f.marker.encode() and len(f.origin_requests)==before+1
             if not enabled and (good or len(f.origin_requests)!=before):raise AssertionError('Disabled inbound still carried data')
+            if enabled and not good:
+                try:
+                    client_log=(f.root/f'toggle-{name}.log').read_text(errors='replace').splitlines()[-50:]
+                except OSError as error:
+                    client_log=[f'client log unavailable: {error}']
+                try:
+                    panel_log=(f.root/'toggle-panel.log').read_text(errors='replace').splitlines()
+                    panel_events=[line for line in panel_log
+                                  if re.search(r'xray|restart|error|failed|handler|grpc',line,re.I)][-30:]
+                except OSError as error:
+                    panel_events=[f'panel log unavailable: {error}']
+                raise AssertionError(
+                    'Enabled transport client failed: '+json.dumps({
+                        'transport':name,
+                        'curl_exit':result.returncode,
+                        'curl_stdout':result.stdout[-500:].decode(errors='replace'),
+                        'curl_stderr':result.stderr[-3000:].decode(errors='replace'),
+                        'origin_request_delta':len(f.origin_requests)-before,
+                        'expected_marker':f.marker,
+                        'listeners':state(),
+                        'native_xray_pid':native_pid(),
+                        'toggle_history':toggle_history,
+                        'client_xray_log':client_log,
+                        'panel_events':panel_events,
+                    },sort_keys=True))
             return good
         finally:stop(p)
     def tls(host='cover.example',sni='cover.example',spoof=False,path='/'):
