@@ -38,6 +38,11 @@ recover_domain_operation() { :; }
 prepare_cascade_tools() { CASCADE_STAGE=$(mktemp -d "$FIXTURE_ROOT/stage.XXXXXX"); }
 cascade_panel_context() { cascade_domain=panel.example; cascade_path=private-panel; }
 multi_exit_tool() {
+    if [[ $1 == preview-migration ]]; then
+        cat > "$FIXTURE_ROOT/preview-stdin"
+        printf '{"ok":true,"result":{"state":"absent"}}'
+        return 0
+    fi
     printf '%s\\n' "$@" > "$FIXTURE_ROOT/argv"
     cat > "$FIXTURE_ROOT/stdin"
     printf '{"ok":true,"result":{"state":"ok"}}'
@@ -74,10 +79,10 @@ multi_exit_action "$2"
             multi = self.shell('recover_domain_operation() { :; }; manager_menu', '5\n2\n0\n0\n', language)
             self.assertEqual(multi.returncode, 0, multi.stderr)
             menu_values = (('Status', 'Add exit', 'Remove exit', 'Balancing strategy',
-                            'Observatory settings', 'Health check', 'Disable Multi-Exit', 'Convert standard Cascade')
+                            'Observatory settings', 'Health check', 'Disable Multi-Exit')
                            if language == 'en' else ('Состояние', 'Добавить выход', 'Удалить выход',
                             'Стратегия балансировки', 'Настройки Observatory',
-                            'Проверка доступности', 'Отключить Multi-Exit', 'Преобразовать стандартный Cascade'))
+                            'Проверка доступности', 'Отключить Multi-Exit'))
             for value in menu_values:
                 self.assertIn(value, multi.stdout)
 
