@@ -4869,7 +4869,7 @@ if isinstance(removed_list, list):
         if isinstance(item, dict):
             label(item.get("label", "Exit"), "Выход", "{} [{}]".format(item.get("label", item.get("id", "?")), item.get("id", "?")))
 exits = result.get("exits")
-if isinstance(exits, list):
+if isinstance(exits, list) and all(isinstance(item, dict) and "enabled" in item for item in exits):
     say("Current exits:", "Текущие выходы:")
     if not exits:
         say("  (none)", "  (нет)")
