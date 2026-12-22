@@ -23,8 +23,8 @@ if MODULE_DIR not in sys.path:
 
 from config import MANIFEST_PATH
 from manager import (
-    add_exit, disable_multi_exit, inspect_active, read_template, remove_exit,
-    set_observatory_settings, set_strategy,
+    add_exit_auto, disable_multi_exit, inspect_active, inspect_standard_cascade,
+    migrate_standard_cascade, read_template, remove_exit, set_observatory_settings, set_strategy,
 )
 from outbound import build_outbound, manifest_metadata
 from health import check_all_exits
@@ -212,7 +212,7 @@ def _read_stdin(expected):
 def _parser():
     parser = argparse.ArgumentParser(prog="multi-exit")
     parser.add_argument("command", choices=(
-        "status", "add", "remove", "strategy", "observatory", "disable", "health"
+        "status", "preview-migration", "migrate", "add", "remove", "strategy", "observatory", "disable", "health"
     ))
     parser.add_argument("domain", help=argparse.SUPPRESS)
     parser.add_argument("base_path", help=argparse.SUPPRESS)
@@ -228,12 +228,16 @@ def _parser():
 def execute(args, panel, store, stdin_values=()):
     if args.command == "status":
         return inspect_active(panel, store)
+    if args.command == "preview-migration":
+        return inspect_standard_cascade(panel, store)
+    if args.command == "migrate":
+        return migrate_standard_cascade(panel, store, health_check=_health)
     if args.command == "add":
         link = stdin_values[0]
-        if not args.exit_id or not args.label:
+        if args.exit_id:
             raise AdapterError("add_arguments_invalid")
-        return add_exit(
-            panel, store, link, args.exit_id, args.label,
+        return add_exit_auto(
+            panel, store, link, args.label or "",
             build_outbound, manifest_metadata, health_check=_health,
         )
     if args.command == "remove":
