@@ -388,7 +388,7 @@ class MultiExitTransactions(unittest.TestCase):
         template, _ = self._standard_cascade_template()
         panel, store = FakePanel(template, fail_save=True), MemoryStore()
         before = copy.deepcopy(panel.template)
-        with self.assertRaisesRegex(TransactionError, "health_check_failed"):
+        with self.assertRaisesRegex(TransactionError, "migration_failed_rolled_back"):
             migrate_standard_cascade(panel, store)
         self.assertEqual(panel.template, before)
         self.assertIsNone(store.value)
