@@ -340,7 +340,7 @@ class MultiExitTransactions(unittest.TestCase):
         second = add_exit_auto(panel, store, second_link, "", build_outbound, manifest_metadata)
         self.assertEqual((first["exit_id"], second["exit_id"]), ("1", "2"))
         self.assertEqual([item["label"] for item in store.value["exits"]],
-                         ["cascade-exit", "cascade-exit2"])
+                         ["mx-exit-1", "mx-exit-2"])
 
     def test_auto_identity_skips_occupied_id_and_label(self):
         from manager import allocate_exit_identity
@@ -352,7 +352,7 @@ class MultiExitTransactions(unittest.TestCase):
         }]
         template = FakePanel().template
         template["outbounds"].append({"tag": "mx-exit-2", "protocol": "vless"})
-        self.assertEqual(allocate_exit_identity(manifest, template), ("3", "cascade-exit3"))
+        self.assertEqual(allocate_exit_identity(manifest, template), ("3", "mx-exit-3"))
 
     def test_auto_identity_rejects_duplicate_custom_label(self):
         from manager import add_exit_auto
@@ -396,7 +396,7 @@ class MultiExitTransactions(unittest.TestCase):
         expected["tag"] = result["tag"]
         self.assertEqual(adopted, expected)
         self.assertEqual(store.value["exits"][0]["id"], "1")
-        self.assertEqual(store.value["exits"][0]["label"], "cascade-exit")
+        self.assertEqual(store.value["exits"][0]["label"], "mx-exit-1")
         self.assertEqual(panel.template["routing"]["rules"][0]["outboundTag"], "blocked")
 
     def test_migration_save_failure_rolls_back_original_cascade(self):
