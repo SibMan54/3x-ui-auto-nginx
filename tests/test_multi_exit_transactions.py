@@ -314,3 +314,94 @@ class MultiExitTransactions(unittest.TestCase):
             disable_multi_exit(panel, store)
         writes_after = sum(path == "panel/api/xray/update" for path, _ in panel.calls)
         self.assertEqual(writes_after, writes_before)
+
+
+    def test_auto_identity_uses_first_free_id_and_generated_labels(self):
+        from manager import add_exit_auto
+        panel, store = FakePanel(), MemoryStore()
+        first = add_exit_auto(panel, store, LINK, "", build_outbound, manifest_metadata)
+        second_link = LINK.replace("exit.example.net", "de.example.net")
+        second = add_exit_auto(panel, store, second_link, "", build_outbound, manifest_metadata)
+        self.assertEqual((first["exit_id"], second["exit_id"]), ("1", "2"))
+        self.assertEqual([item["label"] for item in store.value["exits"]],
+                         ["cascade-exit", "cascade-exit2"])
+
+    def test_auto_identity_skips_occupied_id_and_label(self):
+        from manager import allocate_exit_identity
+        manifest = empty_manifest()
+        manifest["exits"] = [{
+            "id": "1", "tag": "mx-exit-1", "label": "cascade-exit",
+            "host": "exit.example.net", "port": 443,
+            "transport": "vless-reality-tcp-vision", "enabled": True,
+        }]
+        template = FakePanel().template
+        template["outbounds"].append({"tag": "mx-exit-2", "protocol": "vless"})
+        self.assertEqual(allocate_exit_identity(manifest, template), ("3", "cascade-exit3"))
+
+    def test_auto_identity_rejects_duplicate_custom_label(self):
+        from manager import add_exit_auto
+        panel, store = FakePanel(), MemoryStore()
+        add_exit_auto(panel, store, LINK, "My Exit", build_outbound, manifest_metadata)
+        second_link = LINK.replace("exit.example.net", "de.example.net")
+        with self.assertRaisesRegex(TransactionError, "exit_label_already_exists"):
+            add_exit_auto(panel, store, second_link, "my exit", build_outbound, manifest_metadata)
+
+    def _standard_cascade_template(self):
+        template = FakePanel().template
+        original = build_outbound(LINK, "temporary")
+        original["tag"] = "cascade-exit"
+        template["outbounds"].append(original)
+        template["routing"]["rules"] = [
+            {"type": "field", "domain": ["geosite:category-ru"], "outboundTag": "direct", "comment": "CASCADE - RU", "enabled": True},
+            {"type": "field", "ip": ["geoip:ru"], "outboundTag": "direct", "comment": "CASCADE - RU2", "enabled": True},
+            {"type": "field", "network": "tcp,udp", "outboundTag": "cascade-exit", "comment": "CASCADE - EXIT", "enabled": True},
+        ]
+        return template, original
+
+    def test_standard_cascade_migration_preview_is_read_only(self):
+        from manager import inspect_standard_cascade
+        template, _ = self._standard_cascade_template()
+        panel, store = FakePanel(template), MemoryStore()
+        before = copy.deepcopy(panel.template)
+        result = inspect_standard_cascade(panel, store)
+        self.assertEqual(result["state"], "available")
+        self.assertEqual(panel.template, before)
+        self.assertNotIn("panel/api/xray/update", [call[0] for call in panel.calls])
+
+    def test_standard_cascade_migration_preserves_outbound_and_foreign_rules(self):
+        from manager import migrate_standard_cascade
+        template, original = self._standard_cascade_template()
+        template["routing"]["rules"].insert(0, {
+            "type": "field", "protocol": ["bittorrent"], "outboundTag": "blocked"})
+        panel, store = FakePanel(template), MemoryStore()
+        result = migrate_standard_cascade(panel, store)
+        adopted = next(item for item in panel.template["outbounds"] if item["tag"] == result["tag"])
+        expected = copy.deepcopy(original)
+        expected["tag"] = result["tag"]
+        self.assertEqual(adopted, expected)
+        self.assertEqual(store.value["exits"][0]["id"], "1")
+        self.assertEqual(store.value["exits"][0]["label"], "cascade-exit")
+        self.assertEqual(panel.template["routing"]["rules"][0]["outboundTag"], "blocked")
+
+    def test_migration_save_failure_rolls_back_original_cascade(self):
+        from manager import migrate_standard_cascade
+        template, _ = self._standard_cascade_template()
+        panel, store = FakePanel(template, fail_save=True), MemoryStore()
+        before = copy.deepcopy(panel.template)
+        with self.assertRaisesRegex(TransactionError, "migration_failed_rolled_back"):
+            migrate_standard_cascade(panel, store)
+        self.assertEqual(panel.template, before)
+        self.assertIsNone(store.value)
+
+    def test_migration_refusal_does_not_change_standard_cascade(self):
+        from manager import inspect_standard_cascade, migrate_standard_cascade
+        template, _ = self._standard_cascade_template()
+        panel, store = FakePanel(template), MemoryStore()
+        before = copy.deepcopy(panel.template)
+        preview = inspect_standard_cascade(panel, store)
+        self.assertEqual(preview["state"], "available")
+        # Declining means the caller does not invoke migrate_standard_cascade.
+        self.assertEqual(panel.template, before)
+        self.assertNotIn("panel/api/xray/update", [call[0] for call in panel.calls])
+        with self.assertRaisesRegex(TransactionError, "standard_cascade_not_available"):
+            migrate_standard_cascade(FakePanel(), MemoryStore())
