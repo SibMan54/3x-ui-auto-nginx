@@ -519,7 +519,7 @@ To recover, restore exit server availability or reconfigure the entry VPS to use
 
 Multi-Exit Manager connects several independent exit servers to one entry VPS. Xray distributes matching traffic across available exits, while Observatory checks their availability.
 
-**Important:** Configure Multi-Exit on the entry VPS only. Each exit VPS must already have a **VLESS + REALITY + TCP + XTLS Vision** inbound profile. Prepare a separate VLESS link for every exit. Standard Cascade and Multi-Exit cannot run together: if the manager detects standard Cascade resources, it refuses to change the configuration.
+**Important:** Configure Multi-Exit on the entry VPS only. Each exit VPS must already have a **VLESS + REALITY + TCP + XTLS Vision** inbound profile. Prepare a separate VLESS link for every new exit. A supported standard Cascade can be adopted by Multi-Exit through the first Add exit operation; ambiguous or incomplete configurations are refused without changes.
 
 ### Prepare the exit links
 
