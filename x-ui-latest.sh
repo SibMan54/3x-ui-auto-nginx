@@ -4643,7 +4643,7 @@ multi_exit_credentials() {
 
 multi_exit_action() (
     set +x
-    local action=$1 command exit_id='' exit_label='' strategy='' probe_url='' probe_interval='' probe_timeout='' status=0
+    local action=$1 command exit_id='' exit_label='' strategy='' probe_url='' probe_interval='' probe_timeout='' status=0 preview_state='' preview_reason=''
     local -a arguments=()
     trap 'unset cascade_username cascade_password cascade_link cascade_result; [[ -z "$CASCADE_STAGE" ]] || rm -rf -- "$CASCADE_STAGE"' EXIT
     trap 'exit 130' INT
@@ -4655,14 +4655,8 @@ multi_exit_action() (
         exit 1
     }
     case "$action" in
-        status|health|disable|preview-migration) command=$action ;;
-        add)
-            command=add
-            ui_text 'Display label (optional; Enter generates cascade-exit name): ' 'Название выхода (необязательно; Enter — автоматическое имя cascade-exit): '
-            IFS= read -r exit_label || exit 0
-            ui_text 'Paste VLESS REALITY TCP Vision link: ' 'Вставьте VLESS REALITY TCP Vision ссылку: '
-            IFS= read -r cascade_link || exit 0
-            [[ -z $exit_label ]] || arguments+=(--label "$exit_label") ;;
+        status|health|disable) command=$action ;;
+        add) command=add ;;
         remove)
             command=remove
             ui_text 'Exit ID to remove: ' 'ID выхода для удаления: '
@@ -4689,38 +4683,90 @@ multi_exit_action() (
         cascade_confirm || exit 0
     fi
     multi_exit_credentials || exit 0
-    if [[ $command == preview-migration ]]; then
-        cascade_result=$({ printf '%s\\0%s\\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool "$command" 2>/dev/null) || status=$?
-        if (( status == 0 )); then
-            if ! printf '%s\\n' "$cascade_result" | python3 -I -c '
-import json,sys
-p=json.load(sys.stdin); r=p.get("result",{})
-if p.get("ok") is not True or r.get("state") != "available": sys.exit(1)
-print("Standard Cascade detected:")
-print("  Existing outbound: cascade-exit")
-print("  Destination: {}:{}".format(r.get("host","?"),r.get("port","?")))
-print("  New Multi-Exit name: {}".format(r.get("label","?")))
-print("  Existing VLESS/REALITY credentials will be retained in Xray.")
-'; then
-                ui_warn "$(ui_text 'The standard Cascade cannot be migrated safely. No changes were made.' 'Стандартный Cascade нельзя безопасно преобразовать. Изменения не внесены.')"
-                exit 1
-            fi
-            ui_wrap '38;5;208' "$(ui_text 'The existing cascade-exit outbound will be adopted by Multi-Exit. Its VLESS/REALITY settings are preserved; standard Cascade routing rules are replaced. Continue?' 'Существующий outbound cascade-exit будет принят менеджером Multi-Exit. Параметры VLESS/REALITY сохранятся, правила стандартного Cascade будут заменены. Продолжить?')"
-            cascade_confirm || exit 0
-            command=migrate
-        fi
-    fi
-    if (( status == 0 )); then
-        if [[ $command == add ]]; then
-            cascade_result=$({ printf '%s\\0%s\\0%s\\0' "$cascade_username" "$cascade_password" "$cascade_link"; } | multi_exit_tool "$command" "${arguments[@]}" 2>/dev/null) || status=$?
-        elif [[ $command != preview-migration ]]; then
-            cascade_result=$({ printf '%s\\0%s\\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool "$command" "${arguments[@]}" 2>/dev/null) || status=$?
-        fi
-    fi
+
+    # Add detects a migratable standard Cascade before asking for a new link.
     if [[ $command == add ]]; then
-        cascade_result=$({ printf '%s\0%s\0%s\0' "$cascade_username" "$cascade_password" "$cascade_link"; } | multi_exit_tool "$command" "${arguments[@]}" 2>/dev/null) || status=$?
+        cascade_result=$({ printf '%s\0%s\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool preview-migration 2>/dev/null) || status=$?
+        if (( status != 0 )); then
+            ui_warn "$(ui_text 'Could not inspect the current Xray configuration. No changes were made.' 'Не удалось проверить текущую конфигурацию Xray. Изменения не внесены.')"
+            exit "$status"
+        fi
+        preview_state=$(printf '%s\n' "$cascade_result" | python3 -I -c '
+import json,sys
+try:
+    payload=json.load(sys.stdin)
+    if payload.get("ok") is not True: sys.exit(2)
+    result=payload.get("result")
+    if not isinstance(result,dict): sys.exit(2)
+    print(result.get("state","invalid"))
+except Exception:
+    sys.exit(2)
+') || {
+            ui_warn "$(ui_text 'The Multi-Exit helper returned an invalid migration preview. No changes were made.' 'Модуль Multi-Exit вернул некорректный результат проверки миграции. Изменения не внесены.')"
+            exit 1
+        }
+        case "$preview_state" in
+            available)
+                if ! printf '%s\n' "$cascade_result" | python3 -I -c '
+import json,sys
+ru = len(sys.argv)>1 and sys.argv[1]=="ru"
+p=json.load(sys.stdin); r=p["result"]
+def say(en,ru_text): print(ru_text if ru else en)
+say("Standard Cascade detected:", "Обнаружен стандартный каскад:")
+say("  Existing outbound: cascade-exit", "  Существующий outbound: cascade-exit")
+say("  Destination: {}:{}".format(r.get("host","?"),r.get("port","?")),
+    "  Адрес выхода: {}:{}".format(r.get("host","?"),r.get("port","?")))
+say("  New Multi-Exit name: {}".format(r.get("label","?")),
+    "  Имя выхода Multi-Exit: {}".format(r.get("label","?")))
+say("  Existing VLESS/REALITY credentials will be retained in Xray.",
+    "  Существующие параметры VLESS/REALITY сохранятся в Xray.")
+' "$UI_LANG"; then
+                    ui_warn "$(ui_text 'Could not display the migration preview. No changes were made.' 'Не удалось отобразить предварительный просмотр миграции. Изменения не внесены.')"
+                    exit 1
+                fi
+                ui_wrap '38;5;208' "$(ui_text 'The existing cascade-exit outbound will be adopted by Multi-Exit. Its VLESS/REALITY settings are preserved; standard Cascade routing rules are replaced. Continue?' 'Существующий outbound cascade-exit будет принят менеджером Multi-Exit. Параметры VLESS/REALITY сохранятся, правила стандартного Cascade будут заменены. Продолжить?')"
+                cascade_confirm || exit 0
+                command=migrate
+                ;;
+            absent)
+                ui_text 'Display label (optional; Enter generates cascade-exit name): ' 'Название выхода (необязательно; Enter — автоматическое имя cascade-exit): '
+                IFS= read -r exit_label || exit 0
+                ui_text 'Paste VLESS REALITY TCP Vision link: ' 'Вставьте VLESS REALITY TCP Vision ссылку: '
+                IFS= read -r cascade_link || exit 0
+                [[ -z $exit_label ]] || arguments+=(--label "$exit_label")
+                ;;
+            unavailable)
+                preview_reason=$(printf '%s\n' "$cascade_result" | python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("result",{}).get("reason","unknown"))' 2>/dev/null || true)
+                if [[ $preview_reason == multi_exit_artifacts_present ]]; then
+                    # An already active Multi-Exit may receive additional exits.
+                    cascade_result=$({ printf '%s\0%s\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool status 2>/dev/null) || status=$?
+                    if (( status == 0 )) && printf '%s\n' "$cascade_result" | python3 -I -c 'import json,sys; p=json.load(sys.stdin); sys.exit(0 if p.get("ok") is True and p.get("result",{}).get("state")=="active" else 1)'; then
+                        ui_text 'Display label (optional): ' 'Название выхода (необязательно): '
+                        IFS= read -r exit_label || exit 0
+                        ui_text 'Paste VLESS REALITY TCP Vision link: ' 'Вставьте VLESS REALITY TCP Vision ссылку: '
+                        IFS= read -r cascade_link || exit 0
+                        [[ -z $exit_label ]] || arguments+=(--label "$exit_label")
+                    else
+                        ui_warn "$(ui_text 'The current Xray configuration contains conflicting Multi-Exit resources. No changes were made.' 'В конфигурации Xray обнаружены конфликтующие ресурсы Multi-Exit. Изменения не внесены.')"
+                        exit 1
+                    fi
+                else
+                    ui_warn "$(ui_text 'The standard Cascade cannot be migrated safely. No changes were made.' 'Стандартный Cascade нельзя безопасно преобразовать. Изменения не внесены.')"
+                    exit 1
+                fi
+                ;;
+            *)
+                ui_warn "$(ui_text 'The current Xray configuration is not safe to modify. No changes were made.' 'Текущую конфигурацию Xray небезопасно изменять. Изменения не внесены.')"
+                exit 1
+                ;;
+        esac
+    fi
+
+    # Exactly one operation is sent to the adapter; secrets remain NUL-delimited stdin.
+    if [[ $command == add ]]; then
+        cascade_result=$({ printf '%s\0%s\0%s\0' "$cascade_username" "$cascade_password" "$cascade_link"; } | multi_exit_tool "$command" "\${arguments[@]}" 2>/dev/null) || status=$?
     else
-        cascade_result=$({ printf '%s\0%s\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool "$command" "${arguments[@]}" 2>/dev/null) || status=$?
+        cascade_result=$({ printf '%s\0%s\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool "$command" "\${arguments[@]}" 2>/dev/null) || status=$?
     fi
     unset cascade_username cascade_password cascade_link
     printf '%s\n' "$cascade_result" | python3 -I -c '
@@ -4797,7 +4843,7 @@ multi_exit_menu() {
     local choice status
     while true; do
         ui_header "$(ui_text 'MULTI-EXIT MANAGER' 'МЕНЕДЖЕР MULTI-EXIT')"
-        ui_text '\n  1. Status\n  2. Add exit\n  3. Remove exit\n  4. Balancing strategy\n  5. Observatory settings\n  6. Health check\n  7. Disable Multi-Exit\n  8. Convert standard Cascade\n' '\n  1. Состояние\n  2. Добавить выход\n  3. Удалить выход\n  4. Стратегия балансировки\n  5. Настройки Observatory\n  6. Проверка доступности\n  7. Отключить Multi-Exit\n  8. Преобразовать стандартный Cascade\n'
+        ui_text '\n  1. Status\n  2. Add exit\n  3. Remove exit\n  4. Balancing strategy\n  5. Observatory settings\n  6. Health check\n  7. Disable Multi-Exit\n' '\n  1. Состояние\n  2. Добавить выход\n  3. Удалить выход\n  4. Стратегия балансировки\n  5. Настройки Observatory\n  6. Проверка доступности\n  7. Отключить Multi-Exit\n'
         ui_back "$(ui_text '  0. Back' '  0. Назад')"
         printf '\n'; ui_prompt
         IFS= read -r choice || return 0
@@ -4810,7 +4856,6 @@ multi_exit_menu() {
             5) multi_exit_action observatory; status=$? ;;
             6) multi_exit_action health; status=$? ;;
             7) multi_exit_action disable; status=$? ;;
-            8) multi_exit_action preview-migration; status=$? ;;
             *) ui_text 'Invalid selection.\n' 'Неверный выбор.\n'; continue ;;
         esac
         (( status != 130 && status != 143 )) || return "$status"
