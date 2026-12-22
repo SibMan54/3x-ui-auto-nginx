@@ -4773,12 +4773,17 @@ say("  Existing VLESS/REALITY credentials will be retained in Xray.",
 import json,sys
 ru = len(sys.argv) > 1 and sys.argv[1] == "ru"
 def say(en, ru_text): print(ru_text if ru else en)
+def value(key, default=None):
+    item = result.get(key, default)
+    return item
+def label(en, ru_text, item):
+    print("  {}: {}".format(ru_text if ru else en, item))
 states = {
  "active": ("Multi-Exit is active", "Multi-Exit активен"),
  "disabled": ("Multi-Exit is disabled", "Multi-Exit отключён"),
  "conflict": ("Configuration conflict detected", "Обнаружен конфликт конфигурации"),
  "added": ("Exit added successfully", "Выход успешно добавлен"),
-  "migrated": ("Standard Cascade converted to Multi-Exit", "Стандартный Cascade преобразован в Multi-Exit"),
+ "migrated": ("Standard Cascade converted to Multi-Exit", "Стандартный Cascade преобразован в Multi-Exit"),
  "removed": ("Exit removed successfully", "Выход удалён"),
  "updated": ("Settings updated successfully", "Настройки успешно обновлены"),
 }
@@ -4788,53 +4793,136 @@ errors = {
  "panel_response_invalid": ("The panel returned an invalid response", "Панель вернула некорректный ответ"),
  "panel_rejected_request": ("The panel rejected the request", "Панель отклонила запрос"),
  "multi_exit_not_enabled": ("Multi-Exit is not enabled", "Multi-Exit не включён"),
+ "multi_exit_not_active": ("Multi-Exit is not active", "Multi-Exit не активен"),
  "exit_not_found": ("The requested exit was not found", "Указанный выход не найден"),
  "exit_already_exists": ("An exit with this ID already exists", "Выход с таким ID уже существует"),
+ "exit_label_already_exists": ("An exit with this label already exists", "Выход с таким названием уже существует"),
  "strategy_invalid": ("Unsupported balancing strategy", "Неподдерживаемая стратегия балансировки"),
  "outbound_test_failed": ("The exit connectivity test failed; configuration was not applied", "Проверка подключения к выходу не пройдена; конфигурация не применена"),
+ "health_check_failed": ("The post-change health check failed; the previous configuration was restored", "Проверка после изменения не пройдена; предыдущая конфигурация восстановлена"),
+ "migration_failed_rolled_back": ("Migration failed; the original Cascade was restored", "Миграция не выполнена; исходный Cascade восстановлен"),
+ "remove_failed_rolled_back": ("Removal failed; the previous Multi-Exit configuration was restored", "Удаление не выполнено; предыдущая конфигурация Multi-Exit восстановлена"),
+ "disable_failed_rolled_back": ("Disable failed; the previous Multi-Exit configuration was restored", "Отключение не выполнено; предыдущая конфигурация Multi-Exit восстановлена"),
+ "strategy_update_failed_rolled_back": ("Strategy update failed; previous settings were restored", "Не удалось изменить стратегию; прежние настройки восстановлены"),
+ "observatory_update_failed_rolled_back": ("Observatory update failed; previous settings were restored", "Не удалось изменить Observatory; прежние настройки восстановлены"),
  "transaction_failed_rolled_back": ("The operation failed; previous configuration was restored", "Операция не выполнена; предыдущая конфигурация восстановлена"),
- "transaction_failed_rollback_unverified": ("The operation and rollback could not be verified; inspect Xray configuration", "Не удалось подтвердить операцию и откат; проверьте конфигурацию Xray"),
+ "transaction_failed_rollback_unverified": ("The operation and rollback could not be verified; inspect Xray configuration before retrying", "Не удалось подтвердить операцию и откат; перед повтором проверьте конфигурацию Xray"),
 }
-try: payload=json.load(sys.stdin)
+try:
+    payload = json.load(sys.stdin)
 except Exception:
- say("Multi-Exit: invalid helper response", "Multi-Exit: некорректный ответ модуля"); sys.exit(1)
+    say("Multi-Exit: invalid helper response", "Multi-Exit: некорректный ответ модуля")
+    sys.exit(1)
 if payload.get("ok") is not True:
- code=payload.get("error","operation_failed")
- say(*errors.get(code, ("Multi-Exit operation failed: "+str(code), "Ошибка Multi-Exit: "+str(code))))
- sys.exit(1)
-result=payload.get("result")
-if not isinstance(result,dict):
- say("Multi-Exit operation completed", "Операция Multi-Exit завершена"); sys.exit(0)
-state=result.get("state")
-if state in states: say(*states[state])
-elif state: say("Status: "+str(state), "Состояние: "+str(state))
-labels={
- "strategy": ("Balancing strategy","Стратегия балансировки"),
- "exit_count": ("Configured exits","Всего выходов"),
- "enabled_exit_count": ("Enabled exits","Активных выходов"),
- "exit_id": ("Exit ID","ID выхода"),
- "remaining_exits": ("Remaining exits","Осталось выходов"),
+    code = payload.get("error", "operation_failed")
+    say(*errors.get(code, ("Multi-Exit operation failed: " + str(code), "Ошибка Multi-Exit: " + str(code))))
+    sys.exit(1)
+result = payload.get("result")
+if not isinstance(result, dict):
+    say("Multi-Exit operation completed", "Операция Multi-Exit завершена")
+    sys.exit(0)
+state = result.get("state")
+if state in states:
+    say(*states[state])
+elif state:
+    say("Status: " + str(state), "Состояние: " + str(state))
+strategy_names = {
+ "random": ("Random", "Случайный выбор"),
+ "roundRobin": ("Round Robin", "По очереди"),
+ "leastPing": ("Least Ping", "Минимальный пинг"),
+ "leastLoad": ("Least Load", "Минимальная нагрузка"),
 }
-strategies={"random":"Random","roundRobin":"Round Robin","leastPing":"Least Ping","leastLoad":"Least Load"}
-for key,label in labels.items():
- if key in result:
-  value=result[key]
-  if key=="strategy": value=strategies.get(value,value)
-  print("  {}: {}".format(label[1] if ru else label[0],value))
-exits=result.get("exits")
-if isinstance(exits,list):
- say("Exits:", "Выходы:")
- if not exits: say("  (none)", "  (нет)")
- for item in exits:
-  if isinstance(item,dict):
-   enabled=item.get("enabled") is True
-   status=("enabled" if enabled else "disabled") if not ru else ("включён" if enabled else "выключен")
-   print("  - {} [{}] {}:{} — {}".format(item.get("label") or item.get("id","?"),item.get("id","?"),item.get("host","?"),item.get("port","?"),status))
-obs=result.get("observatory")
-if isinstance(obs,dict):
- say("Observatory:", "Настройки Observatory:")
- for key,title in (("probe_url",("URL","URL")),("probe_interval",("Interval","Интервал")),("probe_timeout",("Timeout","Тайм-аут"))):
-  if key in obs: print("  {}: {}".format(title[1] if ru else title[0],obs[key]))
+strategy = result.get("strategy")
+if strategy:
+    label("Balancing strategy", "Стратегия балансировки",
+          strategy_names.get(strategy, (strategy, strategy))[1 if ru else 0])
+if "exit_count" in result:
+    label("Configured exits", "Всего выходов", result["exit_count"])
+if "enabled_exit_count" in result:
+    label("Enabled exits", "Активных выходов", result["enabled_exit_count"])
+if "remaining_exits" in result:
+    label("Remaining exits", "Осталось выходов", result["remaining_exits"])
+def show_exit(item, heading_en, heading_ru):
+    if not isinstance(item, dict):
+        return
+    say(heading_en, heading_ru)
+    label("Name", "Название", item.get("label") or item.get("id", "?"))
+    label("ID", "ID", item.get("id", "?"))
+    if item.get("host") is not None and item.get("port") is not None:
+        label("Server", "Сервер", "{}:{}".format(item["host"], item["port"]))
+    if item.get("tag"):
+        label("Xray outbound", "Исходящее подключение Xray", item["tag"])
+    if "enabled" in item:
+        label("State", "Состояние",
+              ("enabled" if item["enabled"] else "disabled") if not ru else
+              ("включён" if item["enabled"] else "выключен"))
+added = result.get("exit")
+if added:
+    show_exit(added, "Created exit:", "Созданный выход:")
+removed = result.get("removed_exit")
+if removed:
+    show_exit(removed, "Removed exit:", "Удалённый выход:")
+removed_list = result.get("removed_exit_list")
+if isinstance(removed_list, list):
+    say("Removed exits:", "Удалённые выходы:")
+    for item in removed_list:
+        if isinstance(item, dict):
+            label(item.get("label", "Exit"), "Выход", "{} [{}]".format(item.get("label", item.get("id", "?")), item.get("id", "?")))
+exits = result.get("exits")
+if isinstance(exits, list):
+    say("Current exits:", "Текущие выходы:")
+    if not exits:
+        say("  (none)", "  (нет)")
+    for item in exits:
+        if isinstance(item, dict):
+            status_text = ("enabled" if item.get("enabled") is True else "disabled")
+            if ru:
+                status_text = "включён" if item.get("enabled") is True else "выключен"
+            print("  - {} [{}] {}:{} — {}".format(
+                item.get("label") or item.get("id", "?"), item.get("id", "?"),
+                item.get("host", "?"), item.get("port", "?"), status_text))
+observatory = result.get("observatory")
+if isinstance(observatory, dict):
+    say("Saved Observatory settings:", "Сохранённые настройки Observatory:")
+    for key, en, ru_label in (
+        ("probe_url", "Probe URL", "URL проверки"),
+        ("probe_interval", "Probe interval", "Интервал проверки"),
+        ("probe_timeout", "Probe timeout", "Тайм-аут проверки"),
+    ):
+        if key in observatory:
+            label(en, ru_label, observatory[key])
+if state in ("added", "migrated", "removed", "updated", "disabled"):
+    say("Traffic routing:", "Маршрутизация трафика:")
+    if state in ("added", "migrated", "updated") and result.get("routing_active", True):
+        say("  Xray balancer mx-balancer selects enabled mx-exit-* outbounds using the saved strategy.",
+            "  Балансировщик Xray mx-balancer выбирает включённые подключения mx-exit-* по сохранённой стратегии.")
+        say("  If no eligible exit is available, mx-blackhole blocks traffic instead of sending it directly.",
+            "  Если подходящего выхода нет, mx-blackhole блокирует трафик вместо прямого выхода в интернет.")
+    elif state == "removed" and result.get("routing_active"):
+        say("  Traffic continues through the remaining enabled exits; the balancer and fallback remain configured.",
+            "  Трафик продолжает идти через оставшиеся включённые выходы; балансировщик и резервный блокиратор сохранены.")
+    elif state in ("removed", "disabled"):
+        say("  Multi-Exit routing has been removed. The manager no longer directs traffic through these exits; check your remaining Xray routing rules and default outbound.",
+            "  Маршрутизация Multi-Exit удалена. Менеджер больше не направляет трафик через эти выходы; проверьте оставшиеся правила Xray и исходящее подключение по умолчанию.")
+    if state in ("added", "migrated", "removed", "updated", "disabled"):
+        say("  Xray settings were saved and read back successfully.",
+            "  Настройки Xray сохранены и успешно проверены повторным чтением.")
+        say("  Existing user profiles and subscription links were not changed by this operation.",
+            "  Профили пользователей и ссылки подписок этой операцией не изменялись.")
+        say("  Active users may need to reconnect briefly while Xray applies the new configuration.",
+            "  При применении новой конфигурации Xray активным пользователям может потребоваться краткое переподключение.")
+if state == "disabled":
+    say("  Multi-Exit manifest is disabled; all verified manager-owned exits and routing components were removed.",
+        "  Манифест Multi-Exit отключён; все подтверждённые ресурсы и правила менеджера удалены.")
+if state == "active":
+    label("Configured exits", "Всего выходов", result.get("exit_count", 0))
+    label("Enabled exits", "Активных выходов", result.get("enabled_exit_count", 0))
+health = result.get("exits") if result.get("state") in ("healthy", "degraded", "unavailable", "unknown") else None
+if isinstance(health, list):
+    for item in health:
+        if isinstance(item, dict):
+            state_text = item.get("state", "unknown")
+            print("  - {}: {}".format(item.get("label") or item.get("id", "?"), state_text))
 ' "$UI_LANG" || status=1
     exit "$status"
 )
