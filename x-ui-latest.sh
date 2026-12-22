@@ -4669,12 +4669,12 @@ multi_exit_action() (
 
     # Ask for operation-specific arguments only after panel authentication.
     if [[ $command == remove ]]; then
-        exit_list=$({ printf '%s\\0%s\\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool exits 2>/dev/null) || status=$?
+        exit_list=$({ printf '%s\0%s\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool exits 2>/dev/null) || status=$?
         if (( status != 0 )); then
             ui_refuse "$(ui_text 'Could not load the current exit list. No changes were made.' 'Не удалось получить список выходов. Изменения не внесены.')"
             exit "$status"
         fi
-        printf '%s\\n' "$exit_list" | python3 -I -c '
+        printf '%s\n' "$exit_list" | python3 -I -c '
 import json,sys
 p=json.load(sys.stdin)
 if p.get("ok") is not True: sys.exit(1)
@@ -4686,7 +4686,7 @@ for i,item in enumerate(exits,1):
     port=item.get("port","?")
     print("{} . {} ({}:{})".format(i,label,host,port))
 ' "$UI_LANG" || exit 1
-        exit_count=$(printf '%s\\n' "$exit_list" | python3 -I -c 'import json,sys; print(len(json.load(sys.stdin).get("result",{}).get("exits",[])))') || exit 1
+        exit_count=$(printf '%s\n' "$exit_list" | python3 -I -c 'import json,sys; print(len(json.load(sys.stdin).get("result",{}).get("exits",[])))') || exit 1
         (( exit_count > 0 )) || exit 0
         ui_text 'Select exit number to remove: ' 'Выберите номер выхода для удаления: '
         IFS= read -r exit_id || exit 0
@@ -4694,7 +4694,7 @@ for i,item in enumerate(exits,1):
             ui_refuse "$(ui_text 'Invalid exit selection. Nothing was changed.' 'Неверный номер выхода. Изменения не внесены.')"
             exit 1
         }
-        exit_id=$(printf '%s\\n' "$exit_list" | python3 -I -c 'import json,sys; n=int(sys.argv[1]); print(json.load(sys.stdin)["result"]["exits"][n-1]["id"])' "$exit_id") || exit 1
+        exit_id=$(printf '%s\n' "$exit_list" | python3 -I -c 'import json,sys; n=int(sys.argv[1]); print(json.load(sys.stdin)["result"]["exits"][n-1]["id"])' "$exit_id") || exit 1
         arguments+=(--id "$exit_id")
         ui_wrap '38;5;208' "$(ui_text 'The selected exit will be removed. Continue?' 'Выбранный выход будет удалён. Продолжить?')"
         cascade_confirm || exit 0
