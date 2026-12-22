@@ -4643,7 +4643,7 @@ multi_exit_credentials() {
 
 multi_exit_action() (
     set +x
-    local action=$1 command exit_id='' exit_label='' strategy='' probe_url='' probe_interval='' probe_timeout='' status=0 preview_state='' preview_reason=''
+    local action=$1 command exit_id='' exit_label='' strategy='' status=0 preview_state='' preview_reason='' exit_list='' exit_count=0
     local -a arguments=()
     trap 'unset cascade_username cascade_password cascade_link cascade_result; [[ -z "$CASCADE_STAGE" ]] || rm -rf -- "$CASCADE_STAGE"' EXIT
     trap 'exit 130' INT
@@ -4657,25 +4657,8 @@ multi_exit_action() (
     case "$action" in
         status|health|disable) command=$action ;;
         add) command=add ;;
-        remove)
-            command=remove
-            ui_text 'Exit ID to remove: ' 'ID выхода для удаления: '
-            IFS= read -r exit_id || exit 0
-            arguments+=(--id "$exit_id") ;;
-        strategy)
-            command=strategy
-            ui_text 'Strategy (random / roundRobin / leastPing / leastLoad): ' 'Стратегия (random / roundRobin / leastPing / leastLoad): '
-            IFS= read -r strategy || exit 0
-            arguments+=(--strategy "$strategy") ;;
-        observatory)
-            command=observatory
-            ui_text 'Probe URL [https://www.gstatic.com/generate_204]: ' 'URL проверки [https://www.gstatic.com/generate_204]: '
-            IFS= read -r probe_url || exit 0; [[ -n $probe_url ]] || probe_url=https://www.gstatic.com/generate_204
-            ui_text 'Probe interval [1m]: ' 'Интервал проверки [1m]: '
-            IFS= read -r probe_interval || exit 0; [[ -n $probe_interval ]] || probe_interval=1m
-            ui_text 'Probe timeout [5s]: ' 'Тайм-аут проверки [5s]: '
-            IFS= read -r probe_timeout || exit 0; [[ -n $probe_timeout ]] || probe_timeout=5s
-            arguments+=(--probe-url "$probe_url" --probe-interval "$probe_interval" --probe-timeout "$probe_timeout") ;;
+        remove) command=remove ;;
+        strategy) command=strategy ;;
         *) exit 2 ;;
     esac
     if [[ $command == disable ]]; then
@@ -4683,6 +4666,43 @@ multi_exit_action() (
         cascade_confirm || exit 0
     fi
     multi_exit_credentials || exit 0
+
+    # Ask for operation-specific arguments only after panel authentication.
+    if [[ $command == remove ]]; then
+        exit_list=$({ printf '%s\\0%s\\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool exits 2>/dev/null) || status=$?
+        if (( status != 0 )); then
+            ui_refuse "$(ui_text 'Could not load the current exit list. No changes were made.' 'Не удалось получить список выходов. Изменения не внесены.')"
+            exit "$status"
+        fi
+        printf '%s\\n' "$exit_list" | python3 -I -c '
+import json,sys
+p=json.load(sys.stdin)
+if p.get("ok") is not True: sys.exit(1)
+exits=p.get("result",{}).get("exits",[])
+if not exits: print("No exits are available." if len(sys.argv)>1 and sys.argv[1]=="en" else "Нет доступных выходов.")
+for i,item in enumerate(exits,1):
+    label=item.get("label") or item.get("tag") or item.get("id","?")
+    host=item.get("host","?")
+    port=item.get("port","?")
+    print("{} . {} ({}:{})".format(i,label,host,port))
+' "$UI_LANG" || exit 1
+        exit_count=$(printf '%s\\n' "$exit_list" | python3 -I -c 'import json,sys; print(len(json.load(sys.stdin).get("result",{}).get("exits",[])))') || exit 1
+        (( exit_count > 0 )) || exit 0
+        ui_text 'Select exit number to remove: ' 'Выберите номер выхода для удаления: '
+        IFS= read -r exit_id || exit 0
+        [[ $exit_id =~ ^[0-9]+$ ]] && (( exit_id >= 1 && exit_id <= exit_count )) || {
+            ui_refuse "$(ui_text 'Invalid exit selection. Nothing was changed.' 'Неверный номер выхода. Изменения не внесены.')"
+            exit 1
+        }
+        exit_id=$(printf '%s\\n' "$exit_list" | python3 -I -c 'import json,sys; n=int(sys.argv[1]); print(json.load(sys.stdin)["result"]["exits"][n-1]["id"])' "$exit_id") || exit 1
+        arguments+=(--id "$exit_id")
+        ui_wrap '38;5;208' "$(ui_text 'The selected exit will be removed. Continue?' 'Выбранный выход будет удалён. Продолжить?')"
+        cascade_confirm || exit 0
+    elif [[ $command == strategy ]]; then
+        ui_text 'Strategy (random / roundRobin / leastPing / leastLoad): ' 'Стратегия (random / roundRobin / leastPing / leastLoad): '
+        IFS= read -r strategy || exit 0
+        arguments+=(--strategy "$strategy")
+    fi
 
     # Add detects a migratable standard Cascade before asking for a new link.
     if [[ $command == add ]]; then
@@ -4741,11 +4761,8 @@ say("  Existing VLESS/REALITY credentials will be retained in Xray.",
                     # An already active Multi-Exit may receive additional exits.
                     cascade_result=$({ printf '%s\0%s\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool status 2>/dev/null) || status=$?
                     if (( status == 0 )) && printf '%s\n' "$cascade_result" | python3 -I -c 'import json,sys; p=json.load(sys.stdin); sys.exit(0 if p.get("ok") is True and p.get("result",{}).get("state")=="active" else 1)'; then
-                        ui_text 'Display label (optional): ' 'Название выхода (необязательно): '
-                        IFS= read -r exit_label || exit 0
                         ui_text 'Paste VLESS REALITY TCP Vision link: ' 'Вставьте VLESS REALITY TCP Vision ссылку: '
                         IFS= read -r cascade_link || exit 0
-                        [[ -z $exit_label ]] || arguments+=(--label "$exit_label")
                     else
                         ui_refuse "$(ui_text 'The current Xray configuration contains conflicting Multi-Exit resources. No changes were made.' 'В конфигурации Xray обнаружены конфликтующие ресурсы Multi-Exit. Изменения не внесены.')"
                         exit 1
@@ -4881,16 +4898,6 @@ if isinstance(exits, list) and all(isinstance(item, dict) and "enabled" in item 
             print("  - {} [{}] {}:{} — {}".format(
                 item.get("label") or item.get("id", "?"), item.get("id", "?"),
                 item.get("host", "?"), item.get("port", "?"), status_text))
-observatory = result.get("observatory")
-if isinstance(observatory, dict):
-    say("Saved Observatory settings:", "Сохранённые настройки Observatory:")
-    for key, en, ru_label in (
-        ("probe_url", "Probe URL", "URL проверки"),
-        ("probe_interval", "Probe interval", "Интервал проверки"),
-        ("probe_timeout", "Probe timeout", "Тайм-аут проверки"),
-    ):
-        if key in observatory:
-            label(en, ru_label, observatory[key])
 if state in ("added", "migrated", "removed", "updated", "disabled", "active"):
     say("Traffic routing:", "Маршрутизация трафика:")
     if state in ("added", "migrated", "updated", "active") and result.get("routing_active", True):
@@ -4935,7 +4942,7 @@ multi_exit_menu() {
     local choice status
     while true; do
         ui_header "$(ui_text 'MULTI-EXIT MANAGER' 'МЕНЕДЖЕР MULTI-EXIT')"
-        ui_text '\n  1. Status\n  2. Add exit\n  3. Remove exit\n  4. Balancing strategy\n  5. Observatory settings\n  6. Health check\n  7. Disable Multi-Exit\n' '\n  1. Состояние\n  2. Добавить выход\n  3. Удалить выход\n  4. Стратегия балансировки\n  5. Настройки Observatory\n  6. Проверка доступности\n  7. Отключить Multi-Exit\n'
+        ui_text '\n  1. Status\n  2. Add exit\n  3. Remove exit\n  4. Balancing strategy\n  5. Health check\n  6. Disable Multi-Exit\n' '\n  1. Состояние\n  2. Добавить выход\n  3. Удалить выход\n  4. Стратегия балансировки\n  5. Проверка доступности\n  6. Отключить Multi-Exit\n'
         ui_back "$(ui_text '  0. Back' '  0. Назад')"
         printf '\n'; ui_prompt
         IFS= read -r choice || return 0
@@ -4945,9 +4952,8 @@ multi_exit_menu() {
             2) multi_exit_action add; status=$? ;;
             3) multi_exit_action remove; status=$? ;;
             4) multi_exit_action strategy; status=$? ;;
-            5) multi_exit_action observatory; status=$? ;;
-            6) multi_exit_action health; status=$? ;;
-            7) multi_exit_action disable; status=$? ;;
+            5) multi_exit_action health; status=$? ;;
+            6) multi_exit_action disable; status=$? ;;
             *) ui_text 'Invalid selection.\n' 'Неверный выбор.\n'; continue ;;
         esac
         (( status != 130 && status != 143 )) || return "$status"
