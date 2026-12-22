@@ -535,7 +535,7 @@ Connect to the entry VPS over SSH and launch the manager as root:
 curl -fSL https://github.com/SibMan54/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
 ```
 
-In the main menu, choose **5. Cascade → 2. Multi-Exit Manager**.
+In the main menu, choose **5. Cascade → 2. Multi-Exit Manager**. If a standard Cascade is already configured on the entry VPS, the first Add exit operation can offer to migrate it into Multi-Exit.
 
 Perform all remaining operations on the entry VPS. The manager asks for the local panel login and password when it connects to the panel. Input is hidden, and the credentials are not saved.
 
