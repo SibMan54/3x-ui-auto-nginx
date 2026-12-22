@@ -25,8 +25,8 @@ class CascadeManager(unittest.TestCase):
         for action, answers, expected in (
             ('status', 'fixture-user\nfixture-password\n',
              ['status']),
-            ('add', 'exit-a\nExit A\nvless://fixture-link\nfixture-user\nfixture-password\n',
-             ['add', '--id', 'exit-a', '--label', 'Exit A']),
+            ('add', 'Exit A\nvless://fixture-link\nfixture-user\nfixture-password\n',
+             ['add', '--label', 'Exit A']),
         ):
             with self.subTest(action=action), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
@@ -74,10 +74,10 @@ multi_exit_action "$2"
             multi = self.shell('recover_domain_operation() { :; }; manager_menu', '5\n2\n0\n0\n', language)
             self.assertEqual(multi.returncode, 0, multi.stderr)
             menu_values = (('Status', 'Add exit', 'Remove exit', 'Balancing strategy',
-                            'Observatory settings', 'Health check', 'Disable Multi-Exit')
+                            'Observatory settings', 'Health check', 'Disable Multi-Exit', 'Convert standard Cascade')
                            if language == 'en' else ('Состояние', 'Добавить выход', 'Удалить выход',
                             'Стратегия балансировки', 'Настройки Observatory',
-                            'Проверка доступности', 'Отключить Multi-Exit'))
+                            'Проверка доступности', 'Отключить Multi-Exit', 'Преобразовать стандартный Cascade'))
             for value in menu_values:
                 self.assertIn(value, multi.stdout)
 
