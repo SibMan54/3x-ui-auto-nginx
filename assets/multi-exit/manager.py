@@ -535,3 +535,164 @@ def disable_multi_exit(panel, store):
             raise
         raise TransactionError("disable_failed_rolled_back") from None
     return {"state": "disabled", "removed_exits": len(managed_tags)}
+
+
+def allocate_exit_identity(manifest, template):
+    """Allocate the next numeric internal ID and an unused cascade-exit label."""
+    used_ids = {item["id"] for item in manifest["exits"]}
+    used_tags = {item.get("tag") for item in template["outbounds"]}
+    used_labels = {item["label"].casefold() for item in manifest["exits"]}
+    for index in range(1, 1000000):
+        exit_id = str(index)
+        label = "cascade-exit" if index == 1 else "cascade-exit" + str(index)
+        if (exit_id not in used_ids and "mx-exit-" + exit_id not in used_tags
+                and label.casefold() not in used_labels):
+            return exit_id, label
+    raise TransactionError("exit_identity_space_exhausted")
+
+
+def add_exit_auto(panel, store, link, label, outbound_builder, metadata_builder,
+                  *, test_url=None, health_check=None):
+    """Add an exit using an internally allocated ID and optional display label."""
+    template, _ = read_template(panel)
+    manifest = _read_manifest(store)
+    exit_id, generated_label = allocate_exit_identity(manifest, template)
+    display_label = label.strip() if isinstance(label, str) else ""
+    if not display_label:
+        display_label = generated_label
+    return add_exit(panel, store, link, exit_id, display_label,
+                    outbound_builder, metadata_builder,
+                    test_url=test_url, health_check=health_check)
+
+
+def inspect_standard_cascade(panel, store):
+    """Read-only preview of a standard Cascade that can be migrated safely."""
+    template, _ = read_template(panel)
+    manifest = _read_manifest(store)
+    if manifest["enabled"] or manifest["exits"]:
+        return {"state": "unavailable", "reason": "multi_exit_artifacts_present"}
+    inspection = inspect_template(template, manifest)
+    if "multi_exit_artifacts_present" in inspection["conflicts"]:
+        return {"state": "unavailable", "reason": "multi_exit_artifacts_present"}
+    matches = [item for item in template["outbounds"] if item.get("tag") == "cascade-exit"]
+    rules = template["routing"]["rules"]
+    owned_rules = [item for item in rules if isinstance(item, dict)
+                   and item.get("comment") in STANDARD_CASCADE_COMMENTS]
+    if not matches and not owned_rules:
+        return {"state": "absent"}
+    if len(matches) != 1 or len(owned_rules) != len(STANDARD_CASCADE_COMMENTS):
+        return {"state": "unavailable", "reason": "standard_cascade_incomplete"}
+    if {item.get("comment") for item in owned_rules} != STANDARD_CASCADE_COMMENTS:
+        return {"state": "unavailable", "reason": "standard_cascade_rules_ambiguous"}
+    outbound = matches[0]
+    settings = outbound.get("settings")
+    stream = outbound.get("streamSettings")
+    reality = stream.get("realitySettings") if isinstance(stream, dict) else None
+    if (outbound.get("protocol") != "vless" or not isinstance(settings, dict)
+            or not isinstance(stream, dict) or stream.get("network") != "tcp"
+            or stream.get("security") != "reality" or settings.get("flow") != "xtls-rprx-vision"
+            or settings.get("encryption") != "none" or not isinstance(reality, dict)
+            or not all(isinstance(reality.get(key), str) and reality[key]
+                       for key in ("serverName", "fingerprint", "publicKey", "shortId"))
+            or not isinstance(settings.get("address"), str) or not settings["address"]
+            or type(settings.get("port")) is not int or not 1 <= settings["port"] <= 65535):
+        return {"state": "unavailable", "reason": "standard_cascade_transport_unsupported"}
+    for rule in rules:
+        if not isinstance(rule, dict):
+            return {"state": "unavailable", "reason": "routing_rule_invalid"}
+        if rule.get("outboundTag") == "cascade-exit" and rule.get("comment") not in STANDARD_CASCADE_COMMENTS:
+            return {"state": "unavailable", "reason": "standard_cascade_foreign_reference"}
+    for balancer in template["routing"].get("balancers", []):
+        if not isinstance(balancer, dict):
+            return {"state": "unavailable", "reason": "balancer_invalid"}
+        selectors = _selectors(balancer.get("selector", []))
+        if balancer.get("fallbackTag") == "cascade-exit" or any(
+                selector and "cascade-exit".startswith(selector) for selector in selectors):
+            return {"state": "unavailable", "reason": "standard_cascade_foreign_reference"}
+    exit_id, label = allocate_exit_identity(manifest, template)
+    return {"state": "available", "exit_id": exit_id, "label": label,
+            "host": settings["address"], "port": settings["port"],
+            "transport": "vless-reality-tcp-vision"}
+
+
+def migrate_standard_cascade(panel, store, *, health_check=None):
+    """Transactionally adopt the existing standard Cascade outbound as exit one."""
+    preview = inspect_standard_cascade(panel, store)
+    if preview.get("state") != "available":
+        raise TransactionError(preview.get("reason", "standard_cascade_not_available"))
+    old_template, test_url = read_template(panel)
+    manifest_existed = store.read() is not None
+    old_manifest = _read_manifest(store)
+    exit_id, label = preview["exit_id"], preview["label"]
+    candidate_manifest = copy.deepcopy(old_manifest)
+    candidate_manifest["exits"].append({
+        "id": exit_id, "tag": "mx-exit-" + exit_id, "label": label,
+        "host": preview["host"], "port": preview["port"],
+        "transport": preview["transport"], "enabled": True,
+    })
+    candidate_manifest["enabled"] = True
+    try:
+        candidate_manifest = validate_manifest(candidate_manifest)
+    except ManifestError as error:
+        raise TransactionError("exit_metadata_invalid") from error
+
+    candidate = copy.deepcopy(old_template)
+    matches = [item for item in candidate["outbounds"] if item.get("tag") == "cascade-exit"]
+    if len(matches) != 1:
+        raise TransactionError("standard_cascade_outbound_ambiguous")
+    # Keep the complete VLESS/REALITY object. Only its tag changes.
+    matches[0]["tag"] = "mx-exit-" + exit_id
+    candidate["outbounds"] = [item for item in candidate["outbounds"]
+                              if item.get("tag") != MANAGER_FALLBACK_TAG]
+    from balancer import build_components, validate_components
+    components = build_components(candidate_manifest)
+    validate_components(components, candidate_manifest)
+    candidate["outbounds"].extend(copy.deepcopy(components["outbounds"]))
+    candidate["routing"]["balancers"] = [
+        item for item in candidate["routing"].get("balancers", [])
+        if item.get("tag") != MANAGER_BALANCER_TAG
+    ] + copy.deepcopy(components["balancers"])
+    candidate["observatory"] = copy.deepcopy(components["observatory"])
+    candidate["routing"]["rules"] = [
+        item for item in candidate["routing"]["rules"]
+        if not (isinstance(item, dict) and item.get("comment") in STANDARD_CASCADE_COMMENTS)
+    ]
+    from routing import apply_rules
+    try:
+        candidate["routing"]["rules"] = apply_rules(candidate["routing"]["rules"])
+    except ValueError as error:
+        raise TransactionError(str(error)) from None
+
+    adopted = next(item for item in candidate["outbounds"] if item.get("tag") == "mx-exit-" + exit_id)
+    probe = panel.request(
+        "panel/api/xray/testOutbound",
+        {"outbound": json.dumps(adopted), "mode": "real"},
+        method="POST", form=True, timeout=30,
+    ).get("obj")
+    if not (isinstance(probe, dict) and probe.get("success") is True
+            and probe.get("tag") == adopted["tag"] and probe.get("mode") == "real"
+            and type(probe.get("delay")) is int and probe["delay"] > 0
+            and type(probe.get("httpStatus")) is int and 200 <= probe["httpStatus"] < 300
+            and not probe.get("error")):
+        raise TransactionError("outbound_test_failed")
+
+    try:
+        _panel_save(panel, candidate, test_url)
+        actual, _ = read_template(panel)
+        if not _readback_matches(actual, candidate):
+            raise TransactionError("xray_readback_mismatch")
+        _write_manifest(store, candidate_manifest)
+        if _read_manifest(store) != candidate_manifest:
+            raise TransactionError("manifest_readback_mismatch")
+        if health_check is not None and health_check(panel, candidate_manifest) is not True:
+            raise TransactionError("health_check_failed")
+    except Exception as error:
+        try:
+            _rollback(panel, store, old_template, old_manifest, test_url, manifest_existed)
+        except Exception as rollback_error:
+            raise TransactionError("transaction_failed_rollback_unverified") from rollback_error
+        if isinstance(error, TransactionError):
+            raise
+        raise TransactionError("migration_failed_rolled_back") from None
+    return {"state": "migrated", "exit_id": exit_id, "tag": "mx-exit-" + exit_id,
+            "remaining_exits": len(candidate_manifest["exits"])}
