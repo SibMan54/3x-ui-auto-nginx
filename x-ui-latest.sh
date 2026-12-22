@@ -4764,9 +4764,9 @@ say("  Existing VLESS/REALITY credentials will be retained in Xray.",
 
     # Exactly one operation is sent to the adapter; secrets remain NUL-delimited stdin.
     if [[ $command == add ]]; then
-        cascade_result=$({ printf '%s\0%s\0%s\0' "$cascade_username" "$cascade_password" "$cascade_link"; } | multi_exit_tool "$command" "\${arguments[@]}" 2>/dev/null) || status=$?
+        cascade_result=$({ printf '%s\0%s\0%s\0' "$cascade_username" "$cascade_password" "$cascade_link"; } | multi_exit_tool "$command" "${arguments[@]}" 2>/dev/null) || status=$?
     else
-        cascade_result=$({ printf '%s\0%s\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool "$command" "\${arguments[@]}" 2>/dev/null) || status=$?
+        cascade_result=$({ printf '%s\0%s\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool "$command" "${arguments[@]}" 2>/dev/null) || status=$?
     fi
     unset cascade_username cascade_password cascade_link
     printf '%s\n' "$cascade_result" | python3 -I -c '
