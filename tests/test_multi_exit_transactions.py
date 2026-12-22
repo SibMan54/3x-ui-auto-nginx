@@ -405,3 +405,52 @@ class MultiExitTransactions(unittest.TestCase):
         self.assertNotIn("panel/api/xray/update", [call[0] for call in panel.calls])
         with self.assertRaisesRegex(TransactionError, "standard_cascade_not_available"):
             migrate_standard_cascade(FakePanel(), MemoryStore())
+
+
+    def test_migration_builds_exact_selector_fallback_and_owned_routing(self):
+        from manager import migrate_standard_cascade
+        template, original = self._standard_cascade_template()
+        panel, store = FakePanel(template), MemoryStore()
+        result = migrate_standard_cascade(panel, store)
+        tags = [item["tag"] for item in panel.template["outbounds"]]
+        self.assertEqual(tags.count("mx-exit-1"), 1)
+        self.assertEqual(tags.count("mx-blackhole"), 1)
+        self.assertNotIn("cascade-exit", tags)
+        self.assertEqual(len(panel.template["routing"]["balancers"]), 1)
+        balancer = panel.template["routing"]["balancers"][0]
+        self.assertEqual(balancer["tag"], "mx-balancer")
+        self.assertEqual(balancer["selector"], ["mx-exit-"])
+        self.assertEqual(balancer["fallbackTag"], "mx-blackhole")
+        self.assertEqual(panel.template["observatory"]["subjectSelector"], ["mx-exit-"])
+        owned = [rule for rule in panel.template["routing"]["rules"]
+                 if rule.get("comment") in RULE_COMMENTS]
+        self.assertEqual([rule["comment"] for rule in owned], list(RULE_COMMENTS))
+        self.assertEqual(owned[-1].get("balancerTag"), "mx-balancer")
+        self.assertFalse(any(rule.get("comment", "").startswith("CASCADE")
+                             for rule in panel.template["routing"]["rules"]))
+        adopted = next(item for item in panel.template["outbounds"] if item["tag"] == result["tag"])
+        expected = copy.deepcopy(original)
+        expected["tag"] = "mx-exit-1"
+        self.assertEqual(adopted, expected)
+        self.assertEqual(store.value["exits"][0]["tag"], "mx-exit-1")
+
+    def test_migration_health_failure_rolls_back_xray_and_manifest(self):
+        from manager import migrate_standard_cascade
+        template, _ = self._standard_cascade_template()
+        panel, store = FakePanel(template), MemoryStore()
+        before = copy.deepcopy(panel.template)
+        with self.assertRaisesRegex(TransactionError, "migration_failed_rolled_back"):
+            migrate_standard_cascade(panel, store, health_check=lambda *_: False)
+        self.assertEqual(panel.template, before)
+        self.assertIsNone(store.value)
+
+    def test_repeated_migration_is_refused_without_second_write(self):
+        from manager import migrate_standard_cascade
+        template, _ = self._standard_cascade_template()
+        panel, store = FakePanel(template), MemoryStore()
+        migrate_standard_cascade(panel, store)
+        writes_before = sum(path == "panel/api/xray/update" for path, _ in panel.calls)
+        with self.assertRaisesRegex(TransactionError, "multi_exit_artifacts_present"):
+            migrate_standard_cascade(panel, store)
+        writes_after = sum(path == "panel/api/xray/update" for path, _ in panel.calls)
+        self.assertEqual(writes_after, writes_before)
