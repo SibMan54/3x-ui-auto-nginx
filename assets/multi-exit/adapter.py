@@ -24,7 +24,7 @@ if MODULE_DIR not in sys.path:
 from config import MANIFEST_PATH
 from manager import (
     add_exit_auto, disable_multi_exit, inspect_active, inspect_standard_cascade,
-    migrate_standard_cascade, read_template, remove_exit, set_observatory_settings, set_strategy,
+    migrate_standard_cascade, read_template, remove_exit, set_observatory_settings, set_strategy, TransactionError,
 )
 from outbound import build_outbound, manifest_metadata
 from health import check_all_exits
@@ -304,7 +304,7 @@ def main(argv=None):
         # Only expose fixed machine-readable error codes. Never forward arbitrary
         # exception text from HTTP clients, parsers, or imported connection data.
         code = str(error) if isinstance(error, AdapterError) else "operation_failed"
-        if isinstance(error, RuntimeError) and re.fullmatch(r"[a-z0-9_,-]{1,96}", str(error)):
+        if isinstance(error, TransactionError) and re.fullmatch(r"[a-z0-9_,-]{1,96}", str(error)):
             code = str(error)
         if not re.fullmatch(r"[a-z0-9_,-]{1,96}", code):
             code = "operation_failed"
