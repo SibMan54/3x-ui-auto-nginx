@@ -560,6 +560,8 @@ def add_exit_auto(panel, store, link, label, outbound_builder, metadata_builder,
     display_label = label.strip() if isinstance(label, str) else ""
     if not display_label:
         display_label = generated_label
+    if any(item["label"].casefold() == display_label.casefold() for item in manifest["exits"]):
+        raise TransactionError("exit_label_already_exists")
     return add_exit(panel, store, link, exit_id, display_label,
                     outbound_builder, metadata_builder,
                     test_url=test_url, health_check=health_check)
