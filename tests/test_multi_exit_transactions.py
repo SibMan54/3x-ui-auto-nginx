@@ -73,6 +73,12 @@ class MultiExitTransactions(unittest.TestCase):
         result = add_exit(panel, store, LINK, "nl-1", "Netherlands",
                           build_outbound, manifest_metadata)
         self.assertEqual(result["state"], "added")
+        self.assertEqual(result["exit"]["label"], "Netherlands")
+        self.assertEqual(result["exit"]["host"], "exit.example.net")
+        self.assertEqual(result["exit"]["port"], 443)
+        self.assertEqual(result["exit_count"], 1)
+        self.assertEqual(result["enabled_exit_count"], 1)
+        self.assertEqual(result["strategy"], "roundRobin")
         self.assertTrue(store.value["enabled"])
         self.assertEqual([x["tag"] for x in panel.template["outbounds"]],
                          ["direct", "mx-exit-nl-1", "mx-blackhole"])
@@ -115,6 +121,10 @@ class MultiExitTransactions(unittest.TestCase):
                          ["nl-1", "de-1", "fr-1"])
         result = remove_exit(panel, store, "de-1")
         self.assertEqual(result["remaining_exits"], 2)
+        self.assertEqual(result["exit_count"], 2)
+        self.assertEqual(result["enabled_exit_count"], 2)
+        self.assertEqual(result["removed_exit"]["label"], "Germany")
+        self.assertTrue(result["routing_active"])
         tags = [item["tag"] for item in panel.template["outbounds"]]
         self.assertEqual(sum(tag.startswith("mx-exit-") for tag in tags), 2)
         self.assertIn("mx-exit-nl-1", tags)
@@ -131,7 +141,10 @@ class MultiExitTransactions(unittest.TestCase):
         panel.template["routing"]["balancers"].append(
             {"tag": "foreign-balancer", "selector": ["foreign-"]})
         result = set_strategy(panel, store, "leastPing")
-        self.assertEqual(result, {"state": "updated", "strategy": "leastPing"})
+        self.assertEqual(result["state"], "updated")
+        self.assertEqual(result["strategy"], "leastPing")
+        self.assertEqual(result["exit_count"], 1)
+        self.assertEqual(result["enabled_exit_count"], 1)
         self.assertEqual(store.value["strategy"], "leastPing")
         balancers = panel.template["routing"]["balancers"]
         self.assertEqual([item["tag"] for item in balancers],
@@ -295,7 +308,10 @@ class MultiExitTransactions(unittest.TestCase):
         panel.template["routing"]["balancers"].append(
             {"tag": "foreign-balancer", "selector": ["foreign-"]})
         result = disable_multi_exit(panel, store)
-        self.assertEqual(result, {"state": "disabled", "removed_exits": 1})
+        self.assertEqual(result["state"], "disabled")
+        self.assertEqual(result["removed_exits"], 1)
+        self.assertEqual(result["removed_exit_list"][0]["label"], "NL")
+        self.assertFalse(result["routing_active"])
         self.assertEqual([x["tag"] for x in panel.template["outbounds"]], ["direct", "foreign"])
         self.assertEqual([x["tag"] for x in panel.template["routing"]["balancers"]],
                          ["foreign-balancer"])
