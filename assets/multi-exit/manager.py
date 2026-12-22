@@ -378,11 +378,16 @@ def remove_exit(panel, store, exit_id, *, health_check=None):
             raise TransactionError("manifest_readback_mismatch")
         if health_check is not None and health_check(panel, candidate_manifest) is not True:
             raise TransactionError("health_check_failed")
-    except Exception:
+    except Exception as error:
         try:
             _rollback(panel, store, old_template, old_manifest, test_url, True)
         except Exception as rollback_error:
             raise TransactionError("transaction_failed_rollback_unverified") from rollback_error
+        # Preserve only a short, machine-safe error code; never expose response bodies,
+        # credentials, imported links, or panel tokens in the CLI output.
+        code = str(error)
+        if isinstance(code, str) and __import__("re").fullmatch(r"[a-z0-9_,-]{1,64}", code):
+            raise TransactionError("remove_failed_rolled_back_" + code) from None
         raise TransactionError("remove_failed_rolled_back") from None
     return {
         "state": "removed", "exit_id": exit_id,
@@ -564,13 +569,13 @@ def disable_multi_exit(panel, store):
 
 
 def allocate_exit_identity(manifest, template):
-    """Allocate the next numeric internal ID and an unused cascade-exit label."""
+    """Allocate the next numeric internal ID and matching mx-exit tag/label."""
     used_ids = {item["id"] for item in manifest["exits"]}
     used_tags = {item.get("tag") for item in template["outbounds"]}
     used_labels = {item["label"].casefold() for item in manifest["exits"]}
     for index in range(1, 1000000):
         exit_id = str(index)
-        label = "cascade-exit" if index == 1 else "cascade-exit" + str(index)
+        label = "mx-exit-" + exit_id
         if (exit_id not in used_ids and "mx-exit-" + exit_id not in used_tags
                 and label.casefold() not in used_labels):
             return exit_id, label
@@ -583,11 +588,9 @@ def add_exit_auto(panel, store, link, label, outbound_builder, metadata_builder,
     template, _ = read_template(panel)
     manifest = _read_manifest(store)
     exit_id, generated_label = allocate_exit_identity(manifest, template)
-    display_label = label.strip() if isinstance(label, str) else ""
-    if not display_label:
-        display_label = generated_label
-    if any(item["label"].casefold() == display_label.casefold() for item in manifest["exits"]):
-        raise TransactionError("exit_label_already_exists")
+    # Display name is deliberately identical to the Xray outbound tag.
+    # The legacy label argument is ignored to keep existing callers compatible.
+    display_label = generated_label
     return add_exit(panel, store, link, exit_id, display_label,
                     outbound_builder, metadata_builder,
                     test_url=test_url, health_check=health_check)
@@ -654,7 +657,7 @@ def migrate_standard_cascade(panel, store, *, health_check=None):
     exit_id, label = preview["exit_id"], preview["label"]
     candidate_manifest = copy.deepcopy(old_manifest)
     candidate_manifest["exits"].append({
-        "id": exit_id, "tag": "mx-exit-" + exit_id, "label": label,
+        "id": exit_id, "tag": "mx-exit-" + exit_id, "label": "mx-exit-" + exit_id,
         "host": preview["host"], "port": preview["port"],
         "transport": preview["transport"], "enabled": True,
     })
