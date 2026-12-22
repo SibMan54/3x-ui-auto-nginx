@@ -4891,19 +4891,21 @@ if isinstance(observatory, dict):
     ):
         if key in observatory:
             label(en, ru_label, observatory[key])
-if state in ("added", "migrated", "removed", "updated", "disabled"):
+if state in ("added", "migrated", "removed", "updated", "disabled", "active"):
     say("Traffic routing:", "Маршрутизация трафика:")
-    if state in ("added", "migrated", "updated") and result.get("routing_active", True):
-        say("  Xray balancer mx-balancer selects enabled mx-exit-* outbounds using the saved strategy.",
-            "  Балансировщик Xray mx-balancer выбирает включённые подключения mx-exit-* по сохранённой стратегии.")
+    if state in ("added", "migrated", "updated", "active") and result.get("routing_active", True):
+        say("  RU domains and RU IP addresses use direct; other TCP/UDP traffic is sent to mx-balancer.",
+            "  Домены и IP-адреса RU идут напрямую; остальной TCP/UDP-трафик направляется в mx-balancer.")
+        say("  mx-balancer selects enabled mx-exit-* outbounds using the saved strategy.",
+            "  mx-balancer выбирает включённые подключения mx-exit-* по сохранённой стратегии.")
         say("  If no eligible exit is available, mx-blackhole blocks traffic instead of sending it directly.",
             "  Если подходящего выхода нет, mx-blackhole блокирует трафик вместо прямого выхода в интернет.")
     elif state == "removed" and result.get("routing_active"):
         say("  Traffic continues through the remaining enabled exits; the balancer and fallback remain configured.",
             "  Трафик продолжает идти через оставшиеся включённые выходы; балансировщик и резервный блокиратор сохранены.")
     elif state in ("removed", "disabled"):
-        say("  Multi-Exit routing has been removed. The manager no longer directs traffic through these exits; check your remaining Xray routing rules and default outbound.",
-            "  Маршрутизация Multi-Exit удалена. Менеджер больше не направляет трафик через эти выходы; проверьте оставшиеся правила Xray и исходящее подключение по умолчанию.")
+        say("  Multi-Exit routing rules have been removed. Remaining Xray rules and the default outbound now determine the route.",
+            "  Правила Multi-Exit удалены. Дальнейший маршрут определяют оставшиеся правила Xray и исходящее подключение по умолчанию.")
     if state in ("added", "migrated", "removed", "updated", "disabled"):
         say("  Xray settings were saved and read back successfully.",
             "  Настройки Xray сохранены и успешно проверены повторным чтением.")
@@ -4914,9 +4916,11 @@ if state in ("added", "migrated", "removed", "updated", "disabled"):
 if state == "disabled":
     say("  Multi-Exit manifest is disabled; all verified manager-owned exits and routing components were removed.",
         "  Манифест Multi-Exit отключён; все подтверждённые ресурсы и правила менеджера удалены.")
-if state == "active":
-    label("Configured exits", "Всего выходов", result.get("exit_count", 0))
-    label("Enabled exits", "Активных выходов", result.get("enabled_exit_count", 0))
+if state in ("healthy", "degraded", "unavailable", "unknown"):
+    label("Checked exits", "Проверено выходов", result.get("checked", 0))
+    label("Healthy exits", "Работающих выходов", result.get("healthy", 0))
+    label("Unhealthy exits", "Недоступных выходов", result.get("unhealthy", 0))
+    label("Unknown exits", "Выходов без результата проверки", result.get("unknown", 0))
 health = result.get("exits") if result.get("state") in ("healthy", "degraded", "unavailable", "unknown") else None
 if isinstance(health, list):
     for item in health:
