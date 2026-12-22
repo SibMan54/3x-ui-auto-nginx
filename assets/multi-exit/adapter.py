@@ -212,7 +212,7 @@ def _read_stdin(expected):
 def _parser():
     parser = argparse.ArgumentParser(prog="multi-exit")
     parser.add_argument("command", choices=(
-        "status", "preview-migration", "migrate", "add", "remove", "strategy", "observatory", "disable", "health"
+        "status", "exits", "preview-migration", "migrate", "add", "remove", "strategy", "observatory", "disable", "health"
     ))
     parser.add_argument("domain", help=argparse.SUPPRESS)
     parser.add_argument("base_path", help=argparse.SUPPRESS)
@@ -228,6 +228,11 @@ def _parser():
 def execute(args, panel, store, stdin_values=()):
     if args.command == "status":
         return inspect_active(panel, store)
+    if args.command == "exits":
+        status = inspect_active(panel, store)
+        if status.get("state") != "active":
+            raise AdapterError("multi_exit_not_active")
+        return {"state": "active", "exits": status.get("exits", [])}
     if args.command == "preview-migration":
         return inspect_standard_cascade(panel, store)
     if args.command == "migrate":
@@ -296,7 +301,11 @@ def main(argv=None):
         return 0
     except Exception as error:
         # Exception messages are deliberately discarded: no URI, password or token leaks.
-        code = str(error) if isinstance(error, (AdapterError,)) else "operation_failed"
+        # Only expose fixed machine-readable error codes. Never forward arbitrary
+        # exception text from HTTP clients, parsers, or imported connection data.
+        code = str(error) if isinstance(error, AdapterError) else "operation_failed"
+        if isinstance(error, RuntimeError) and re.fullmatch(r"[a-z0-9_,-]{1,96}", str(error)):
+            code = str(error)
         if not re.fullmatch(r"[a-z0-9_,-]{1,96}", code):
             code = "operation_failed"
         print(json.dumps({"ok": False, "error": code}, separators=(",", ":")))
