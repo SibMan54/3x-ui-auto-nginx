@@ -541,13 +541,14 @@ Perform all remaining operations on the entry VPS. The manager asks for the loca
 
 ### Add the first exit
 
-Choose **2. Add exit** in the Multi-Exit menu and enter:
+Choose **2. Add exit** in the Multi-Exit menu. The manager first inspects the current Xray configuration. If it detects a supported standard Cascade, it displays the existing exit address and asks for confirmation. Confirming adopts the existing VLESS/REALITY outbound as the first Multi-Exit exit: its connection settings are preserved, and the standard Cascade routing rules are replaced with the Multi-Exit rules. You do not need to paste a new link for this migration.
 
-1. **Exit ID** — a unique identifier containing lowercase Latin letters, digits and hyphens, for example `eu-west`.
-2. **Display label** — a readable name, for example `Europe — server 1`.
-3. **VLESS link** — the link copied from the corresponding exit VPS.
+If no standard Cascade is present, enter:
 
-The manager validates the link and tests the exit before changing the live configuration. It then applies the changes, reads the configuration back and checks the result. If an operation fails, it attempts to restore the previous configuration. If rollback cannot be verified, do not blindly repeat the operation: inspect Xray status and use the project's diagnostics.
+1. **Display label** — an optional readable name, for example `Europe — server 1`.
+2. **VLESS link** — the link copied from the corresponding exit VPS.
+
+The manager validates the link and tests the exit before changing the live configuration. It then applies the changes, reads the configuration back and checks the result. If the standard Cascade is incomplete or ambiguous, migration is refused without changes. If an operation fails, it attempts to restore the previous configuration. If rollback cannot be verified, do not blindly repeat the operation: inspect Xray status and use the project's diagnostics.
 
 To add more independent servers, repeat **2. Add exit** with a new ID and a link from another VPS. There is no fixed two-exit limit; the practical number depends on the server and panel resources.
 
