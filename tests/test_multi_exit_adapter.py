@@ -176,5 +176,25 @@ class ParserTests(unittest.TestCase):
             _parser().parse_args(["provision", "panel.example", ""])
 
 
+
+class ShellFlowRegressionTests(unittest.TestCase):
+    def test_add_flow_has_one_mutation_path_and_no_legacy_menu_item(self):
+        source = (ROOT / "x-ui-latest.sh").read_text(encoding="utf-8")
+        start = source.index("multi_exit_action() (")
+        end = source.index("\\nmulti_exit_menu() {", start)
+        action = source[start:end]
+        self.assertEqual(action.count('multi_exit_tool "$command"'), 2)
+        self.assertIn("multi_exit_tool preview-migration", action)
+        self.assertNotIn("multi_exit_tool migrate", action)
+        self.assertNotIn("preview-migration) command=", action)
+        self.assertIn("printf '%s\\\\0%s\\\\0'", action)
+        menu_start = source.index("multi_exit_menu() {")
+        menu_end = source.index("\\ncascade_credentials() {", menu_start)
+        menu = source[menu_start:menu_end]
+        self.assertNotIn("8. Convert standard Cascade", menu)
+        self.assertNotIn("8. Преобразовать стандартный Cascade", menu)
+        self.assertNotIn("multi_exit_action preview-migration", menu)
+
+
 if __name__ == "__main__":
     unittest.main()
