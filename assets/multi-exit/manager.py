@@ -186,9 +186,14 @@ def _read_manifest(store):
         except (TypeError, ValueError):
             raise TransactionError("manifest_invalid") from None
     try:
-        return validate_manifest(value)
+        manifest = validate_manifest(value)
     except ManifestError as error:
         raise TransactionError("manifest_invalid") from error
+    # Canonicalize display labels to the actual Xray outbound tags. This also
+    # upgrades older manifests that used cascade-exit / custom display names.
+    for item in manifest["exits"]:
+        item["label"] = item["tag"]
+    return manifest
 
 
 def _write_manifest(store, manifest):
