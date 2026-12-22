@@ -4688,7 +4688,7 @@ multi_exit_action() (
     if [[ $command == add ]]; then
         cascade_result=$({ printf '%s\0%s\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool preview-migration 2>/dev/null) || status=$?
         if (( status != 0 )); then
-            ui_warn "$(ui_text 'Could not inspect the current Xray configuration. No changes were made.' 'Не удалось проверить текущую конфигурацию Xray. Изменения не внесены.')"
+            ui_refuse "$(ui_text 'Could not inspect the current Xray configuration. No changes were made.' 'Не удалось проверить текущую конфигурацию Xray. Изменения не внесены.')"
             exit "$status"
         fi
         preview_state=$(printf '%s\n' "$cascade_result" | python3 -I -c '
@@ -4702,7 +4702,7 @@ try:
 except Exception:
     sys.exit(2)
 ') || {
-            ui_warn "$(ui_text 'The Multi-Exit helper returned an invalid migration preview. No changes were made.' 'Модуль Multi-Exit вернул некорректный результат проверки миграции. Изменения не внесены.')"
+            ui_refuse "$(ui_text 'The Multi-Exit helper returned an invalid migration preview. No changes were made.' 'Модуль Multi-Exit вернул некорректный результат проверки миграции. Изменения не внесены.')"
             exit 1
         }
         case "$preview_state" in
@@ -4721,7 +4721,7 @@ say("  New Multi-Exit name: {}".format(r.get("label","?")),
 say("  Existing VLESS/REALITY credentials will be retained in Xray.",
     "  Существующие параметры VLESS/REALITY сохранятся в Xray.")
 ' "$UI_LANG"; then
-                    ui_warn "$(ui_text 'Could not display the migration preview. No changes were made.' 'Не удалось отобразить предварительный просмотр миграции. Изменения не внесены.')"
+                    ui_refuse "$(ui_text 'Could not display the migration preview. No changes were made.' 'Не удалось отобразить предварительный просмотр миграции. Изменения не внесены.')"
                     exit 1
                 fi
                 ui_wrap '38;5;208' "$(ui_text 'The existing cascade-exit outbound will be adopted by Multi-Exit. Its VLESS/REALITY settings are preserved; standard Cascade routing rules are replaced. Continue?' 'Существующий outbound cascade-exit будет принят менеджером Multi-Exit. Параметры VLESS/REALITY сохранятся, правила стандартного Cascade будут заменены. Продолжить?')"
@@ -4747,16 +4747,16 @@ say("  Existing VLESS/REALITY credentials will be retained in Xray.",
                         IFS= read -r cascade_link || exit 0
                         [[ -z $exit_label ]] || arguments+=(--label "$exit_label")
                     else
-                        ui_warn "$(ui_text 'The current Xray configuration contains conflicting Multi-Exit resources. No changes were made.' 'В конфигурации Xray обнаружены конфликтующие ресурсы Multi-Exit. Изменения не внесены.')"
+                        ui_refuse "$(ui_text 'The current Xray configuration contains conflicting Multi-Exit resources. No changes were made.' 'В конфигурации Xray обнаружены конфликтующие ресурсы Multi-Exit. Изменения не внесены.')"
                         exit 1
                     fi
                 else
-                    ui_warn "$(ui_text 'The standard Cascade cannot be migrated safely. No changes were made.' 'Стандартный Cascade нельзя безопасно преобразовать. Изменения не внесены.')"
+                    ui_refuse "$(ui_text 'The standard Cascade cannot be migrated safely. No changes were made.' 'Стандартный Cascade нельзя безопасно преобразовать. Изменения не внесены.')"
                     exit 1
                 fi
                 ;;
             *)
-                ui_warn "$(ui_text 'The current Xray configuration is not safe to modify. No changes were made.' 'Текущую конфигурацию Xray небезопасно изменять. Изменения не внесены.')"
+                ui_refuse "$(ui_text 'The current Xray configuration is not safe to modify. No changes were made.' 'Текущую конфигурацию Xray небезопасно изменять. Изменения не внесены.')"
                 exit 1
                 ;;
         esac
