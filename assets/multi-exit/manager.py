@@ -319,7 +319,13 @@ def add_exit(panel, store, link, exit_id, label, outbound_builder, metadata_buil
         if isinstance(error, TransactionError):
             raise
         raise TransactionError("transaction_failed_rolled_back") from None
-    return {"state": "added", "exit_id": exit_id, "tag": outbound["tag"]}
+    return {
+        "state": "added", "exit_id": exit_id, "tag": outbound["tag"],
+        "exit": copy.deepcopy(metadata),
+        "exit_count": len(candidate_manifest["exits"]),
+        "enabled_exit_count": sum(item["enabled"] for item in candidate_manifest["exits"]),
+        "strategy": candidate_manifest["strategy"],
+    }
 
 
 def remove_exit(panel, store, exit_id, *, health_check=None):
@@ -378,8 +384,15 @@ def remove_exit(panel, store, exit_id, *, health_check=None):
         except Exception as rollback_error:
             raise TransactionError("transaction_failed_rollback_unverified") from rollback_error
         raise TransactionError("remove_failed_rolled_back") from None
-    return {"state": "removed", "exit_id": exit_id,
-            "remaining_exits": len(candidate_manifest["exits"])}
+    return {
+        "state": "removed", "exit_id": exit_id,
+        "removed_exit": copy.deepcopy(matches[0]),
+        "exit_count": len(candidate_manifest["exits"]),
+        "enabled_exit_count": sum(item["enabled"] for item in candidate_manifest["exits"]),
+        "remaining_exits": len(candidate_manifest["exits"]),
+        "strategy": candidate_manifest["strategy"],
+        "routing_active": bool(candidate_manifest["exits"]),
+    }
 
 
 
@@ -420,7 +433,11 @@ def set_strategy(panel, store, strategy, *, health_check=None):
         if isinstance(error, TransactionError):
             raise
         raise TransactionError("strategy_update_failed_rolled_back") from None
-    return {"state": "updated", "strategy": strategy}
+    return {
+        "state": "updated", "strategy": strategy,
+        "exit_count": len(candidate_manifest["exits"]),
+        "enabled_exit_count": sum(item["enabled"] for item in candidate_manifest["exits"]),
+    }
 
 
 def inspect_active(panel, store):
@@ -492,7 +509,12 @@ def set_observatory_settings(panel, store, settings, *, health_check=None):
         if isinstance(error, TransactionError):
             raise
         raise TransactionError("observatory_update_failed_rolled_back") from None
-    return {"state": "updated", "observatory": candidate_manifest["observatory"]}
+    return {
+        "state": "updated", "observatory": candidate_manifest["observatory"],
+        "exit_count": len(candidate_manifest["exits"]),
+        "enabled_exit_count": sum(item["enabled"] for item in candidate_manifest["exits"]),
+        "strategy": candidate_manifest["strategy"],
+    }
 
 
 def disable_multi_exit(panel, store):
@@ -534,7 +556,11 @@ def disable_multi_exit(panel, store):
         if isinstance(error, TransactionError):
             raise
         raise TransactionError("disable_failed_rolled_back") from None
-    return {"state": "disabled", "removed_exits": len(managed_tags)}
+    return {
+        "state": "disabled", "removed_exits": len(managed_tags),
+        "removed_exit_list": copy.deepcopy(old_manifest["exits"]),
+        "routing_active": False,
+    }
 
 
 def allocate_exit_identity(manifest, template):
@@ -696,5 +722,12 @@ def migrate_standard_cascade(panel, store, *, health_check=None):
         if isinstance(error, TransactionError):
             raise
         raise TransactionError("migration_failed_rolled_back") from None
-    return {"state": "migrated", "exit_id": exit_id, "tag": "mx-exit-" + exit_id,
-            "remaining_exits": len(candidate_manifest["exits"])}
+    adopted_metadata = next(item for item in candidate_manifest["exits"] if item["id"] == exit_id)
+    return {
+        "state": "migrated", "exit_id": exit_id, "tag": "mx-exit-" + exit_id,
+        "exit": copy.deepcopy(adopted_metadata),
+        "exit_count": len(candidate_manifest["exits"]),
+        "enabled_exit_count": sum(item["enabled"] for item in candidate_manifest["exits"]),
+        "remaining_exits": len(candidate_manifest["exits"]),
+        "strategy": candidate_manifest["strategy"],
+    }
