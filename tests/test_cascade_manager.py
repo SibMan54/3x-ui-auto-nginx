@@ -71,6 +71,10 @@ multi_exit_action "$2"
                 script = '''
 source "$1"
 UI_LANG=$2
+multi_exit_credentials() {
+    IFS= read -r cascade_username || return 1
+    IFS= read -r cascade_password || return 1
+}
 acquire_stack_lock() { :; }
 recover_domain_operation() { :; }
 prepare_cascade_tools() { CASCADE_STAGE=$(mktemp -d); }
