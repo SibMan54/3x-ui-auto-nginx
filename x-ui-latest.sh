@@ -4861,6 +4861,19 @@ if isinstance(conflicts, list) and conflicts:
         if isinstance(conflict, str):
             pair = conflict_names.get(conflict, (conflict, conflict))
             say("  - " + pair[0], "  - " + pair[1])
+observatory_info = config.get("observatory") if isinstance(config, dict) else None
+if isinstance(observatory_info, dict):
+    say("Observatory diagnostic:", "Диагностика Observatory:")
+    label("Present", "Присутствует", observatory_info.get("present"))
+    if observatory_info.get("subject_selector") is not None:
+        label("Actual subjectSelector", "Фактический subjectSelector",
+              json.dumps(observatory_info["subject_selector"], ensure_ascii=False))
+    else:
+        say("  subjectSelector: missing or invalid", "  subjectSelector: отсутствует или некорректен")
+    if observatory_info.get("probe_url"):
+        label("Probe URL", "URL проверки", observatory_info["probe_url"])
+    if observatory_info.get("probe_interval"):
+        label("Probe interval", "Интервал проверки", observatory_info["probe_interval"])
 strategy_names = {
  "random": ("Random", "Случайный выбор"),
  "roundRobin": ("Round Robin", "По очереди"),
