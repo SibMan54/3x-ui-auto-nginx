@@ -188,8 +188,9 @@ def _validate_active_state(template, manifest, *, allow_observatory_repair=False
     if len(owned) != 1 or owned[0].get("selector") != [EXIT_SELECTOR] or owned[0].get("fallbackTag") != FALLBACK_TAG:
         raise TransactionError("owned_balancer_mismatch")
     observatory = template.get("observatory")
-    if (not isinstance(observatory, dict)
-            or observatory.get("subjectSelector") != [EXIT_SELECTOR]):
+    from observatory import build_observatory
+    expected_observatory = build_observatory(manifest["observatory"], EXIT_SELECTOR)
+    if observatory != expected_observatory:
         if not allow_observatory_repair:
             raise TransactionError("owned_observatory_mismatch")
     from routing import validate_rules
