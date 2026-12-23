@@ -354,13 +354,14 @@ class MultiExitTransactions(unittest.TestCase):
         template["outbounds"].append({"tag": "mx-exit-2", "protocol": "vless"})
         self.assertEqual(allocate_exit_identity(manifest, template), ("3", "mx-exit-3"))
 
-    def test_auto_identity_rejects_duplicate_custom_label(self):
+    def test_auto_identity_ignores_legacy_custom_labels(self):
         from manager import add_exit_auto
         panel, store = FakePanel(), MemoryStore()
         add_exit_auto(panel, store, LINK, "My Exit", build_outbound, manifest_metadata)
         second_link = LINK.replace("exit.example.net", "de.example.net")
-        with self.assertRaisesRegex(TransactionError, "exit_label_already_exists"):
-            add_exit_auto(panel, store, second_link, "my exit", build_outbound, manifest_metadata)
+        add_exit_auto(panel, store, second_link, "my exit", build_outbound, manifest_metadata)
+        self.assertEqual([item["label"] for item in store.value["exits"]],
+                         ["mx-exit-1", "mx-exit-2"])
 
     def _standard_cascade_template(self):
         template = FakePanel().template
