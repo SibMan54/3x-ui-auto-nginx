@@ -137,6 +137,49 @@ class MultiExitTransactions(unittest.TestCase):
                        if rule.get("comment") in RULE_COMMENTS]
         self.assertEqual(owned_rules, build_rules())
 
+    def test_strategy_change_repairs_missing_manager_observatory_transactionally(self):
+        panel, store = FakePanel(), MemoryStore()
+        add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
+        panel.template.pop("observatory")
+        result = set_strategy(panel, store, "leastPing")
+        self.assertEqual(result["state"], "updated")
+        self.assertEqual(result["strategy"], "leastPing")
+        self.assertEqual(panel.template["observatory"], {
+            "subjectSelector": ["mx-exit-"],
+            "probeUrl": "https://www.gstatic.com/generate_204",
+            "probeInterval": "1m",
+            "enableConcurrency": True,
+        })
+
+    def test_remove_exit_repairs_invalid_observatory_in_same_transaction(self):
+        panel, store = FakePanel(), MemoryStore()
+        add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
+        second_link = LINK.replace("exit.example.net", "de.example.net")
+        add_exit(panel, store, second_link, "de-1", "DE", build_outbound, manifest_metadata)
+        panel.template["observatory"] = {"subjectSelector": ["wrong-selector"]}
+        result = remove_exit(panel, store, "nl-1")
+        self.assertEqual(result["state"], "removed")
+        self.assertEqual(result["remaining_exits"], 1)
+        self.assertEqual(panel.template["observatory"], {
+            "subjectSelector": ["mx-exit-"],
+            "probeUrl": "https://www.gstatic.com/generate_204",
+            "probeInterval": "1m",
+            "enableConcurrency": True,
+        })
+
+    def test_remove_exit_health_failure_rolls_back_observatory_repair_and_exit(self):
+        panel, store = FakePanel(), MemoryStore()
+        add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
+        second_link = LINK.replace("exit.example.net", "de.example.net")
+        add_exit(panel, store, second_link, "de-1", "DE", build_outbound, manifest_metadata)
+        panel.template.pop("observatory")
+        before_template = copy.deepcopy(panel.template)
+        before_manifest = copy.deepcopy(store.value)
+        with self.assertRaisesRegex(TransactionError, "remove_failed_rolled_back_health_check_failed"):
+            remove_exit(panel, store, "nl-1", health_check=lambda *_: False)
+        self.assertEqual(panel.template, before_template)
+        self.assertEqual(store.value, before_manifest)
+
     def test_strategy_change_updates_only_owned_balancer_and_manifest(self):
         panel, store = FakePanel(), MemoryStore()
         add_exit(panel, store, LINK, "nl-1", "Netherlands",
