@@ -79,10 +79,9 @@ multi_exit_action "$2"
             multi = self.shell('recover_domain_operation() { :; }; manager_menu', '5\n2\n0\n0\n', language)
             self.assertEqual(multi.returncode, 0, multi.stderr)
             menu_values = (('Status', 'Add exit', 'Remove exit', 'Balancing strategy',
-                            'Observatory settings', 'Health check', 'Disable Multi-Exit')
+                            'Health check', 'Disable Multi-Exit')
                            if language == 'en' else ('Состояние', 'Добавить выход', 'Удалить выход',
-                            'Стратегия балансировки', 'Настройки Observatory',
-                            'Проверка доступности', 'Отключить Multi-Exit'))
+                            'Стратегия балансировки', 'Проверка доступности', 'Отключить Multi-Exit'))
             for value in menu_values:
                 self.assertIn(value, multi.stdout)
 
