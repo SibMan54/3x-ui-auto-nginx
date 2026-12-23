@@ -37,7 +37,8 @@ class MemoryStore:
 class FakePanel:
     def __init__(self, template=None, fail_save=False, mismatch=False):
         self.template = copy.deepcopy(template or {
-            "outbounds": [{"tag": "direct", "protocol": "freedom"}],
+            "outbounds": [{"tag": "direct", "protocol": "freedom"},
+                         {"tag": "blocked", "protocol": "blackhole"}],
             "routing": {"rules": [], "balancers": []},
         })
         self.test_url = "https://example.com"
@@ -81,8 +82,8 @@ class MultiExitTransactions(unittest.TestCase):
         self.assertEqual(result["strategy"], "roundRobin")
         self.assertTrue(store.value["enabled"])
         self.assertEqual([x["tag"] for x in panel.template["outbounds"]],
-                         ["direct", "mx-exit-nl-1", "mx-blackhole"])
-        self.assertEqual(panel.template["routing"]["balancers"][0]["fallbackTag"], "mx-blackhole")
+                         ["direct", "mx-exit-nl-1", "blocked"])
+        self.assertEqual(panel.template["routing"]["balancers"][0]["fallbackTag"], "blocked")
         owned_rules = [rule for rule in panel.template["routing"]["rules"] if rule.get("comment") in RULE_COMMENTS]
         self.assertEqual([rule["comment"] for rule in owned_rules], list(RULE_COMMENTS))
         self.assertEqual(owned_rules[-1]["balancerTag"], "mx-balancer")
@@ -105,7 +106,7 @@ class MultiExitTransactions(unittest.TestCase):
             item["label"] = item["tag"]
         self.assertEqual(store.value["exits"], expected_exits)
         tags = [item["tag"] for item in panel.template["outbounds"]]
-        self.assertEqual(tags.count("mx-blackhole"), 1)
+        self.assertEqual(tags.count("blocked"), 1)
         self.assertEqual(tags.count("mx-exit-nl-1"), 1)
         self.assertEqual(tags.count("mx-exit-de-1"), 1)
         self.assertEqual(len(panel.template["routing"]["balancers"]), 1)
@@ -221,7 +222,7 @@ class MultiExitTransactions(unittest.TestCase):
         tags = [item["tag"] for item in panel.template["outbounds"]]
         self.assertNotIn("mx-exit-nl-1", tags)
         self.assertIn("mx-exit-de-1", tags)
-        self.assertIn("mx-blackhole", tags)
+        self.assertIn("blocked", tags)
         self.assertEqual(len(panel.template["routing"]["balancers"]), 1)
         rules = panel.template["routing"]["rules"]
         self.assertEqual(rules[0], foreign_rule)
@@ -293,7 +294,7 @@ class MultiExitTransactions(unittest.TestCase):
         self.assertEqual(result["state"], "removed")
         self.assertEqual(store.value["exits"], [])
         self.assertFalse(store.value["enabled"])
-        self.assertEqual([x["tag"] for x in panel.template["outbounds"]], ["direct", "foreign"])
+        self.assertEqual([x["tag"] for x in panel.template["outbounds"]], ["direct", "blocked", "foreign"])
         self.assertFalse(any(rule.get("comment") in RULE_COMMENTS for rule in panel.template["routing"]["rules"]))
 
     def test_remove_last_exit_rollback_on_health_failure(self):
@@ -490,13 +491,13 @@ class MultiExitTransactions(unittest.TestCase):
         result = migrate_standard_cascade(panel, store)
         tags = [item["tag"] for item in panel.template["outbounds"]]
         self.assertEqual(tags.count("mx-exit-1"), 1)
-        self.assertEqual(tags.count("mx-blackhole"), 1)
+        self.assertEqual(tags.count("blocked"), 1)
         self.assertNotIn("cascade-exit", tags)
         self.assertEqual(len(panel.template["routing"]["balancers"]), 1)
         balancer = panel.template["routing"]["balancers"][0]
         self.assertEqual(balancer["tag"], "mx-balancer")
         self.assertEqual(balancer["selector"], ["mx-exit-"])
-        self.assertEqual(balancer["fallbackTag"], "mx-blackhole")
+        self.assertEqual(balancer["fallbackTag"], "blocked")
         self.assertEqual(panel.template["observatory"]["subjectSelector"], ["mx-exit-"])
         owned = [rule for rule in panel.template["routing"]["rules"]
                  if rule.get("comment") in RULE_COMMENTS]
