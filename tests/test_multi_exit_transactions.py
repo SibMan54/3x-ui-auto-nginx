@@ -293,6 +293,19 @@ class MultiExitTransactions(unittest.TestCase):
                 "probe_interval": "30s", "probe_timeout": "5s"})
         self.assertEqual(panel.template, before)
 
+    def test_inspect_active_does_not_flag_owned_artifacts_as_conflict(self):
+        panel, store = FakePanel(), MemoryStore()
+        add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
+        result = inspect_active(panel, store)
+        self.assertEqual(result["state"], "active")
+        self.assertNotIn("multi_exit_artifacts_present", result["config"]["conflicts"])
+
+    def test_inspect_template_reports_observatory_selector(self):
+        panel, store = FakePanel(), MemoryStore()
+        add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
+        result = inspect_active(panel, store)
+        self.assertEqual(result["config"]["observatory"]["subject_selector"], ["mx-exit-"])
+
     def test_inspect_active_reports_status_without_writes(self):
         panel, store = FakePanel(), MemoryStore()
         add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
