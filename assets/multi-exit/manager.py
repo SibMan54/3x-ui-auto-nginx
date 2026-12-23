@@ -460,15 +460,27 @@ def inspect_active(panel, store):
     template, _ = read_template(panel)
     manifest = _read_manifest(store)
     inspection = inspect_template(template, manifest)
+    observatory = template.get("observatory")
+    inspection["observatory"] = {
+        "present": isinstance(observatory, dict),
+        "subject_selector": (
+            copy.deepcopy(observatory.get("subjectSelector"))
+            if isinstance(observatory, dict) else None
+        ),
+    }
     if not manifest["enabled"]:
         state = "disabled" if inspection["state"] == "clean" else "conflict"
     else:
         try:
             _validate_active_state(template, manifest)
             state = "active"
+            # Manager-owned artifacts are expected while Multi-Exit is active;
+            # inspect_template's preflight collision warning is not a conflict
+            # in this state.
+            inspection["conflicts"] = []
         except TransactionError as error:
             state = "conflict"
-            inspection["conflicts"].append(str(error))
+            inspection["conflicts"] = [str(error)]
     return {
         "state": state,
         "enabled": manifest["enabled"],
