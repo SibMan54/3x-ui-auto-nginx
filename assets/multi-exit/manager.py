@@ -13,7 +13,7 @@ STANDARD_CASCADE_TAGS = {"cascade-exit"}
 STANDARD_CASCADE_COMMENTS = {"CASCADE - RU", "CASCADE - RU2", "CASCADE - EXIT"}
 MANAGER_PREFIX = "mx-"
 MANAGER_BALANCER_TAG = "mx-balancer"
-MANAGER_FALLBACK_TAG = "mx-blackhole"
+MANAGER_FALLBACK_TAG = "blocked"
 MANAGER_RULE_COMMENTS = ("MULTI-EXIT - RU", "MULTI-EXIT - RU2", "MULTI-EXIT - EXIT")
 
 
@@ -309,9 +309,9 @@ def add_exit(panel, store, link, exit_id, label, outbound_builder, metadata_buil
 
     candidate = copy.deepcopy(old_template)
     candidate["outbounds"].append(copy.deepcopy(outbound))
-    candidate["outbounds"] = [item for item in candidate["outbounds"]
-                               if item.get("tag") != MANAGER_FALLBACK_TAG]
-    candidate["outbounds"].extend(copy.deepcopy(components["outbounds"]))
+    # The standard "blocked" blackhole outbound is panel-owned. Never replace it.
+    if components["outbounds"]:
+        raise TransactionError("unexpected_manager_outbounds")
     candidate["routing"]["balancers"] = [
         item for item in candidate["routing"].get("balancers", [])
         if item.get("tag") != MANAGER_BALANCER_TAG
@@ -385,14 +385,13 @@ def remove_exit(panel, store, exit_id, *, health_check=None):
     if candidate_manifest["exits"]:
         from balancer import build_components
         components = build_components(candidate_manifest)
-        candidate["outbounds"] = [item for item in candidate["outbounds"] if item.get("tag") != "mx-blackhole"]
-        candidate["outbounds"].extend(copy.deepcopy(components["outbounds"]))
+        if components["outbounds"]:
+            raise TransactionError("unexpected_manager_outbounds")
         candidate["routing"]["balancers"] = [item for item in candidate["routing"].get("balancers", [])
                                                if item.get("tag") != "mx-balancer"] + components["balancers"]
         candidate["observatory"] = components["observatory"]
     else:
         candidate_manifest["enabled"] = False
-        candidate["outbounds"] = [item for item in candidate["outbounds"] if item.get("tag") != "mx-blackhole"]
         candidate["routing"]["balancers"] = [item for item in candidate["routing"].get("balancers", [])
                                                if item.get("tag") != "mx-balancer"]
         candidate.pop("observatory", None)
@@ -584,7 +583,7 @@ def disable_multi_exit(panel, store):
     candidate = copy.deepcopy(old_template)
     candidate["outbounds"] = [
         item for item in candidate["outbounds"]
-        if item.get("tag") not in managed_tags | {MANAGER_FALLBACK_TAG}
+        if item.get("tag") not in managed_tags
     ]
     candidate["routing"]["balancers"] = [
         item for item in candidate["routing"].get("balancers", [])
@@ -724,8 +723,6 @@ def migrate_standard_cascade(panel, store, *, health_check=None):
         raise TransactionError("standard_cascade_outbound_ambiguous")
     # Keep the complete VLESS/REALITY object. Only its tag changes.
     matches[0]["tag"] = "mx-exit-" + exit_id
-    candidate["outbounds"] = [item for item in candidate["outbounds"]
-                              if item.get("tag") != MANAGER_FALLBACK_TAG]
     from balancer import build_components, validate_components
     components = build_components(candidate_manifest)
     validate_components(components, candidate_manifest)
