@@ -229,10 +229,15 @@ def execute(args, panel, store, stdin_values=()):
     if args.command == "status":
         return inspect_active(panel, store)
     if args.command == "exits":
+        # Listing is read-only. Do not block it merely because the full Xray
+        # configuration has a conflict: the user needs the exit IDs to inspect
+        # and attempt a safe, individually validated removal.
         status = inspect_active(panel, store)
-        if status.get("state") != "active":
-            raise AdapterError("multi_exit_not_active")
-        return {"state": "active", "exits": status.get("exits", [])}
+        return {
+            "state": status.get("state"),
+            "conflicts": status.get("config", {}).get("conflicts", []),
+            "exits": status.get("exits", []),
+        }
     if args.command == "preview-migration":
         return inspect_standard_cascade(panel, store)
     if args.command == "migrate":
