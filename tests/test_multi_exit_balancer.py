@@ -38,10 +38,10 @@ class MultiExitBalancer(unittest.TestCase):
                 manifest["strategy"] = strategy
                 self.assertEqual(build_components(manifest)["balancers"][0]["strategy"]["type"], strategy)
 
-    def test_uses_blackhole_fallback_not_direct(self):
+    def test_references_panel_owned_blackhole_fallback_not_direct(self):
         result = build_components(sample_manifest())
         self.assertEqual(result["balancers"][0]["fallbackTag"], "blocked")
-        self.assertEqual(result["outbounds"][0]["protocol"], "blackhole")
+        self.assertEqual(result["outbounds"], [])
         self.assertNotIn("direct", repr(result))
 
     def test_no_enabled_exits_fails_closed_before_generation(self):
@@ -51,11 +51,11 @@ class MultiExitBalancer(unittest.TestCase):
         with self.assertRaisesRegex(BalancerError, "no_enabled_exits"):
             build_components(manifest)
 
-    def test_validator_rejects_direct_fallback_substitution(self):
+    def test_validator_rejects_manager_owned_fallback_outbound(self):
         manifest = sample_manifest()
         result = build_components(manifest)
-        result["outbounds"][0]["protocol"] = "freedom"
-        with self.assertRaisesRegex(BalancerError, "fallback_not_fail_closed"):
+        result["outbounds"] = [{"tag": "blocked", "protocol": "blackhole"}]
+        with self.assertRaisesRegex(BalancerError, "unexpected_manager_outbounds"):
             validate_components(result, manifest)
 
     def test_validator_rejects_broad_or_unscoped_selectors(self):
