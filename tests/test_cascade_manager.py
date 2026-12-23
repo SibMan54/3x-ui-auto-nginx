@@ -62,6 +62,33 @@ multi_exit_action "$2"
                     self.assertEqual(payload[2], b'vless://fixture-link')
                 self.assertFalse(list(root.glob('stage.*')))
 
+    def test_multi_exit_status_displays_precise_configuration_conflicts(self):
+        for language, expected in (
+            ('en', 'Manager fallback outbound is missing or invalid'),
+            ('ru', 'Резервный outbound менеджера отсутствует или некорректен'),
+        ):
+            with self.subTest(language=language):
+                script = '''
+source "$1"
+UI_LANG=$2
+acquire_stack_lock() { :; }
+recover_domain_operation() { :; }
+prepare_cascade_tools() { CASCADE_STAGE=$(mktemp -d); }
+cascade_panel_context() { cascade_domain=panel.example; cascade_path=panel; }
+multi_exit_tool() {
+    cat >/dev/null
+    printf '%s' '{"ok":true,"result":{"state":"conflict","config":{"conflicts":["owned_fallback_mismatch"]},"exits":[]}}'
+}
+multi_exit_action status
+'''
+                result = subprocess.run(
+                    ['bash', '-c', script, 'fixture', str(ROOT/'x-ui-latest.sh'), language],
+                    input='fixture-user\\nfixture-password\\n', text=True,
+                    capture_output=True, timeout=10,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+                self.assertIn(expected, result.stdout)
+
     def test_submenu_numbers_existing_main_options_and_back(self):
         for language in ('en', 'ru'):
             result = self.shell('recover_domain_operation() { :; }; manager_menu', '5\n1\n0\n0\n', language)
