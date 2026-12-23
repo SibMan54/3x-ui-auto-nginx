@@ -97,9 +97,12 @@ def inspect_template(value, manifest=None):
         if any(selector.startswith(MANAGER_PREFIX) or MANAGER_PREFIX.startswith(selector)
                for selector in selectors):
             balancer_collisions.append(index + 1)
+    # A rule targeting the panel-owned "blocked" outbound is not, by
+    # itself, a Multi-Exit artifact: user rules commonly use it for blocking.
+    # Identify manager routing only by its reserved comments or balancer tag.
     manager_rules = [i + 1 for i, rule in enumerate(rules)
                      if isinstance(rule, dict) and (
-                         rule.get("outboundTag") in (MANAGER_FALLBACK_TAG, MANAGER_BALANCER_TAG)
+                         rule.get("comment") in MANAGER_RULE_COMMENTS
                          or rule.get("balancerTag") == MANAGER_BALANCER_TAG)]
     conflicts = []
     if standard_tags or standard_rules:
