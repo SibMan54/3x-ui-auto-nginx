@@ -182,7 +182,7 @@ def _validate_active_state(template, manifest, *, allow_observatory_repair=False
         raise TransactionError("owned_exits_mismatch")
     fallback = [item for item in outbounds if item.get("tag") == FALLBACK_TAG]
     if len(fallback) != 1 or fallback[0].get("protocol") != "blackhole":
-        raise TransactionError("owned_fallback_mismatch")
+        raise TransactionError("standard_blackhole_missing_or_invalid")
     balancers = template["routing"].get("balancers", [])
     owned = [item for item in balancers if item.get("tag") == BALANCER_TAG]
     if len(owned) != 1 or owned[0].get("selector") != [EXIT_SELECTOR] or owned[0].get("fallbackTag") != FALLBACK_TAG:
@@ -594,6 +594,7 @@ def disable_multi_exit(panel, store):
         item for item in candidate["outbounds"]
         if item.get("tag") not in managed_tags
     ]
+    # The standard blocked outbound is panel-owned and intentionally retained.
     candidate["routing"]["balancers"] = [
         item for item in candidate["routing"].get("balancers", [])
         if item.get("tag") != MANAGER_BALANCER_TAG
