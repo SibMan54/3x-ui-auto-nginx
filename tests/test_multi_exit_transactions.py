@@ -82,7 +82,7 @@ class MultiExitTransactions(unittest.TestCase):
         self.assertEqual(result["strategy"], "roundRobin")
         self.assertTrue(store.value["enabled"])
         self.assertEqual([x["tag"] for x in panel.template["outbounds"]],
-                         ["direct", "mx-exit-nl-1", "blocked"])
+                         ["direct", "blocked", "mx-exit-nl-1"])
         self.assertEqual(panel.template["routing"]["balancers"][0]["fallbackTag"], "blocked")
         owned_rules = [rule for rule in panel.template["routing"]["rules"] if rule.get("comment") in RULE_COMMENTS]
         self.assertEqual([rule["comment"] for rule in owned_rules], list(RULE_COMMENTS))
@@ -261,21 +261,24 @@ class MultiExitTransactions(unittest.TestCase):
         panel, store = FakePanel(fail_save=True), MemoryStore()
         with self.assertRaisesRegex(TransactionError, "transaction_failed_rolled_back"):
             add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
-        self.assertEqual(panel.template["outbounds"], [{"tag": "direct", "protocol": "freedom"}])
+        self.assertEqual(panel.template["outbounds"], [{"tag": "direct", "protocol": "freedom"},
+                                                                  {"tag": "blocked", "protocol": "blackhole"}])
         self.assertIsNone(store.value)
 
     def test_readback_mismatch_triggers_rollback(self):
         panel, store = FakePanel(mismatch=True), MemoryStore()
         with self.assertRaisesRegex(TransactionError, "xray_readback_mismatch"):
             add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
-        self.assertEqual(panel.template["outbounds"], [{"tag": "direct", "protocol": "freedom"}])
+        self.assertEqual(panel.template["outbounds"], [{"tag": "direct", "protocol": "freedom"},
+                                                                  {"tag": "blocked", "protocol": "blackhole"}])
         self.assertIsNone(store.value)
 
     def test_manifest_write_failure_rolls_back_panel_config(self):
         panel, store = FakePanel(), MemoryStore(fail_write=True)
         with self.assertRaisesRegex(TransactionError, "transaction_failed_rolled_back"):
             add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata)
-        self.assertEqual(panel.template["outbounds"], [{"tag": "direct", "protocol": "freedom"}])
+        self.assertEqual(panel.template["outbounds"], [{"tag": "direct", "protocol": "freedom"},
+                                                                  {"tag": "blocked", "protocol": "blackhole"}])
         self.assertIsNone(store.value)
 
     def test_health_failure_rolls_back_both_stores(self):
@@ -283,7 +286,8 @@ class MultiExitTransactions(unittest.TestCase):
         with self.assertRaisesRegex(TransactionError, "health_check_failed"):
             add_exit(panel, store, LINK, "nl-1", "NL", build_outbound, manifest_metadata,
                      health_check=lambda *_: False)
-        self.assertEqual(panel.template["outbounds"], [{"tag": "direct", "protocol": "freedom"}])
+        self.assertEqual(panel.template["outbounds"], [{"tag": "direct", "protocol": "freedom"},
+                                                                  {"tag": "blocked", "protocol": "blackhole"}])
         self.assertIsNone(store.value)
 
     def test_remove_exit_preserves_foreign_outbounds_and_updates_manifest(self):
@@ -372,7 +376,7 @@ class MultiExitTransactions(unittest.TestCase):
         self.assertEqual(result["removed_exits"], 1)
         self.assertEqual(result["removed_exit_list"][0]["label"], "mx-exit-nl-1")
         self.assertFalse(result["routing_active"])
-        self.assertEqual([x["tag"] for x in panel.template["outbounds"]], ["direct", "foreign"])
+        self.assertEqual([x["tag"] for x in panel.template["outbounds"]], ["direct", "blocked", "foreign"])
         self.assertEqual([x["tag"] for x in panel.template["routing"]["balancers"]],
                          ["foreign-balancer"])
         self.assertFalse(any(x.get("comment") in RULE_COMMENTS
