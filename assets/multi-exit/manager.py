@@ -284,6 +284,15 @@ def add_exit(panel, store, link, exit_id, label, outbound_builder, metadata_buil
         _validate_active_state(old_template, old_manifest)
     elif inspect_template(old_template, old_manifest)["state"] != "clean":
         raise TransactionError("xray_config_conflict")
+    # Multi-Exit relies on the panel-owned standard blackhole outbound.
+    # Refuse to proceed rather than creating a duplicate or unsafe fallback.
+    from balancer import FALLBACK_TAG
+    standard_fallbacks = [
+        item for item in old_template["outbounds"]
+        if item.get("tag") == FALLBACK_TAG
+    ]
+    if len(standard_fallbacks) != 1 or standard_fallbacks[0].get("protocol") != "blackhole":
+        raise TransactionError("standard_blackhole_missing_or_invalid")
     if any(item["id"] == exit_id for item in old_manifest["exits"]):
         raise TransactionError("exit_already_exists")
     outbound = outbound_builder(link, exit_id)
