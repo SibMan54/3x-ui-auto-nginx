@@ -5,7 +5,7 @@ from config import ManifestError, STRATEGIES, validate_manifest
 from observatory import build_observatory, validate_observatory
 
 BALANCER_TAG = "mx-balancer"
-FALLBACK_TAG = "mx-blackhole"
+FALLBACK_TAG = "blocked"
 EXIT_SELECTOR = "mx-exit-"
 
 
@@ -40,13 +40,10 @@ def build_components(manifest):
         "fallbackTag": FALLBACK_TAG,
         "strategy": {"type": value["strategy"]},
     }
-    fallback = {
-        "tag": FALLBACK_TAG,
-        "protocol": "blackhole",
-        "settings": {"response": {"type": "none"}},
-    }
+    # The standard 3X-UI template already owns the "blocked" blackhole
+    # outbound. Multi-Exit references it as fallbackTag and never creates it.
     return {
-        "outbounds": [fallback],
+        "outbounds": [],
         "balancers": [balancer],
         "observatory": observatory,
         "selected_exit_tags": sorted(tags),
@@ -69,9 +66,8 @@ def validate_components(components, manifest):
         raise BalancerError("components_shape_invalid")
     if not isinstance(observatory, dict):
         raise BalancerError("observatory_invalid")
-    fallback = [item for item in outbounds if isinstance(item, dict) and item.get("tag") == FALLBACK_TAG]
-    if len(fallback) != 1 or fallback[0].get("protocol") != "blackhole":
-        raise BalancerError("fallback_not_fail_closed")
+    if outbounds:
+        raise BalancerError("unexpected_manager_outbounds")
     balancer = balancers[0]
     if balancer.get("tag") != BALANCER_TAG or balancer.get("fallbackTag") != FALLBACK_TAG:
         raise BalancerError("balancer_fallback_invalid")
