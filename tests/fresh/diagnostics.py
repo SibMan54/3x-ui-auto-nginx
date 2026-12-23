@@ -49,6 +49,8 @@ def public_service_diagnostics(output):
     units = '|'.join(map(re.escape, INSTALL_UNITS))
     agh_units = '|'.join(AGH_DIAGNOSTIC_UNITS)
     port = r'(?:tcp|udp)/[0-9]{1,5}'
+    service_state = (rf'CI service state: (?:{units}) load=[a-z-]+ active=[a-z-]+ '
+                     rf'sub=[a-z-]+ result=[a-z-]+ exit=-?[0-9]{1,5} restarts=[0-9]{1,8}')
     pattern = (rf'CI service: (is-active check failed for (?:{units})|'
                rf'(?:{agh_units}) is-active=(?:{UNIT_STATES})|'
                rf'Listening ports (?:unavailable|none|{port}(?:, {port})*)|'
@@ -57,6 +59,8 @@ def public_service_diagnostics(output):
         match = re.fullmatch(pattern, line)
         if match:
             yield match[1]
+        elif re.fullmatch(service_state, line):
+            yield line
 
 
 def agh_operation_failure(output):
