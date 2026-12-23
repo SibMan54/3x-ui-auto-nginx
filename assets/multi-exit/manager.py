@@ -104,7 +104,12 @@ def inspect_template(value, manifest=None):
     conflicts = []
     if standard_tags or standard_rules:
         conflicts.append("standard_cascade_present")
-    if reserved_collisions or balancer_collisions or manager_rules:
+    # Manager-owned artifacts are expected while an enabled manifest owns
+    # the active configuration. Treat them as a conflict only during discovery
+    # or when no active manifest claims them.
+    if (reserved_collisions or balancer_collisions or manager_rules) and not (
+        isinstance(manifest, dict) and manifest.get("enabled") is True
+    ):
         conflicts.append("multi_exit_artifacts_present")
     observatory = template.get("observatory")
     if isinstance(observatory, dict):
