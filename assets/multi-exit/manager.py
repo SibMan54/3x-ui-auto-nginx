@@ -172,7 +172,8 @@ def _validate_active_state(template, manifest, *, allow_observatory_repair=False
     Selected maintenance operations may tolerate its absence or malformed
     selector, but all outbound, balancer and routing ownership checks remain
     strict.
-""    from balancer import BALANCER_TAG, FALLBACK_TAG, EXIT_SELECTOR
+    """
+    from balancer import BALANCER_TAG, FALLBACK_TAG, EXIT_SELECTOR
     expected = {item["tag"] for item in manifest["exits"]}
     outbounds = template["outbounds"]
     actual_exits = [item for item in outbounds
