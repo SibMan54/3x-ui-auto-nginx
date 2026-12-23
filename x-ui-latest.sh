@@ -4936,8 +4936,8 @@ if state in ("added", "migrated", "removed", "updated", "disabled", "active"):
             "  Домены и IP-адреса RU идут напрямую; остальной TCP/UDP-трафик направляется в mx-balancer.")
         say("  mx-balancer selects enabled mx-exit-* outbounds using the saved strategy.",
             "  mx-balancer выбирает включённые подключения mx-exit-* по сохранённой стратегии.")
-        say("  If no eligible exit is available, mx-blackhole blocks traffic instead of sending it directly.",
-            "  Если подходящего выхода нет, mx-blackhole блокирует трафик вместо прямого выхода в интернет.")
+        say("  If no eligible exit is available, blocked blocks traffic instead of sending it directly.",
+            "  Если подходящего выхода нет, штатный outbound blocked блокирует трафик вместо прямого выхода в интернет.")
     elif state == "removed" and result.get("routing_active"):
         say("  Traffic continues through the remaining enabled exits; the balancer and fallback remain configured.",
             "  Трафик продолжает идти через оставшиеся включённые выходы; балансировщик и резервный блокиратор сохранены.")
