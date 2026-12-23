@@ -87,7 +87,7 @@ multi_exit_action status
 '''
                 result = subprocess.run(
                     ['bash', '-c', script, 'fixture', str(ROOT/'x-ui-latest.sh'), language],
-                    input='fixture-user\\nfixture-password\\n', text=True,
+                    input='fixture-user\nfixture-password\n', text=True,
                     capture_output=True, timeout=10,
                 )
                 self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
