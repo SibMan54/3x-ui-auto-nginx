@@ -16,10 +16,28 @@ def _safe_probe_result(payload, expected_tag):
     if payload.get("success") is True and payload.get("tag") == expected_tag:
         delay = payload.get("delay")
         status = payload.get("httpStatus")
-        if type(delay) is int and delay > 0 and type(status) is int and 200 <= status < 300:
-            return {"state": "healthy", "tag": expected_tag, "delay_ms": delay,
-                    "http_status": status}
-    return {"state": "unhealthy", "reason": "probe_failed", "tag": expected_tag}
+        if type(delay) is int and delay > 0 and (
+            status is None or (type(status) is int and 200 <= status < 300)
+        ):
+            result = {"state": "healthy", "tag": expected_tag, "delay_ms": delay}
+            if type(status) is int:
+                result["http_status"] = status
+            return result
+    # Return normalized diagnostics only. Never expose raw panel errors, which
+    # may contain endpoint details or other sensitive transport information.
+    if payload.get("success") is not True:
+        reason = "probe_not_successful"
+    elif payload.get("tag") != expected_tag:
+        reason = "probe_tag_mismatch"
+    elif type(payload.get("delay")) is not int or payload.get("delay") <= 0:
+        reason = "probe_delay_invalid"
+    elif payload.get("httpStatus") is not None and (
+        type(payload.get("httpStatus")) is not int or not 200 <= payload["httpStatus"] < 300
+    ):
+        reason = "probe_http_status_error"
+    else:
+        reason = "probe_failed"
+    return {"state": "unhealthy", "reason": reason, "tag": expected_tag}
 
 
 def check_outbound(panel, outbound, *, timeout=30):
