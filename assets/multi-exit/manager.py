@@ -165,9 +165,14 @@ def _wire_template(template):
     return wire
 
 
-def _validate_active_state(template, manifest):
-    """Require exact ownership of the currently active Multi-Exit resources."""
-    from balancer import BALANCER_TAG, FALLBACK_TAG, EXIT_SELECTOR
+def _validate_active_state(template, manifest, *, allow_observatory_repair=False):
+    """Require exact ownership of active Multi-Exit resources.
+
+    Observatory is manager-owned and can be reconstructed from the manifest.
+    Selected maintenance operations may tolerate its absence or malformed
+    selector, but all outbound, balancer and routing ownership checks remain
+    strict.
+""    from balancer import BALANCER_TAG, FALLBACK_TAG, EXIT_SELECTOR
     expected = {item["tag"] for item in manifest["exits"]}
     outbounds = template["outbounds"]
     actual_exits = [item for item in outbounds
@@ -182,8 +187,10 @@ def _validate_active_state(template, manifest):
     if len(owned) != 1 or owned[0].get("selector") != [EXIT_SELECTOR] or owned[0].get("fallbackTag") != FALLBACK_TAG:
         raise TransactionError("owned_balancer_mismatch")
     observatory = template.get("observatory")
-    if not isinstance(observatory, dict) or observatory.get("subjectSelector") != [EXIT_SELECTOR]:
-        raise TransactionError("owned_observatory_mismatch")
+    if (not isinstance(observatory, dict)
+            or observatory.get("subjectSelector") != [EXIT_SELECTOR]):
+        if not allow_observatory_repair:
+            raise TransactionError("owned_observatory_mismatch")
     from routing import validate_rules
     try:
         validate_rules(template["routing"]["rules"])
@@ -362,7 +369,7 @@ def remove_exit(panel, store, exit_id, *, health_check=None):
     old_manifest = _read_manifest(store)
     if not old_manifest["enabled"]:
         raise TransactionError("multi_exit_not_enabled")
-    _validate_active_state(old_template, old_manifest)
+    _validate_active_state(old_template, old_manifest, allow_observatory_repair=True)
     matches = [item for item in old_manifest["exits"] if item["id"] == exit_id]
     if len(matches) != 1:
         raise TransactionError("exit_not_found")
@@ -438,7 +445,7 @@ def set_strategy(panel, store, strategy, *, health_check=None):
     old_manifest = _read_manifest(store)
     if not old_manifest["enabled"]:
         raise TransactionError("multi_exit_not_enabled")
-    _validate_active_state(old_template, old_manifest)
+    _validate_active_state(old_template, old_manifest, allow_observatory_repair=True)
     candidate_manifest = copy.deepcopy(old_manifest)
     candidate_manifest["strategy"] = strategy
     from balancer import build_components
@@ -448,6 +455,9 @@ def set_strategy(panel, store, strategy, *, health_check=None):
         item for item in candidate["routing"].get("balancers", [])
         if item.get("tag") != MANAGER_BALANCER_TAG
     ] + copy.deepcopy(components["balancers"])
+    # Observatory is owned by Multi-Exit. Rebuild its fixed configuration
+    # transactionally when repairing an older or externally altered config.
+    candidate["observatory"] = copy.deepcopy(components["observatory"])
     try:
         _panel_save(panel, candidate, test_url)
         actual, _ = read_template(panel)
