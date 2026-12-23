@@ -803,7 +803,13 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                 'protocol': 'socks',
                 'settings': {'auth': 'noauth', 'udp': False},
             }],
-            'outbounds': [*exit_outbounds, *components['outbounds']],
+            # The standard 3X-UI template owns this shared blackhole outbound.
+            # Multi-Exit only references it through balancer.fallbackTag.
+            'outbounds': [
+                *exit_outbounds,
+                {'tag': 'blocked', 'protocol': 'blackhole', 'settings': {}},
+                *components['outbounds'],
+            ],
             'routing': {
                 'rules': [{
                     'type': 'field',
@@ -908,9 +914,13 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
         self.assertNotEqual(unavailable.returncode, 0, 'Traffic unexpectedly succeeded with all exits down')
         self.assertEqual(len(self.origin_requests), before_unavailable, 'Blackhole fallback leaked traffic to origin')
         client_log = (self.root/'multi-exit-two-live-client.log').read_text()
-        self.assertIn('fallback to [mx-blackhole]', client_log,
-                      'Xray did not select the configured blackhole fallback when all exits were down')
-        self.assertEqual(components['outbounds'][0]['protocol'], 'blackhole')
+        self.assertIn('fallback to [blocked]', client_log,
+                      'Xray did not select the standard blackhole fallback when all exits were down')
+        blocked = [item for item in client_config['outbounds'] if item.get('tag') == 'blocked']
+        self.assertEqual(len(blocked), 1, 'Client fixture must contain exactly one standard blocked outbound')
+        self.assertEqual(blocked[0]['protocol'], 'blackhole')
+        self.assertEqual(components['outbounds'], [],
+                         'Multi-Exit must reference the standard blocked outbound, not create its own')
 
         stop(client)
         self.passed.append('Multi-Exit: two live exits, failover, automatic recovery and all-down blackhole PASS')
