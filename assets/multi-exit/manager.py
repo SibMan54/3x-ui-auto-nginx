@@ -106,6 +106,18 @@ def inspect_template(value, manifest=None):
         conflicts.append("standard_cascade_present")
     if reserved_collisions or balancer_collisions or manager_rules:
         conflicts.append("multi_exit_artifacts_present")
+    observatory = template.get("observatory")
+    if isinstance(observatory, dict):
+        selector = observatory.get("subjectSelector")
+        observatory_details = {
+            "present": True,
+            "subject_selector": selector if isinstance(selector, list)
+                and all(isinstance(item, str) for item in selector) else None,
+            "probe_url": observatory.get("probeUrl") if isinstance(observatory.get("probeUrl"), str) else None,
+            "probe_interval": observatory.get("probeInterval") if isinstance(observatory.get("probeInterval"), str) else None,
+        }
+    else:
+        observatory_details = {"present": False, "subject_selector": None}
     return {
         "state": "conflict" if conflicts else "clean",
         "conflicts": conflicts,
@@ -113,6 +125,7 @@ def inspect_template(value, manifest=None):
         "reserved_outbound_tags": reserved_collisions,
         "reserved_balancer_lines": sorted(set(balancer_collisions)),
         "manager_routing_rule_lines": manager_rules,
+        "observatory": observatory_details,
         "outbound_count": len(outbounds),
         "balancer_count": len(balancers),
         "manifest_exit_count": len(manifest["exits"]) if manifest else None,
