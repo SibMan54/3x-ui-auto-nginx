@@ -40,7 +40,7 @@ class MultiExitBalancer(unittest.TestCase):
 
     def test_uses_blackhole_fallback_not_direct(self):
         result = build_components(sample_manifest())
-        self.assertEqual(result["balancers"][0]["fallbackTag"], "mx-blackhole")
+        self.assertEqual(result["balancers"][0]["fallbackTag"], "blocked")
         self.assertEqual(result["outbounds"][0]["protocol"], "blackhole")
         self.assertNotIn("direct", repr(result))
 
