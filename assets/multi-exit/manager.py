@@ -262,6 +262,11 @@ def add_exit(panel, store, link, exit_id, label, outbound_builder, metadata_buil
         raise TransactionError("exit_already_exists")
     outbound = outbound_builder(link, exit_id)
     metadata = metadata_builder(link, exit_id, label)
+    if not isinstance(metadata, dict) or not isinstance(outbound.get("tag"), str):
+        raise TransactionError("exit_metadata_invalid")
+    # The visible name is always the exact outbound tag, regardless of any
+    # legacy/custom label supplied by older callers.
+    metadata["label"] = outbound["tag"]
     candidate_manifest = copy.deepcopy(old_manifest)
     candidate_manifest["exits"].append(metadata)
     candidate_manifest["enabled"] = True
