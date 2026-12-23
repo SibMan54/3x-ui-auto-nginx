@@ -4843,6 +4843,24 @@ if state in states:
     say(*states[state])
 elif state:
     say("Status: " + str(state), "Состояние: " + str(state))
+config = result.get("config")
+conflicts = result.get("conflicts")
+if not isinstance(conflicts, list) and isinstance(config, dict):
+    conflicts = config.get("conflicts")
+if isinstance(conflicts, list) and conflicts:
+    say("Configuration details:", "Причины конфликта конфигурации:")
+    conflict_names = {
+        "owned_exits_mismatch": ("Manager exit outbounds do not match the manifest", "Исходящие подключения выходов не совпадают с манифестом"),
+        "owned_fallback_mismatch": ("Manager fallback outbound is missing or invalid", "Резервный outbound менеджера отсутствует или некорректен"),
+        "owned_balancer_mismatch": ("Manager balancer is missing or invalid", "Балансировщик менеджера отсутствует или некорректен"),
+        "owned_observatory_mismatch": ("Manager Observatory selector is missing or invalid", "Селектор Observatory менеджера отсутствует или некорректен"),
+        "routing_rules_mismatch": ("Manager routing rules are invalid or incomplete", "Правила маршрутизации менеджера некорректны или неполны"),
+        "owned_balancer_ambiguous": ("Multiple manager balancers were found", "Обнаружено несколько балансировщиков менеджера"),
+    }
+    for conflict in conflicts:
+        if isinstance(conflict, str):
+            pair = conflict_names.get(conflict, (conflict, conflict))
+            say("  - " + pair[0], "  - " + pair[1])
 strategy_names = {
  "random": ("Random", "Случайный выбор"),
  "roundRobin": ("Round Robin", "По очереди"),
