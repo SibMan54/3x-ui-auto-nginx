@@ -16,6 +16,7 @@ import sqlite3
 import ssl
 import subprocess
 import time
+from pathlib import Path
 from urllib.parse import urlsplit,parse_qs
 from http3 import request as http3_request
 from test_cover_sites import helper
