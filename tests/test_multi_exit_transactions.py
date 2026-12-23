@@ -73,7 +73,7 @@ class MultiExitTransactions(unittest.TestCase):
         result = add_exit(panel, store, LINK, "nl-1", "Netherlands",
                           build_outbound, manifest_metadata)
         self.assertEqual(result["state"], "added")
-        self.assertEqual(result["exit"]["label"], "Netherlands")
+        self.assertEqual(result["exit"]["label"], "mx-exit-nl-1")
         self.assertEqual(result["exit"]["host"], "exit.example.net")
         self.assertEqual(result["exit"]["port"], 443)
         self.assertEqual(result["exit_count"], 1)
@@ -97,10 +97,13 @@ class MultiExitTransactions(unittest.TestCase):
         result = add_exit(panel, store, second_link, "de-1", "Germany",
                           build_outbound, manifest_metadata)
         self.assertEqual(result["state"], "added")
-        self.assertEqual(store.value["exits"], [
+        expected_exits = [
             manifest_metadata(LINK, "nl-1", "Netherlands"),
             manifest_metadata(second_link, "de-1", "Germany"),
-        ])
+        ]
+        for item in expected_exits:
+            item["label"] = item["tag"]
+        self.assertEqual(store.value["exits"], expected_exits)
         tags = [item["tag"] for item in panel.template["outbounds"]]
         self.assertEqual(tags.count("mx-blackhole"), 1)
         self.assertEqual(tags.count("mx-exit-nl-1"), 1)
@@ -123,7 +126,7 @@ class MultiExitTransactions(unittest.TestCase):
         self.assertEqual(result["remaining_exits"], 2)
         self.assertEqual(result["exit_count"], 2)
         self.assertEqual(result["enabled_exit_count"], 2)
-        self.assertEqual(result["removed_exit"]["label"], "Germany")
+        self.assertEqual(result["removed_exit"]["label"], "mx-exit-de-1")
         self.assertTrue(result["routing_active"])
         tags = [item["tag"] for item in panel.template["outbounds"]]
         self.assertEqual(sum(tag.startswith("mx-exit-") for tag in tags), 2)
@@ -310,7 +313,7 @@ class MultiExitTransactions(unittest.TestCase):
         result = disable_multi_exit(panel, store)
         self.assertEqual(result["state"], "disabled")
         self.assertEqual(result["removed_exits"], 1)
-        self.assertEqual(result["removed_exit_list"][0]["label"], "NL")
+        self.assertEqual(result["removed_exit_list"][0]["label"], "mx-exit-nl-1")
         self.assertFalse(result["routing_active"])
         self.assertEqual([x["tag"] for x in panel.template["outbounds"]], ["direct", "foreign"])
         self.assertEqual([x["tag"] for x in panel.template["routing"]["balancers"]],
