@@ -572,11 +572,32 @@ To add more independent servers, repeat **2. Add exit** with a new ID and a link
 
 Observatory tracks exit availability for the balancer. When an exit becomes available again, it can automatically rejoin the balancer's candidate set. If all exits are unavailable, traffic is sent to the standard Xray `blocked` outbound (blackhole). Multi-Exit uses it as the fallback and **does not create, modify or delete** this system outbound. Traffic therefore must not silently fall back to a direct connection.
 
-### Remove an exit or disable Multi-Exit
+### Remove an individual exit
 
-To remove one server, choose **3. Remove exit** and enter its ID. The remaining exits and balancer stay configured. Removing the last exit changes Multi-Exit to the disabled state.
+To remove only one exit, open **5. Cascade → 2. Multi-Exit Manager → 3. Remove exit** on the entry VPS.
 
-To disable the manager completely and remove all of its Xray resources, choose **7. Disable Multi-Exit** and confirm. Only resources owned and namespaced by Multi-Exit are removed; standard and user-managed resources are preserved.
+1. Enter the 3x-ui panel username and password for the entry VPS. The credentials are hidden while typing and are not saved.
+2. The manager loads the current exit list and displays each exit with a selection number, label and address.
+3. Select the number of the exit you want to remove. Check its label and address before confirming.
+4. Confirm removal of the selected exit.
+
+Only the selected Multi-Exit outbound and its corresponding manifest entry are removed. The remaining exits, balancer, routing rules and fallback stay configured. Traffic continues through the remaining enabled exits. Active connections may need to reconnect while Xray applies the new configuration.
+
+Removing the last exit changes Multi-Exit to the disabled state. If you need to ensure that all manager-owned resources and its routing rules are removed, use the full disable operation below.
+
+### Fully disable Multi-Exit
+
+To disable Multi-Exit completely, open **5. Cascade → 2. Multi-Exit Manager → 6. Disable Multi-Exit** on the entry VPS.
+
+1. The manager warns that only Multi-Exit-owned resources will be removed and asks for confirmation.
+2. Enter the 3x-ui panel username and password for the entry VPS. The credentials are hidden while typing and are not saved.
+3. Confirm the disable operation.
+
+The manager removes Multi-Exit-owned exits, the balancer, routing rules and related components, and marks the manifest as disabled. The standard Xray `blocked` outbound, standard Xray rules, user-managed outbounds and other resources must not be removed.
+
+After the operation, check the status through **5. Cascade → 2. Multi-Exit Manager → 1. Status**. Make sure Multi-Exit is disabled and no exits remain. Then verify routing and internet access from a client device. Active connections may need to reconnect while Xray applies the new configuration.
+
+**Important:** do not use **5. Cascade → 4. Disable** in the standard Cascade menu to disable Multi-Exit. That option is intended for the standard setup using the `cascade-exit` outbound and does not replace the full Multi-Exit disable operation.
 
 ### Custom routing priority
 
