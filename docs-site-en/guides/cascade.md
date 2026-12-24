@@ -1,19 +1,19 @@
 ---
-title: "Cascade and Multi-Exit Manager in 3x-ui"
-description: "Set up a standard two-VPS cascade or use Multi-Exit Manager to connect multiple independent exit servers."
+title: "Cascade with multiple exit servers: step-by-step setup"
+description: "Step-by-step setup of a cascade with one entry VPS and multiple exit VPS instances using Multi-Exit Manager."
 ---
 
-# Cascade and multiple exit servers: step-by-step setup
+# Cascade with multiple exit servers: step-by-step setup
 
-This guide covers both the standard Cascade and Multi-Exit Manager in 3X-UI AUTO NGINX. Standard Cascade connects one entry VPS to a single exit VPS. Multi-Exit Manager lets one entry VPS use multiple independent exit servers. There is no fixed limit on the number of exits; the practical limit depends on server and panel resources. The main cascade rules and panel forms were checked against the project and 3x-ui 3.12.0 source code on November 30, 2026. Test connectivity between your own VPS instances on your network.
+This guide explains how to set up a cascade in 3X-UI AUTO NGINX. The examples use the recommended layout of **one entry VPS and two independent exit VPS instances**. Prepare a separate server and VLESS link for every additional exit. Multi-Exit Manager can connect more exits: there is no fixed limit in the manager; the practical limit depends on VPS and panel resources. Standard Cascade supports one exit; use Multi-Exit Manager for multiple exits. The main cascade rules and panel forms were checked against the project and 3x-ui 3.12.0 source code on November 30, 2026. Test connectivity between your own VPS instances on your network.
 
 **Where to start:** first read the [server and domain requirements](#cascade-requirements), then choose your situation.
 
-- [I have two new VPS instances](#cascade-new-exit) - prepare the server abroad, then the Russian server.
-- [I already have a VPS abroad](#cascade-existing-exit) - check it, then prepare the Russian server.
-- [Both VPS instances are already installed](#cascade-existing-both) - check readiness without reinstalling.
+- [I have a new entry VPS and new exit servers](#cascade-new-exit) - prepare the entry server and each exit VPS.
+- [The entry VPS or some exit VPS instances are already installed](#cascade-existing-exit) - check existing servers without reinstalling.
+- [All VPS instances are already installed](#cascade-existing-both) - check the entry server and every exit.
 
-When both servers are ready, proceed to [connecting the servers](#cascade-connect).
+When the entry server and at least one exit are ready, proceed to [connecting the servers](#cascade-connect). For the recommended layout, prepare two exits and connect them using [Multi-Exit Manager](#multi-exit-manager).
 
 **Manage an existing cascade:** [connect the entry VPS](#cascade-entry-connect) · [verify the setup](#cascade-verify) · [common errors](#cascade-errors) · [disable Cascade](#cascade-disable) · [Backup and migration](#cascade-backup).
 
@@ -22,7 +22,7 @@ When both servers are ready, proceed to [connecting the servers](#cascade-connec
 
 ## What a cascade is and why use one
 
-A cascade connects two VPS instances in a chain. A VPS (Virtual Private Server) is a virtual server you rent from a hosting provider and manage yourself.
+A cascade connects one entry VPS to one or more exit VPS instances. A VPS (Virtual Private Server) is a virtual server you rent from a hosting provider and manage yourself. For clarity, this guide uses a three-server layout: one entry VPS and two exit VPS instances.
 
 In a conventional setup, your device connects directly to a VPS abroad. A cascade adds an intermediate server, for example in Russia.
 
@@ -63,14 +63,14 @@ This means the cascade **does not route absolutely all traffic through the VPS a
 
 Prepare the following:
 
-1. Two VPS instances: one for incoming connections and one for internet egress.
+1. **Three VPS instances for the recommended layout:** one entry server and two independent exit servers. Prepare additional exit VPS instances as needed — Multi-Exit Manager has no fixed exit-count limit.
 2. A supported OS on each server: Ubuntu 24.04 LTS, Ubuntu 26.04 LTS or Debian 13. A fresh OS is needed only for a new installation.
 3. Two domains or subdomains per VPS: one for the panel and one for REALITY.
-4. SSH access to both servers with the ability to work as `root`.
+4. SSH access to all servers with the ability to work as `root`.
 5. Access to the domains' DNS records so you can point them to the appropriate servers.
-6. Working 3X-UI AUTO NGINX installations on both VPS instances before connecting them. Do not reinstall an existing working server.
+6. Working 3X-UI AUTO NGINX installations on the entry VPS and every exit VPS before connecting them. Do not reinstall an existing working server.
 
-Incoming TCP ports 80 and 443 and UDP port 443 must be accessible on each server. If you use DNS-over-TLS (DoT), TCP 853 is also required.
+Incoming TCP ports 80 and 443 and UDP port 443 must be accessible on the entry VPS and every exit VPS. If you use DNS-over-TLS (DoT), TCP 853 is also required.
 
 You do not need to install a separate management panel, manually set up an inter-server VPN or edit the Xray configuration to create a cascade.
 
@@ -87,7 +87,7 @@ Suppose you own `example.com`.
 
 These are fictional addresses. Replace them with your own.
 
-Both Russian subdomains must point to the Russian VPS's IP address. Both other subdomains must point to the VPS abroad.
+The Russian subdomains must point to the entry VPS IP address. Each exit VPS must have its own pair of subdomains pointing to that server. Add two more subdomains for every additional exit.
 
 For IPv4, you normally create DNS records of type `A`. If you use IPv6, also check `AAAA` records: they must not point to a different or unreachable server.
 
@@ -122,7 +122,7 @@ For the exit server abroad, a VPS from another provider is suitable if its addre
 
 ## 3. Prepare the servers for Cascade
 
-Perform Installation **only on new VPS instances**. If one or both are already working, use the relevant readiness checks. Configure Cascade after preparing both servers.
+Perform Installation **only on new VPS instances**. If the entry VPS or any exit VPS is already working, use the relevant readiness checks. Repeat the preparation steps for every exit VPS. Configure the cascade after preparing the entry server and all selected exits.
 
 ### A new VPS abroad {#cascade-new-exit}
 
