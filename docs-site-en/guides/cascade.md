@@ -1,11 +1,11 @@
 ---
-title: "Set up a two-VPS cascade in 3x-ui"
-description: "Step-by-step setup of a 3X-UI AUTO NGINX cascade across two VPS instances: prepare servers, connect them, verify routing and maintain the setup."
+title: "Cascade and Multi-Exit Manager in 3x-ui"
+description: "Set up a standard two-VPS cascade or use Multi-Exit Manager to connect multiple independent exit servers."
 ---
 
-# Cascade across two VPS instances: step-by-step setup
+# Cascade and multiple exit servers: step-by-step setup
 
-This guide uses the latest stable manager. The main cascade rules and panel forms were checked against the project and 3x-ui 3.12.0 source code on November 30, 2026. You need to test the connection between your VPS instances on your own network.
+This guide covers both the standard Cascade and Multi-Exit Manager in 3X-UI AUTO NGINX. Standard Cascade connects one entry VPS to a single exit VPS. Multi-Exit Manager lets one entry VPS use multiple independent exit servers. There is no fixed limit on the number of exits; the practical limit depends on server and panel resources. The main cascade rules and panel forms were checked against the project and 3x-ui 3.12.0 source code on November 30, 2026. Test connectivity between your own VPS instances on your network.
 
 **Where to start:** first read the [server and domain requirements](#cascade-requirements), then choose your situation.
 
