@@ -48,6 +48,12 @@ Here you will find step-by-step guides to installing, securing and maintaining y
 
     [Choose an Xray client](clients.md)
 
+-   :material-call-split:{ .lg .middle } **Multi-Exit Manager**
+
+    Multiple independent exit VPS instances, four balancing strategies, Observatory, health checks and migration from standard Cascade.
+
+    [Configure Multi-Exit](cascade.md#multi-exit-manager)
+
 -   :material-source-branch:{ .lg .middle } **Cascade across two VPS instances**
 
     Connect entry and exit servers, configure routing, use the standard Cascade or manage multiple exits with Multi-Exit Manager.
