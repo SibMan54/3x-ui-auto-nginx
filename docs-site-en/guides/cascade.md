@@ -559,7 +559,7 @@ To add more independent servers, repeat **2. Add exit** with a new ID and a link
 - **5. Observatory settings** — configure the probe URL, interval and timeout. Defaults are `https://www.gstatic.com/generate_204`, `1m` and `5s`.
 - **6. Health check** — manually probes the exits and displays the results.
 
-Observatory tracks exit availability for the balancer. When an exit becomes available again, it can automatically rejoin the balancer's candidate set. If all exits are unavailable, a dedicated blackhole fallback is used so traffic is not silently sent directly to the internet.
+Observatory tracks exit availability for the balancer. When an exit becomes available again, it can automatically rejoin the balancer's candidate set. If all exits are unavailable, traffic is sent to the standard Xray `blocked` outbound (blackhole). Multi-Exit uses it as the fallback and **does not create, modify or delete** this system outbound. Traffic therefore must not silently fall back to a direct connection.
 
 ### Remove an exit or disable Multi-Exit
 
@@ -614,9 +614,11 @@ Each removal requires separate confirmation.
 
 ## 11. Backups and server migration
 
-Cascade settings are preserved in Backup v3 along with the 3x-ui configuration.
+Multi-Exit Xray settings (outbounds, routing rules and balancer) are preserved in Backup v3 along with the 3x-ui configuration. However, the Multi-Exit state manifest is stored separately from the panel database at `/etc/x-ui-auto-nginx/multi-exit.json` and is **not included in Backup v3**.
 
-After restoring on another VPS, however, check not only that the rules exist but also that the exit server is reachable.
+Before migrating or restoring a server, save this file separately with permissions `600` and owner `root:root`. After Restore, put it back at the original path only if the restored Xray configuration matches the manifest. If the Xray database and manifest represent different states, do not run Multi-Exit operations until they have been reconciled: an old manifest may describe exits that no longer exist.
+
+After restoring, check Multi-Exit status, the routing rules and the availability of each exit server. If the manifest was not saved, do not recreate it manually: use the built-in diagnostics and inspect the Xray configuration before setting up Multi-Exit again.
 
 If domains, IP addresses or REALITY settings have changed, the inter-server connection may need to be configured again.
 
