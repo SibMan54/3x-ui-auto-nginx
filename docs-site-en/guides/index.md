@@ -50,7 +50,7 @@ Here you will find step-by-step guides to installing, securing and maintaining y
 
 -   :material-source-branch:{ .lg .middle } **Cascade across two VPS instances**
 
-    Connect entry and exit servers, route traffic, verify the connection and disable the cascade.
+    Connect entry and exit servers, configure routing, use the standard Cascade or manage multiple exits with Multi-Exit Manager.
 
     [Set up a cascade](cascade.md)
 
