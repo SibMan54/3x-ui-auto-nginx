@@ -18,7 +18,7 @@ When the entry server and at least one exit are ready, proceed to [connecting th
 **Manage an existing cascade:** [connect the entry VPS](#cascade-entry-connect) · [verify the setup](#cascade-verify) · [common errors](#cascade-errors) · [disable Cascade](#cascade-disable) · [Backup and migration](#cascade-backup).
 
 !!! warning "Do not reinstall a working server"
-    To configure Cascade on an existing VPS, use the latest manager and option 5. There must be no conflicting WARP configuration on the entry VPS; if necessary, [remove it using this guide](#cascade-remove-warp). WARP is allowed on the exit VPS. Save a Backup of both servers outside the VPS instances.
+    To configure Cascade on an existing VPS, use the latest manager and option 5. There must be no conflicting WARP configuration on the entry VPS; if necessary, [remove it using this guide](#cascade-remove-warp). WARP is allowed on exit VPS instances. Save a Backup of the entry server and every exit outside the VPS instances.
 
 ## What a cascade is and why use one
 
@@ -33,17 +33,18 @@ Phone, computer or router
      Entry VPS (Russia)
              |
              v
-     Exit VPS (Europe)
-             |
-             v
-          Internet
+     +--> Exit VPS 1 (Europe) -------------+
+     |                                      |
+Entry VPS (Russia)                          +--> Internet
+     |                                      |
+     +--> Exit VPS 2 (another region) ------+
 ```
 
 Each server has its own role.
 
-The **entry VPS** accepts connections from your devices. Its address is the one you use in client apps. It determines where to send traffic: directly to the internet or to the second server.
+The **entry VPS** accepts connections from your devices. Its address is the one you use in client apps. It determines where to send traffic: directly to the internet or through one of the Multi-Exit exits.
 
-The **exit VPS** accepts traffic from the entry server and sends it to the destination websites and services. With direct egress from the exit server, websites see its public IP address.
+The **exit VPS instances** accept traffic from the entry server and send it to destination websites and services. Multi-Exit Manager distributes matching traffic across available exits according to the selected strategy. With direct egress through a specific server, websites see that server's public IP address.
 
 This setup may help when a direct connection to a server abroad is unstable but connections through a Russian VPS remain available.
 
@@ -55,7 +56,7 @@ By default, 3X-UI AUTO NGINX configures the following rules:
 
 - Russian domains in `geosite:category-ru` are accessed directly through the entry VPS.
 - Russian IP addresses in `geoip:ru` also use direct egress.
-- Other matching traffic goes through the VPS abroad, unless earlier rules have already handled it.
+- Other matching traffic goes through the Multi-Exit balancer and one of the available exit VPS instances, unless earlier rules have already handled it.
 
 This means the cascade **does not route absolutely all traffic through the VPS abroad**. If necessary, you can change the routing of Russian websites after setup.
 
@@ -83,7 +84,9 @@ Suppose you own `example.com`.
 | Russian VPS panel | `ru-panel.example.com` |
 | Russian VPS REALITY | `ru-reality.example.com` |
 | VPS abroad panel | `eu-panel.example.com` |
-| VPS abroad REALITY | `eu-reality.example.com` |
+| Exit VPS 1 REALITY | `eu1-reality.example.com` |
+| Exit VPS 2 panel | `eu2-panel.example.com` |
+| Exit VPS 2 REALITY | `eu2-reality.example.com` |
 
 These are fictional addresses. Replace them with your own.
 
@@ -118,7 +121,7 @@ You can register with HSVDS using the [project's referral link](https://hsvds.ru
 
 Prices and terms can change, so check the selected configuration on the provider's website before paying.
 
-For the exit server abroad, a VPS from another provider is suitable if its address is reachable from Russia and connectivity with the Russian VPS is good.
+Choose a VPS provider for each exit that offers an address reachable from the entry VPS and stable connectivity. For two exits, you can use different providers or different locations from one provider.
 
 ## 3. Prepare the servers for Cascade
 
@@ -164,7 +167,7 @@ After installation, save the panel address, username and password.
 
 Open the panel in your browser and make sure Xray is running and the standard REALITY connection is enabled.
 
-The VPS abroad is ready. Now proceed to [preparing the Russian VPS](#cascade-new-entry) or [checking an already installed Russian VPS](#cascade-existing-both).
+The first exit VPS is ready. Repeat these steps for the second and every additional exit server. Then proceed to [preparing the entry VPS](#cascade-new-entry) or [checking an existing entry VPS](#cascade-existing-both).
 
 ### An existing VPS abroad {#cascade-existing-exit}
 
@@ -208,9 +211,9 @@ After installation, check that:
 
 Now check the readiness of both servers.
 
-### Both VPS instances are already installed: readiness check {#cascade-existing-both}
+### All VPS instances are already installed: readiness check {#cascade-existing-both}
 
-Make sure the panel, Xray and standard REALITY work on both servers. On the entry server, you need an ordinary client or subscription to test traffic. Verify SSH access to both VPS instances and save current [backups](backup.md) outside the servers before changing the configuration.
+Make sure the panel, Xray and standard REALITY work on the entry VPS and every exit VPS. On the entry server, you need an ordinary client or subscription to test traffic. Verify SSH access to all VPS instances and save current [backups](backup.md) outside the servers before changing the configuration.
 
 **WARP must not be configured on the Russian entry VPS.** If it is already present, first [remove the conflicting WARP settings](#cascade-remove-warp). WARP is allowed on the exit VPS abroad. If Cascade is already connected, do not create a key again: proceed to [verifying the working cascade](#cascade-verify).
 
@@ -218,7 +221,7 @@ Once both servers are ready, connect them.
 
 ## 4. Create the cascade key on the VPS abroad {#cascade-connect}
 
-**Start configuring Cascade on the exit server.**
+**Start by preparing every exit server.** Create a separate link for each exit, then add them on the entry VPS through Multi-Exit Manager.
 
 Connect to it via SSH. If you did not log in as root, run `sudo -i` first. **On the VPS abroad as root**, download and launch the latest manager:
 
