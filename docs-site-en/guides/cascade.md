@@ -219,9 +219,11 @@ Make sure the panel, Xray and standard REALITY work on the entry VPS and every e
 
 Once both servers are ready, connect them.
 
-## 4. Create the cascade key on the VPS abroad {#cascade-connect}
+## 4. Create the standard Cascade key {#cascade-connect}
 
-**Start by preparing every exit server.** Create a separate link for each exit, then add them on the entry VPS through Multi-Exit Manager.
+This section describes the **standard Cascade with one exit VPS**. If you are setting up the recommended layout with two or more exits, do not use the standard connection steps in section 5. Prepare a separate VLESS link on every exit server, then go to the [Multi-Exit Manager](#multi-exit-manager) section and add all exits there.
+
+For standard Cascade, create one key on the selected exit VPS:
 
 Connect to it via SSH. If you did not log in as root, run `sudo -i` first. **On the VPS abroad as root**, download and launch the latest manager:
 
@@ -247,7 +249,9 @@ The exit VPS will have a dedicated enabled `cascade` client with Vision and no t
 
 <a id="cascade-entry-connect"></a>
 
-## 5. Connect the Russian VPS to the VPS abroad
+## 5. Connect the entry VPS to one exit
+
+**This section is only for standard Cascade with a single exit server.** For two or more exits, use Multi-Exit Manager in section 9: it creates the required outbounds, balancer and routing rules for all registered servers.
 
 Now switch to the Russian server, which is the entry server. If you did not log in as root, run `sudo -i` first.
 
@@ -273,7 +277,9 @@ Wait for the message `Cascade connected.`
 
 If validation fails, the manager attempts to remove the changes it made. The rollback result is reported separately. Do not assume rollback succeeded if the manager could not verify it.
 
-## 6. What Cascade creates in 3x-ui
+## 6. What standard Cascade creates in 3x-ui
+
+This section describes resources created by **standard Cascade with one exit**. Multi-Exit Manager uses separate outbounds prefixed with `mx-exit-`, a balancer and its own routing rules; see section 9 for details.
 
 Open the 3x-ui management panel on the entry server.
 
@@ -321,11 +327,11 @@ Users keep connecting as before, while Xray on the entry server chooses the onwa
 
 ## 7. Verify that Cascade works {#cascade-verify}
 
-Verify in three stages: status, exit IP and Russian websites.
+For standard Cascade with one exit, verify in three stages: status, exit IP and Russian websites. If Multi-Exit is configured, check it through **5. Cascade → 2. Multi-Exit Manager → 1. Status** and run the manual exit health check (section 9).
 
 ### Step 1. Check status in the manager
 
-On the VPS abroad, connect via SSH, run `sudo -i` if necessary, then download and launch the latest manager **as root**:
+For standard Cascade, check the exit role on the selected exit VPS. Connect via SSH, run `sudo -i` if necessary, then download and launch the latest manager **as root**:
 
 ```bash
 curl -fSL https://github.com/xPROMSx/3x-ui-auto-nginx/releases/latest/download/x-ui-latest.sh -o x-ui-latest.sh && bash x-ui-latest.sh
@@ -352,7 +358,7 @@ On your phone, computer or router:
 3. Open [ipify.org](https://www.ipify.org/) or [ifconfig.me](https://ifconfig.me/).
 4. Compare the displayed IP address with the public IP of the VPS abroad.
 
-With ordinary direct egress through the cascade, the address of the server abroad should be displayed.
+With ordinary direct egress through standard Cascade, the IP of the selected exit VPS should be displayed. With Multi-Exit, the IP may match any available exit according to the balancing strategy; repeat the test if you want to observe how new connections are distributed.
 
 If you see the Russian IP, check routing rules and the client app's operating mode. The request may be going directly or matching a different rule.
 
@@ -364,9 +370,9 @@ Open a few Russian services you normally use.
 
 By default, Russian domains and IPs from the geodata use the entry VPS. Geodata coverage may differ from your expectations.
 
-## Optional: send Russian traffic through the VPS abroad
+## Optional: send Russian traffic through the exits
 
-If you want Russian resources to exit through the VPS abroad, open **Xray → Routing** on the entry VPS and disable these rules:
+If you use standard Cascade with one exit and want Russian resources to exit through it, open **Xray → Routing** on the entry VPS and disable these rules:
 
 - `CASCADE - RU`
 - `CASCADE - RU2`
@@ -406,7 +412,9 @@ WARP is allowed on the exit VPS abroad.
 
 ### Could not connect to the exit server
 
-If the manager reports that the connection test failed, possible causes include:
+This item applies to standard Cascade with one exit. In Multi-Exit, each exit is added and checked separately through the manager menu; follow the validation result for the specific exit.
+
+If the standard Cascade manager reports that the connection test failed, possible causes include:
 
 - the VPS abroad is unreachable from the Russian VPS;
 - Xray is not running on the exit server;
@@ -457,9 +465,9 @@ Correct or disable the conflicting rule if you no longer need it.
 
 Do not delete the panel's standard rules.
 
-### Cascade is already connected
+### Standard Cascade is already connected
 
-If the entry role is already configured or partially configured, it cannot be connected again until it is disabled.
+If the standard Cascade entry role is already configured or partially configured, it cannot be connected again until standard Cascade is disabled. If you need multiple exits, use the migration offered by the first Add exit operation in Multi-Exit, as described in section 9.
 
 First, open **5. Cascade → 3. Status**.
 
@@ -506,11 +514,11 @@ In addition, AmneziaWG connections are not routed through the exit server in the
 
 If an app works directly but not through Cascade, check which transport it uses. Some services may require a different client profile or route.
 
-### The VPS abroad is temporarily unavailable
+### An exit VPS is temporarily unavailable
 
-If the exit server is offline, overloaded or the connection between the VPS instances is blocked, traffic routed through it will stop flowing.
+In standard Cascade with one exit, traffic routed through it stops flowing when that exit becomes unavailable. Standard Cascade does not create a backup exit automatically.
 
-The built-in Cascade does not create an automatic backup exit server abroad.
+With Multi-Exit Manager, available exits can continue serving new connections. If all exits are unavailable, traffic is sent to the standard Xray `blocked` outbound (blackhole).
 
 Connections with a direct route through the Russian VPS may continue working.
 
