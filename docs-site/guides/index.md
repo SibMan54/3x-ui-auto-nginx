@@ -66,6 +66,12 @@ hide:
 
     [Выбрать клиент Xray](clients.md)
 
+-   :material-call-split:{ .lg .middle } **Менеджер Multi-Exit**
+
+    Несколько независимых выходных VPS, четыре стратегии балансировки, Observatory, проверка доступности и миграция стандартного каскада.
+
+    [Настроить Multi-Exit](cascade.md#multi-exit-manager)
+
 -   :material-routes:{ .lg .middle } **Маршрутизация трафика**
 
     Правила каскада и четыре примера: YouTube, весь трафик, блокировка для клиента и отдельное входящее XHTTP.
