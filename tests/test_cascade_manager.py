@@ -25,8 +25,8 @@ class CascadeManager(unittest.TestCase):
         for action, answers, expected in (
             ('status', 'fixture-user\nfixture-password\n',
              ['status']),
-            ('add', 'fixture-user\nfixture-password\nExit A\nvless://fixture-link\n',
-             ['add', '--label', 'Exit A']),
+            ('add', 'fixture-user\nfixture-password\nvless://fixture-link\n',
+             ['add']),
         ):
             with self.subTest(action=action), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
