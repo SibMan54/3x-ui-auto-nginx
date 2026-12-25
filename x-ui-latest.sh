@@ -4643,7 +4643,7 @@ multi_exit_credentials() {
 
 multi_exit_action() (
     set +x
-    local action=$1 command exit_id='' exit_label='' strategy='' status=0 preview_state='' preview_reason='' exit_list='' exit_count=0
+    local action=$1 command exit_id='' strategy='' status=0 preview_state='' preview_reason='' exit_list='' exit_count=0
     local -a arguments=()
     trap 'unset cascade_username cascade_password cascade_link cascade_result; [[ -z "$CASCADE_STAGE" ]] || rm -rf -- "$CASCADE_STAGE"' EXIT
     trap 'exit 130' INT
@@ -4749,11 +4749,8 @@ say("  Existing VLESS/REALITY credentials will be retained in Xray.",
                 command=migrate
                 ;;
             absent)
-                ui_text 'Display label (optional; Enter generates cascade-exit name): ' 'Название выхода (необязательно; Enter — автоматическое имя cascade-exit): '
-                IFS= read -r exit_label || exit 0
                 ui_text 'Paste VLESS REALITY TCP Vision link: ' 'Вставьте VLESS REALITY TCP Vision ссылку: '
                 IFS= read -r cascade_link || exit 0
-                [[ -z $exit_label ]] || arguments+=(--label "$exit_label")
                 ;;
             unavailable)
                 preview_reason=$(printf '%s\n' "$cascade_result" | python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("result",{}).get("reason","unknown"))' 2>/dev/null || true)
