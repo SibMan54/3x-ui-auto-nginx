@@ -23,7 +23,28 @@ def require_active(unit):
     try:
         subprocess.run(['systemctl', 'is-active', '--quiet', unit], check=True, timeout=10)
     except (OSError, subprocess.SubprocessError):
+        # Publish only fixed systemd properties, never the unit journal or raw status.
+        values = {}
+        try:
+            output = subprocess.check_output(
+                ['systemctl', 'show', unit, '-p', 'LoadState', '-p', 'ActiveState',
+                 '-p', 'SubState', '-p', 'Result', '-p', 'ExecMainStatus', '-p', 'NRestarts'],
+                text=True, timeout=5)
+            values = dict(line.split('=', 1) for line in output.splitlines() if '=' in line)
+        except (OSError, subprocess.SubprocessError):
+            pass
+        def safe(key, pattern, fallback='unknown'):
+            value = values.get(key, '')
+            return value if re.fullmatch(pattern, value) else fallback
         print(f'CI service: is-active check failed for {unit}', file=sys.stderr, flush=True)
+        print('CI service state: '+unit+
+              ' load='+safe('LoadState', r'[a-z-]+')+
+              ' active='+safe('ActiveState', r'[a-z-]+')+
+              ' sub='+safe('SubState', r'[a-z-]+')+
+              ' result='+safe('Result', r'[a-z-]+')+
+              ' exit='+safe('ExecMainStatus', r'-?[0-9]{1,5}')+
+              ' restarts='+safe('NRestarts', r'[0-9]{1,8}'),
+              file=sys.stderr, flush=True)
         raise
 
 

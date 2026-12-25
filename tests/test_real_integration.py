@@ -664,7 +664,266 @@ http {{ include /etc/nginx/mime.types; log_format reality_probe '$remote_addr|$p
                 self.client(transport,server_log='cover-server.log')
         self.passed.append('Three personalized covers: native SNI / TLS / PROXY / GET+HEAD / MIME / true 404 / assets / XHTTP')
 
+    def test_multi_exit_generated_components_validate_with_real_xray(self):
+        # Exercise the actual Multi-Exit builders against the bundled Xray
+        # parser. No remote endpoint is contacted and no live service is changed.
+        multi_exit = Path(__file__).resolve().parents[1] / 'assets' / 'multi-exit'
+        sys.path.insert(0, str(multi_exit))
+        from config import empty_manifest
+        from outbound import build_outbound, manifest_metadata
+        from balancer import build_components
+
+        link = (
+            f'vless://{self.uuid}@127.0.0.1:443'
+            '?encryption=none&security=reality&type=tcp'
+            '&flow=xtls-rprx-vision&sni=deploy.example&fp=chrome'
+            f'&pbk={quote(self.public_key)}&sid={self.short_ids[0]}'
+        )
+        outbound = build_outbound(link, 'real-xray')
+        manifest = empty_manifest()
+        manifest['enabled'] = True
+        manifest['exits'] = [manifest_metadata(link, 'real-xray', 'Real Xray fixture')]
+
+        for strategy in ('random', 'roundRobin', 'leastPing', 'leastLoad'):
+            with self.subTest(strategy=strategy):
+                manifest['strategy'] = strategy
+                components = build_components(manifest)
+                config = {
+                    'log': {'loglevel': 'warning'},
+                    'inbounds': [],
+                    'outbounds': [outbound, *components['outbounds']],
+                    'routing': {
+                        'rules': [{
+                            'type': 'field', 'network': 'tcp,udp',
+                            'balancerTag': 'mx-balancer',
+                        }],
+                        'balancers': components['balancers'],
+                    },
+                    'observatory': components['observatory'],
+                }
+                self.validate(config, 'multi-exit-'+strategy)
+        self.passed.append('multi-exit-real-xray')
+
     def test_reality(self): self.transport('reality')
+
+    def test_multi_exit_two_live_reality_exits_round_robin(self):
+        # Exercise two independent VLESS REALITY servers and the generated native
+        # Xray balancer end-to-end. All listeners and destinations stay on loopback.
+        multi_exit = Path(__file__).resolve().parents[1] / 'assets' / 'multi-exit'
+        sys.path.insert(0, str(multi_exit))
+        from config import empty_manifest
+        from outbound import build_outbound, manifest_metadata
+        from balancer import build_components
+
+        # REALITY's decoy target is the local nginx cover listener configured
+        # by nginx_config(). Without it, each server accepts TCP but resets the
+        # handshake because the template target port has no listener.
+        self.nginx_config()
+        reality_template = next(
+            item for item in self.server['inbounds']
+            if item.get('streamSettings', {}).get('security') == 'reality'
+        )
+        exit_ports = [port(self.allocated_ports), port(self.allocated_ports)]
+        exit_links = []
+        exit_servers = []
+        exit_server_configs = []
+        for index, listen_port in enumerate(exit_ports, 1):
+            short_id = os.urandom(8).hex()
+            inbound = copy.deepcopy(reality_template)
+            inbound['listen'] = '127.0.0.1'
+            inbound['port'] = listen_port
+            # The production inbound sits behind nginx and expects a PROXY
+            # header. These test exits are reached directly by the Xray client,
+            # so disable that listener-only setting or REALITY reads the TLS
+            # ClientHello as a malformed PROXY preamble.
+            inbound.setdefault('streamSettings', {}).setdefault('tcpSettings', {})[
+                'acceptProxyProtocol'
+            ] = False
+            clients = inbound.setdefault('settings', {}).setdefault('clients', [])
+            self.assertTrue(clients, 'REALITY fixture inbound must contain a client template')
+            clients[0]['id'] = self.uuid
+            clients[0]['flow'] = 'xtls-rprx-vision'
+            reality = inbound['streamSettings']['realitySettings']
+            reality['privateKey'] = self.private
+            # The imported VLESS links advertise deploy.example as SNI; the
+            # cloned inbound must explicitly accept the same server name.
+            reality['serverNames'] = ['deploy.example']
+            reality['shortIds'] = [short_id]
+
+            direct = copy.deepcopy(next(
+                item for item in self.server['outbounds'] if item.get('protocol') == 'freedom'
+            ))
+            direct['tag'] = 'direct'
+            server_config = {
+                'log': {'loglevel': 'debug'},
+                'inbounds': [inbound],
+                'outbounds': [direct],
+            }
+            server_path = self.validate(server_config, 'multi-exit-server-' + str(index))
+            exit_server_configs.append(server_path)
+            server = self.launch(
+                [self.xray, 'run', '-c', server_path],
+                'multi-exit-server-' + str(index),
+            )
+            self.ready(server, ('127.0.0.1', listen_port))
+            exit_servers.append(server)
+
+            link = (
+                'vless://' + self.uuid + '@127.0.0.1:' + str(listen_port)
+                + '?encryption=none&security=reality&type=tcp'
+                + '&flow=xtls-rprx-vision&sni=deploy.example&fp=chrome'
+                + '&pbk=' + quote(self.public_key) + '&sid=' + short_id
+            )
+            exit_links.append(link)
+
+        manifest = empty_manifest()
+        manifest['enabled'] = True
+        manifest['strategy'] = 'roundRobin'
+        # Use the same HTTPS reachability endpoint as the production default.
+        # Observatory probes are sent through each selected outbound and do
+        # not touch the local HTTP origin used to count user traffic.
+        manifest['observatory']['probe_url'] = 'https://www.gstatic.com/generate_204'
+        manifest['observatory']['probe_interval'] = '1s'
+        manifest['exits'] = [
+            manifest_metadata(exit_links[0], 'loopback-a', 'Loopback A'),
+            manifest_metadata(exit_links[1], 'loopback-b', 'Loopback B'),
+        ]
+        exit_outbounds = [
+            build_outbound(exit_links[0], 'loopback-a'),
+            build_outbound(exit_links[1], 'loopback-b'),
+        ]
+        components = build_components(manifest)
+        socks = port(self.allocated_ports)
+        client_config = {
+            'log': {'loglevel': 'info'},
+            'dns': {'hosts': {'deploy.example': '127.0.0.1'}},
+            'inbounds': [{
+                'listen': '127.0.0.1',
+                'port': socks,
+                'protocol': 'socks',
+                'settings': {'auth': 'noauth', 'udp': False},
+            }],
+            # The standard 3X-UI template owns this shared blackhole outbound.
+            # Multi-Exit only references it through balancer.fallbackTag.
+            'outbounds': [
+                *exit_outbounds,
+                {'tag': 'blocked', 'protocol': 'blackhole', 'settings': {}},
+                *components['outbounds'],
+            ],
+            'routing': {
+                'rules': [{
+                    'type': 'field',
+                    'network': 'tcp,udp',
+                    'balancerTag': 'mx-balancer',
+                }],
+                'balancers': components['balancers'],
+            },
+            'observatory': components['observatory'],
+        }
+        client_path = self.validate(client_config, 'multi-exit-two-live-client')
+        client = self.launch(
+            [self.xray, 'run', '-c', client_path],
+            'multi-exit-two-live-client',
+        )
+        self.ready(client, ('127.0.0.1', socks))
+
+        before = len(self.origin_requests)
+        for iteration in range(12):
+            result = subprocess.run([
+                'curl', '-fsS', '--noproxy', '', '--socks5-hostname', '127.0.0.1:' + str(socks),
+                '--connect-timeout', '5', '--max-time', '12',
+                'http://127.0.0.1:' + str(self.origin.server_port) + '/multi-exit-' + str(iteration),
+            ], capture_output=True, text=True, timeout=18)
+            self.assertEqual(
+                result.returncode, 0,
+                result.stderr
+                + '; client=' + (self.root/'multi-exit-two-live-client.log').read_text()[-3000:]
+                + '; exit1=' + (self.root/'multi-exit-server-1.log').read_text()[-3000:]
+                + '; exit2=' + (self.root/'multi-exit-server-2.log').read_text()[-3000:],
+            )
+            self.assertEqual(result.stdout, self.marker)
+        self.assertEqual(len(self.origin_requests), before + 12)
+
+        # Both server logs must show accepted REALITY traffic.
+        for index in (1, 2):
+            log = (self.root/('multi-exit-server-' + str(index) + '.log')).read_text()
+            self.assertIn('accepted tcp:', log, 'Exit ' + str(index) + ' did not carry traffic')
+
+        # Stop one exit and let Observatory mark it unhealthy. Requests must
+        # continue through the remaining live exit.
+        stop(exit_servers[0])
+        time.sleep(5)
+        for iteration in range(4):
+            result = subprocess.run([
+                'curl', '-fsS', '--noproxy', '', '--socks5-hostname', '127.0.0.1:' + str(socks),
+                '--connect-timeout', '5', '--max-time', '12',
+                'http://127.0.0.1:' + str(self.origin.server_port) + '/multi-exit-single-down-' + str(iteration),
+            ], capture_output=True, text=True, timeout=18)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, self.marker)
+        self.assertEqual(len(self.origin_requests), before + 16)
+
+        # Restore the failed REALITY server on its original listener. The
+        # restarted process must become healthy in Observatory and rejoin the
+        # balancer without restarting or reconfiguring the client.
+        restored_exit = self.launch(
+            [self.xray, 'run', '-c', exit_server_configs[0]],
+            'multi-exit-server-1-restored',
+        )
+        self.ready(restored_exit, ('127.0.0.1', exit_ports[0]))
+        time.sleep(6)
+        before_recovery = len(self.origin_requests)
+        for iteration in range(6):
+            result = subprocess.run([
+                'curl', '-fsS', '--noproxy', '', '--socks5-hostname', '127.0.0.1:' + str(socks),
+                '--connect-timeout', '5', '--max-time', '12',
+                'http://127.0.0.1:' + str(self.origin.server_port) + '/multi-exit-recovered-' + str(iteration),
+            ], capture_output=True, text=True, timeout=18)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, self.marker)
+        self.assertEqual(len(self.origin_requests), before_recovery + 6)
+        restored_log = (self.root/'multi-exit-server-1-restored.log').read_text()
+        self.assertIn('accepted tcp:', restored_log,
+                      'Recovered REALITY exit was not selected again by the balancer')
+
+        # Prove the restored exit is independently usable after the other exit
+        # is removed, then stop it as well for the blackhole assertion below.
+        stop(exit_servers[1])
+        time.sleep(5)
+        before_restored_only = len(self.origin_requests)
+        for iteration in range(4):
+            result = subprocess.run([
+                'curl', '-fsS', '--noproxy', '', '--socks5-hostname', '127.0.0.1:' + str(socks),
+                '--connect-timeout', '5', '--max-time', '12',
+                'http://127.0.0.1:' + str(self.origin.server_port) + '/multi-exit-restored-only-' + str(iteration),
+            ], capture_output=True, text=True, timeout=18)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, self.marker)
+        self.assertEqual(len(self.origin_requests), before_restored_only + 4)
+
+        # With both exits stopped, the balancer must fail closed to blackhole;
+        # it must not reach the origin through an implicit/direct fallback.
+        stop(restored_exit)
+        time.sleep(8)
+        before_unavailable = len(self.origin_requests)
+        unavailable = subprocess.run([
+            'curl', '-fsS', '--noproxy', '', '--socks5-hostname', '127.0.0.1:' + str(socks),
+            '--connect-timeout', '3', '--max-time', '5',
+            'http://127.0.0.1:' + str(self.origin.server_port) + '/multi-exit-all-down',
+        ], capture_output=True, text=True, timeout=8)
+        self.assertNotEqual(unavailable.returncode, 0, 'Traffic unexpectedly succeeded with all exits down')
+        self.assertEqual(len(self.origin_requests), before_unavailable, 'Blackhole fallback leaked traffic to origin')
+        client_log = (self.root/'multi-exit-two-live-client.log').read_text()
+        self.assertIn('fallback to [blocked]', client_log,
+                      'Xray did not select the standard blackhole fallback when all exits were down')
+        blocked = [item for item in client_config['outbounds'] if item.get('tag') == 'blocked']
+        self.assertEqual(len(blocked), 1, 'Client fixture must contain exactly one standard blocked outbound')
+        self.assertEqual(blocked[0]['protocol'], 'blackhole')
+        self.assertEqual(components['outbounds'], [],
+                         'Multi-Exit must reference the standard blocked outbound, not create its own')
+
+        stop(client)
+        self.passed.append('Multi-Exit: two live exits, failover, automatic recovery and all-down blackhole PASS')
 
     def test_reality_old_and_new_proxy_fallback_trust(self):
         # Frozen pre-PROXY fallback; works with Canary's depth-one checkout.

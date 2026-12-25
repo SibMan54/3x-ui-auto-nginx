@@ -4596,6 +4596,16 @@ prepare_cascade_tools() {
         chmod 0600 "$CASCADE_STAGE/$feature.py" || return 1
         python3 -I -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$CASCADE_STAGE/$feature.py" || return 1
     done
+    mkdir -m 0700 "$CASCADE_STAGE/multi-exit" || return 1
+    local module
+    for module in adapter balancer config health manager observatory outbound routing; do
+        curl -q -fsSL --connect-timeout 10 --max-time 30 \
+            "$GITHUB_RAW/assets/multi-exit/$module.py" -o "$CASCADE_STAGE/multi-exit/$module.py" || return 1
+        chmod 0600 "$CASCADE_STAGE/multi-exit/$module.py" || return 1
+        python3 -I -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' \
+            "$CASCADE_STAGE/multi-exit/$module.py" || return 1
+    done
+    python3 -I "$CASCADE_STAGE/multi-exit/adapter.py" --help >/dev/null || return 1
 }
 
 cascade_panel_context() {
@@ -4617,6 +4627,365 @@ CASCADE_CONTEXT
 cascade_tool() {
     python3 -I "$CASCADE_STAGE/cascade.py" "$1" "$CASCADE_STAGE/amneziawg.py" \
         "$cascade_domain" "$cascade_path" "$CASCADE_STAGE"
+}
+multi_exit_tool() {
+    python3 -I "$CASCADE_STAGE/multi-exit/adapter.py" "$@" "$cascade_domain" "$cascade_path"
+}
+
+multi_exit_credentials() {
+    ui_text 'Panel login (hidden): ' 'Логин панели (скрыт): '
+    IFS= read -rs cascade_username || { printf '\n'; return 1; }
+    printf '\n'
+    ui_text 'Panel password (hidden): ' 'Пароль панели (скрыт): '
+    IFS= read -rs cascade_password || { printf '\n'; return 1; }
+    printf '\n'
+}
+
+multi_exit_action() (
+    set +x
+    local action=$1 command exit_id='' strategy='' status=0 preview_state='' preview_reason='' exit_list='' exit_count=0
+    local -a arguments=()
+    trap 'unset cascade_username cascade_password cascade_link cascade_result; [[ -z "$CASCADE_STAGE" ]] || rm -rf -- "$CASCADE_STAGE"' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    acquire_stack_lock || exit $?
+    recover_domain_operation || exit $?
+    prepare_cascade_tools && cascade_panel_context || {
+        ui_refuse "$(ui_text 'Could not prepare Multi-Exit helper or read panel address. Nothing was changed.' 'Не удалось подготовить Multi-Exit или прочитать адрес панели. Ничего не изменено.')"
+        exit 1
+    }
+    case "$action" in
+        status|health|disable) command=$action ;;
+        add) command=add ;;
+        remove) command=remove ;;
+        strategy) command=strategy ;;
+        *) exit 2 ;;
+    esac
+    if [[ $command == disable ]]; then
+        ui_wrap '38;5;208' "$(ui_text 'Only Multi-Exit-owned resources will be removed. Standard Cascade resources are not touched.' 'Будут удалены только ресурсы Multi-Exit. Ресурсы стандартного каскада не затрагиваются.')"
+        cascade_confirm || exit 0
+    fi
+    multi_exit_credentials || exit 0
+
+    # Ask for operation-specific arguments only after panel authentication.
+    if [[ $command == remove ]]; then
+        exit_list=$({ printf '%s\0%s\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool exits 2>/dev/null) || status=$?
+        if (( status != 0 )); then
+            ui_refuse "$(ui_text 'Could not load the current exit list. No changes were made.' 'Не удалось получить список выходов. Изменения не внесены.')"
+            exit "$status"
+        fi
+        printf '%s\n' "$exit_list" | python3 -I -c '
+import json,sys
+p=json.load(sys.stdin)
+if p.get("ok") is not True: sys.exit(1)
+exits=p.get("result",{}).get("exits",[])
+if not exits: print("No exits are available." if len(sys.argv)>1 and sys.argv[1]=="en" else "Нет доступных выходов.")
+for i,item in enumerate(exits,1):
+    label=item.get("label") or item.get("tag") or item.get("id","?")
+    host=item.get("host","?")
+    port=item.get("port","?")
+    print("{} . {} ({}:{})".format(i,label,host,port))
+' "$UI_LANG" || exit 1
+        exit_count=$(printf '%s\n' "$exit_list" | python3 -I -c 'import json,sys; print(len(json.load(sys.stdin).get("result",{}).get("exits",[])))') || exit 1
+        (( exit_count > 0 )) || exit 0
+        ui_text 'Select exit number to remove: ' 'Выберите номер выхода для удаления: '
+        IFS= read -r exit_id || exit 0
+        [[ $exit_id =~ ^[0-9]+$ ]] && (( exit_id >= 1 && exit_id <= exit_count )) || {
+            ui_refuse "$(ui_text 'Invalid exit selection. Nothing was changed.' 'Неверный номер выхода. Изменения не внесены.')"
+            exit 1
+        }
+        exit_id=$(printf '%s\n' "$exit_list" | python3 -I -c 'import json,sys; n=int(sys.argv[1]); print(json.load(sys.stdin)["result"]["exits"][n-1]["id"])' "$exit_id") || exit 1
+        arguments+=(--id "$exit_id")
+        ui_wrap '38;5;208' "$(ui_text 'The selected exit will be removed. Continue?' 'Выбранный выход будет удалён. Продолжить?')"
+        cascade_confirm || exit 0
+    elif [[ $command == strategy ]]; then
+        ui_text 'Strategy (random / roundRobin / leastPing / leastLoad): ' 'Стратегия (random / roundRobin / leastPing / leastLoad): '
+        IFS= read -r strategy || exit 0
+        arguments+=(--strategy "$strategy")
+    fi
+
+    # Add detects a migratable standard Cascade before asking for a new link.
+    if [[ $command == add ]]; then
+        cascade_result=$({ printf '%s\0%s\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool preview-migration 2>/dev/null) || status=$?
+        if (( status != 0 )); then
+            ui_refuse "$(ui_text 'Could not inspect the current Xray configuration. No changes were made.' 'Не удалось проверить текущую конфигурацию Xray. Изменения не внесены.')"
+            exit "$status"
+        fi
+        preview_state=$(printf '%s\n' "$cascade_result" | python3 -I -c '
+import json,sys
+try:
+    payload=json.load(sys.stdin)
+    if payload.get("ok") is not True: sys.exit(2)
+    result=payload.get("result")
+    if not isinstance(result,dict): sys.exit(2)
+    print(result.get("state","invalid"))
+except Exception:
+    sys.exit(2)
+') || {
+            ui_refuse "$(ui_text 'The Multi-Exit helper returned an invalid migration preview. No changes were made.' 'Модуль Multi-Exit вернул некорректный результат проверки миграции. Изменения не внесены.')"
+            exit 1
+        }
+        case "$preview_state" in
+            available)
+                if ! printf '%s\n' "$cascade_result" | python3 -I -c '
+import json,sys
+ru = len(sys.argv)>1 and sys.argv[1]=="ru"
+p=json.load(sys.stdin); r=p["result"]
+def say(en,ru_text): print(ru_text if ru else en)
+say("Standard Cascade detected:", "Обнаружен стандартный каскад:")
+say("  Existing outbound: cascade-exit", "  Существующий outbound: cascade-exit")
+say("  Destination: {}:{}".format(r.get("host","?"),r.get("port","?")),
+    "  Адрес выхода: {}:{}".format(r.get("host","?"),r.get("port","?")))
+say("  New Multi-Exit name: {}".format(r.get("label","?")),
+    "  Имя выхода Multi-Exit: {}".format(r.get("label","?")))
+say("  Existing VLESS/REALITY credentials will be retained in Xray.",
+    "  Существующие параметры VLESS/REALITY сохранятся в Xray.")
+' "$UI_LANG"; then
+                    ui_refuse "$(ui_text 'Could not display the migration preview. No changes were made.' 'Не удалось отобразить предварительный просмотр миграции. Изменения не внесены.')"
+                    exit 1
+                fi
+                ui_wrap '38;5;208' "$(ui_text 'The existing cascade-exit outbound will be adopted by Multi-Exit. Its VLESS/REALITY settings are preserved; standard Cascade routing rules are replaced. Continue?' 'Существующий outbound cascade-exit будет принят менеджером Multi-Exit. Параметры VLESS/REALITY сохранятся, правила стандартного Cascade будут заменены. Продолжить?')"
+                cascade_confirm || exit 0
+                command=migrate
+                ;;
+            absent)
+                ui_text 'Paste VLESS REALITY TCP Vision link: ' 'Вставьте VLESS REALITY TCP Vision ссылку: '
+                IFS= read -r cascade_link || exit 0
+                ;;
+            unavailable)
+                preview_reason=$(printf '%s\n' "$cascade_result" | python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("result",{}).get("reason","unknown"))' 2>/dev/null || true)
+                if [[ $preview_reason == multi_exit_artifacts_present ]]; then
+                    # An already active Multi-Exit may receive additional exits.
+                    cascade_result=$({ printf '%s\0%s\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool status 2>/dev/null) || status=$?
+                    if (( status == 0 )) && printf '%s\n' "$cascade_result" | python3 -I -c 'import json,sys; p=json.load(sys.stdin); sys.exit(0 if p.get("ok") is True and p.get("result",{}).get("state")=="active" else 1)'; then
+                        ui_text 'Paste VLESS REALITY TCP Vision link: ' 'Вставьте VLESS REALITY TCP Vision ссылку: '
+                        IFS= read -r cascade_link || exit 0
+                    else
+                        ui_refuse "$(ui_text 'The current Xray configuration contains conflicting Multi-Exit resources. No changes were made.' 'В конфигурации Xray обнаружены конфликтующие ресурсы Multi-Exit. Изменения не внесены.')"
+                        exit 1
+                    fi
+                else
+                    ui_refuse "$(ui_text 'The standard Cascade cannot be migrated safely. No changes were made.' 'Стандартный Cascade нельзя безопасно преобразовать. Изменения не внесены.')"
+                    exit 1
+                fi
+                ;;
+            *)
+                ui_refuse "$(ui_text 'The current Xray configuration is not safe to modify. No changes were made.' 'Текущую конфигурацию Xray небезопасно изменять. Изменения не внесены.')"
+                exit 1
+                ;;
+        esac
+    fi
+
+    # Exactly one operation is sent to the adapter; secrets remain NUL-delimited stdin.
+    if [[ $command == add ]]; then
+        cascade_result=$({ printf '%s\0%s\0%s\0' "$cascade_username" "$cascade_password" "$cascade_link"; } | multi_exit_tool "$command" "${arguments[@]}" 2>/dev/null) || status=$?
+    else
+        cascade_result=$({ printf '%s\0%s\0' "$cascade_username" "$cascade_password"; } | multi_exit_tool "$command" "${arguments[@]}" 2>/dev/null) || status=$?
+    fi
+    unset cascade_username cascade_password cascade_link
+    printf '%s\n' "$cascade_result" | python3 -I -c '
+import json,sys
+ru = len(sys.argv) > 1 and sys.argv[1] == "ru"
+def say(en, ru_text): print(ru_text if ru else en)
+def value(key, default=None):
+    item = result.get(key, default)
+    return item
+def label(en, ru_text, item):
+    print("  {}: {}".format(ru_text if ru else en, item))
+states = {
+ "active": ("Multi-Exit is active", "Multi-Exit активен"),
+ "disabled": ("Multi-Exit is disabled", "Multi-Exit отключён"),
+ "conflict": ("Configuration conflict detected", "Обнаружен конфликт конфигурации"),
+ "added": ("Exit added successfully", "Выход успешно добавлен"),
+ "migrated": ("Standard Cascade converted to Multi-Exit", "Стандартный Cascade преобразован в Multi-Exit"),
+ "removed": ("Exit removed successfully", "Выход удалён"),
+ "updated": ("Settings updated successfully", "Настройки успешно обновлены"),
+}
+errors = {
+ "credentials_missing": ("Panel credentials are missing", "Не указаны учётные данные панели"),
+ "panel_request_failed": ("Could not contact the panel", "Не удалось связаться с панелью"),
+ "panel_response_invalid": ("The panel returned an invalid response", "Панель вернула некорректный ответ"),
+ "panel_rejected_request": ("The panel rejected the request", "Панель отклонила запрос"),
+ "multi_exit_not_enabled": ("Multi-Exit is not enabled", "Multi-Exit не включён"),
+ "multi_exit_not_active": ("Multi-Exit is not active", "Multi-Exit не активен"),
+ "exit_not_found": ("The requested exit was not found", "Указанный выход не найден"),
+ "exit_already_exists": ("An exit with this ID already exists", "Выход с таким ID уже существует"),
+ "exit_label_already_exists": ("An exit with this label already exists", "Выход с таким названием уже существует"),
+ "strategy_invalid": ("Unsupported balancing strategy", "Неподдерживаемая стратегия балансировки"),
+ "outbound_test_failed": ("The exit connectivity test failed; configuration was not applied", "Проверка подключения к выходу не пройдена; конфигурация не применена"),
+ "health_check_failed": ("The post-change health check failed; the previous configuration was restored", "Проверка после изменения не пройдена; предыдущая конфигурация восстановлена"),
+ "migration_failed_rolled_back": ("Migration failed; the original Cascade was restored", "Миграция не выполнена; исходный Cascade восстановлен"),
+ "remove_failed_rolled_back": ("Removal failed; the previous Multi-Exit configuration was restored", "Удаление не выполнено; предыдущая конфигурация Multi-Exit восстановлена"),
+ "disable_failed_rolled_back": ("Disable failed; the previous Multi-Exit configuration was restored", "Отключение не выполнено; предыдущая конфигурация Multi-Exit восстановлена"),
+ "strategy_update_failed_rolled_back": ("Strategy update failed; previous settings were restored", "Не удалось изменить стратегию; прежние настройки восстановлены"),
+ "observatory_update_failed_rolled_back": ("Observatory update failed; previous settings were restored", "Не удалось изменить Observatory; прежние настройки восстановлены"),
+ "transaction_failed_rolled_back": ("The operation failed; previous configuration was restored", "Операция не выполнена; предыдущая конфигурация восстановлена"),
+ "transaction_failed_rollback_unverified": ("The operation and rollback could not be verified; inspect Xray configuration before retrying", "Не удалось подтвердить операцию и откат; перед повтором проверьте конфигурацию Xray"),
+}
+try:
+    payload = json.load(sys.stdin)
+except Exception:
+    say("Multi-Exit: invalid helper response", "Multi-Exit: некорректный ответ модуля")
+    sys.exit(1)
+if payload.get("ok") is not True:
+    code = payload.get("error", "operation_failed")
+    say(*errors.get(code, ("Multi-Exit operation failed: " + str(code), "Ошибка Multi-Exit: " + str(code))))
+    sys.exit(1)
+result = payload.get("result")
+if not isinstance(result, dict):
+    say("Multi-Exit operation completed", "Операция Multi-Exit завершена")
+    sys.exit(0)
+state = result.get("state")
+if state in states:
+    say(*states[state])
+elif state:
+    say("Status: " + str(state), "Состояние: " + str(state))
+config = result.get("config")
+conflicts = result.get("conflicts")
+if not isinstance(conflicts, list) and isinstance(config, dict):
+    conflicts = config.get("conflicts")
+if isinstance(conflicts, list) and conflicts:
+    say("Configuration details:", "Причины конфликта конфигурации:")
+    conflict_names = {
+        "owned_exits_mismatch": ("Manager exit outbounds do not match the manifest", "Исходящие подключения выходов не совпадают с манифестом"),
+        "owned_fallback_mismatch": ("Manager fallback outbound is missing or invalid", "Резервный outbound менеджера отсутствует или некорректен"),
+        "owned_balancer_mismatch": ("Manager balancer is missing or invalid", "Балансировщик менеджера отсутствует или некорректен"),
+        "owned_observatory_mismatch": ("Manager Observatory selector is missing or invalid", "Селектор Observatory менеджера отсутствует или некорректен"),
+        "routing_rules_mismatch": ("Manager routing rules are invalid or incomplete", "Правила маршрутизации менеджера некорректны или неполны"),
+        "owned_balancer_ambiguous": ("Multiple manager balancers were found", "Обнаружено несколько балансировщиков менеджера"),
+    }
+    for conflict in conflicts:
+        if isinstance(conflict, str):
+            pair = conflict_names.get(conflict, (conflict, conflict))
+            say("  - " + pair[0], "  - " + pair[1])
+observatory_info = config.get("observatory") if isinstance(config, dict) else None
+if isinstance(observatory_info, dict):
+    say("Observatory diagnostic:", "Диагностика Observatory:")
+    label("Present", "Присутствует", observatory_info.get("present"))
+    if observatory_info.get("subject_selector") is not None:
+        label("Actual subjectSelector", "Фактический subjectSelector",
+              json.dumps(observatory_info["subject_selector"], ensure_ascii=False))
+    else:
+        say("  subjectSelector: missing or invalid", "  subjectSelector: отсутствует или некорректен")
+    if observatory_info.get("probe_url"):
+        label("Probe URL", "URL проверки", observatory_info["probe_url"])
+    if observatory_info.get("probe_interval"):
+        label("Probe interval", "Интервал проверки", observatory_info["probe_interval"])
+strategy_names = {
+ "random": ("Random", "Случайный выбор"),
+ "roundRobin": ("Round Robin", "По очереди"),
+ "leastPing": ("Least Ping", "Минимальный пинг"),
+ "leastLoad": ("Least Load", "Минимальная нагрузка"),
+}
+strategy = result.get("strategy")
+if strategy:
+    label("Balancing strategy", "Стратегия балансировки",
+          strategy_names.get(strategy, (strategy, strategy))[1 if ru else 0])
+if "exit_count" in result:
+    label("Configured exits", "Всего выходов", result["exit_count"])
+if "enabled_exit_count" in result:
+    label("Enabled exits", "Активных выходов", result["enabled_exit_count"])
+if "remaining_exits" in result:
+    label("Remaining exits", "Осталось выходов", result["remaining_exits"])
+def show_exit(item, heading_en, heading_ru):
+    if not isinstance(item, dict):
+        return
+    say(heading_en, heading_ru)
+    label("Name", "Название", item.get("label") or item.get("id", "?"))
+    label("ID", "ID", item.get("id", "?"))
+    if item.get("host") is not None and item.get("port") is not None:
+        label("Server", "Сервер", "{}:{}".format(item["host"], item["port"]))
+    if item.get("tag"):
+        label("Xray outbound", "Исходящее подключение Xray", item["tag"])
+    if "enabled" in item:
+        label("State", "Состояние",
+              ("enabled" if item["enabled"] else "disabled") if not ru else
+              ("включён" if item["enabled"] else "выключен"))
+added = result.get("exit")
+if added:
+    show_exit(added, "Created exit:", "Созданный выход:")
+removed = result.get("removed_exit")
+if removed:
+    show_exit(removed, "Removed exit:", "Удалённый выход:")
+removed_list = result.get("removed_exit_list")
+if isinstance(removed_list, list):
+    say("Removed exits:", "Удалённые выходы:")
+    for item in removed_list:
+        if isinstance(item, dict):
+            label(item.get("label", "Exit"), "Выход", "{} [{}]".format(item.get("label", item.get("id", "?")), item.get("id", "?")))
+exits = result.get("exits")
+if isinstance(exits, list) and all(isinstance(item, dict) and "enabled" in item for item in exits):
+    say("Current exits:", "Текущие выходы:")
+    if not exits:
+        say("  (none)", "  (нет)")
+    for item in exits:
+        if isinstance(item, dict):
+            status_text = ("enabled" if item.get("enabled") is True else "disabled")
+            if ru:
+                status_text = "включён" if item.get("enabled") is True else "выключен"
+            print("  - {} [{}] {}:{} — {}".format(
+                item.get("label") or item.get("id", "?"), item.get("id", "?"),
+                item.get("host", "?"), item.get("port", "?"), status_text))
+if state in ("added", "migrated", "removed", "updated", "disabled", "active"):
+    say("Traffic routing:", "Маршрутизация трафика:")
+    if state in ("added", "migrated", "updated", "active") and result.get("routing_active", True):
+        say("  RU domains and RU IP addresses use direct; other TCP/UDP traffic is sent to mx-balancer.",
+            "  Домены и IP-адреса RU идут напрямую; остальной TCP/UDP-трафик направляется в mx-balancer.")
+        say("  mx-balancer selects enabled mx-exit-* outbounds using the saved strategy.",
+            "  mx-balancer выбирает включённые подключения mx-exit-* по сохранённой стратегии.")
+        say("  If no eligible exit is available, blocked blocks traffic instead of sending it directly.",
+            "  Если подходящего выхода нет, штатный outbound blocked блокирует трафик вместо прямого выхода в интернет.")
+    elif state == "removed" and result.get("routing_active"):
+        say("  Traffic continues through the remaining enabled exits; the balancer and fallback remain configured.",
+            "  Трафик продолжает идти через оставшиеся включённые выходы; балансировщик и резервный блокиратор сохранены.")
+    elif state in ("removed", "disabled"):
+        say("  Multi-Exit routing rules have been removed. Remaining Xray rules and the default outbound now determine the route.",
+            "  Правила Multi-Exit удалены. Дальнейший маршрут определяют оставшиеся правила Xray и исходящее подключение по умолчанию.")
+    if state in ("added", "migrated", "removed", "updated", "disabled"):
+        say("  Xray settings were saved and read back successfully.",
+            "  Настройки Xray сохранены и успешно проверены повторным чтением.")
+        say("  Existing user profiles and subscription links were not changed by this operation.",
+            "  Профили пользователей и ссылки подписок этой операцией не изменялись.")
+        say("  Active users may need to reconnect briefly while Xray applies the new configuration.",
+            "  При применении новой конфигурации Xray активным пользователям может потребоваться краткое переподключение.")
+if state == "disabled":
+    say("  Multi-Exit manifest is disabled; all verified manager-owned exits and routing components were removed.",
+        "  Манифест Multi-Exit отключён; все подтверждённые ресурсы и правила менеджера удалены.")
+if state in ("healthy", "degraded", "unavailable", "unknown"):
+    label("Checked exits", "Проверено выходов", result.get("checked", 0))
+    label("Healthy exits", "Работающих выходов", result.get("healthy", 0))
+    label("Unhealthy exits", "Недоступных выходов", result.get("unhealthy", 0))
+    label("Unknown exits", "Выходов без результата проверки", result.get("unknown", 0))
+health = result.get("exits") if result.get("state") in ("healthy", "degraded", "unavailable", "unknown") else None
+if isinstance(health, list):
+    for item in health:
+        if isinstance(item, dict):
+            state_text = item.get("state", "unknown")
+            print("  - {}: {}".format(item.get("label") or item.get("id", "?"), state_text))
+' "$UI_LANG" || status=1
+    exit "$status"
+)
+
+multi_exit_menu() {
+    local choice status
+    while true; do
+        ui_header "$(ui_text 'MULTI-EXIT MANAGER' 'МЕНЕДЖЕР MULTI-EXIT')"
+        ui_text '\n  1. Status\n  2. Add exit\n  3. Remove exit\n  4. Balancing strategy\n  5. Health check\n  6. Disable Multi-Exit\n' '\n  1. Состояние\n  2. Добавить выход\n  3. Удалить выход\n  4. Стратегия балансировки\n  5. Проверка доступности\n  6. Отключить Multi-Exit\n'
+        ui_back "$(ui_text '  0. Back' '  0. Назад')"
+        printf '\n'; ui_prompt
+        IFS= read -r choice || return 0
+        case "$choice" in
+            0) return 0 ;;
+            1) multi_exit_action status; status=$? ;;
+            2) multi_exit_action add; status=$? ;;
+            3) multi_exit_action remove; status=$? ;;
+            4) multi_exit_action strategy; status=$? ;;
+            5) multi_exit_action health; status=$? ;;
+            6) multi_exit_action disable; status=$? ;;
+            *) ui_text 'Invalid selection.\n' 'Неверный выбор.\n'; continue ;;
+        esac
+        (( status != 130 && status != 143 )) || return "$status"
+    done
 }
 
 cascade_credentials() {
@@ -4948,6 +5317,24 @@ cascade_menu() {
     local choice status
     while true; do
         ui_header "$(ui_text 'CASCADE' 'КАСКАД')"
+        ui_text '\n  1. Standard Cascade\n  2. Multi-Exit Manager\n' '\n  1. Стандартный каскад\n  2. Менеджер Multi-Exit\n'
+        ui_back "$(ui_text '  0. Back' '  0. Назад')"
+        printf '\n'; ui_prompt
+        IFS= read -r choice || return 0
+        case "$choice" in
+            0) return 0 ;;
+            1) cascade_standard_menu; status=$? ;;
+            2) multi_exit_menu; status=$? ;;
+            *) ui_text 'Invalid selection.\n' 'Неверный выбор.\n'; continue ;;
+        esac
+        (( status != 130 && status != 143 )) || return "$status"
+    done
+}
+
+cascade_standard_menu() {
+    local choice status
+    while true; do
+        ui_header "$(ui_text 'STANDARD CASCADE' 'СТАНДАРТНЫЙ КАСКАД')"
         ui_text '\n  1. Create key (exit server)\n  2. Connect exit server (entry server)\n  3. Status\n  4. Disable\n' '\n  1. Создать ключ (выходной сервер)\n  2. Подключить выходной сервер (входной сервер)\n  3. Состояние\n  4. Отключить\n'
         ui_back "$(ui_text '  0. Back' '  0. Назад')"
         printf '\n'; ui_prompt

@@ -547,10 +547,51 @@ def credentials():
 
 def fixture_panel(directory):
     cred = credentials()
-    return checks.load('session').Panel(
-        cred['url'], cred['username'], cred['password'], directory,
-        ['--resolve', 'panel.example.test:443:127.0.0.1'],
-    )
+    session = checks.load('session')
+    original_request = session.Panel.request
+    deadline = time.monotonic() + 90
+
+    while True:
+        request_state = {'path': None, 'error': None}
+        # A failed pre-login probe may leave a partial cookie jar. Start each
+        # readiness attempt with a clean client session.
+        for name in ('cookies', 'csrf-header'):
+            (directory / name).unlink(missing_ok=True)
+
+        def diagnosed_request(panel, path, *args, **kwargs):
+            request_state['path'] = path
+            try:
+                return original_request(panel, path, *args, **kwargs)
+            except Exception as error:
+                request_state['error'] = type(error).__name__
+                raise
+
+        try:
+            with patch.object(session.Panel, 'request', diagnosed_request):
+                return session.Panel(
+                    cred['url'], cred['username'], cred['password'], directory,
+                    ['--resolve', 'panel.example.test:443:127.0.0.1'],
+                )
+        except (ValueError, subprocess.TimeoutExpired, OSError) as error:
+            failed_path = request_state['path']
+            failed_type = type(error).__name__
+            if failed_path != 'csrf-token':
+                print(
+                    f'CI panel fixture request failed: path={failed_path} '
+                    f'error={failed_type}',
+                    flush=True,
+                )
+                raise
+            if time.monotonic() >= deadline:
+                print(
+                    f'CI panel fixture request failed: path={failed_path} '
+                    f'error={failed_type}',
+                    flush=True,
+                )
+                raise RuntimeError(
+                    'Panel csrf-token endpoint did not become ready within 90 seconds'
+                ) from error
+            time.sleep(0.5)
 
 
 def effective_template(panel):
@@ -650,7 +691,15 @@ def retained_without_user_write():
     config = XRAY.with_name('config.json')
     config.unlink(missing_ok=True)
     checks.run('systemctl', 'start', 'x-ui')
-    update_worker().verified_health(json.loads(STATE.read_bytes()), target=False)
+    worker_module = update_worker()
+    try:
+        worker_module.verified_health(json.loads(STATE.read_bytes()), target=False)
+    except Exception as error:
+        # Reuse the updater's explicitly safe diagnostic formatter. Never emit
+        # raw exception text, command output, config, or panel response data.
+        detail, _ = worker_module.ui.diagnostics(error)
+        print(f'CI target preflight health failure: {detail}', flush=True)
+        raise
     assert any(outbound.get('tag') == 'incompatible-vless'
                for outbound in json.loads(config.read_bytes())['outbounds']), 'Historical Xray fixture was not generated'
 

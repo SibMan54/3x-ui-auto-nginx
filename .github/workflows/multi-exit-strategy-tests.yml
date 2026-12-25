@@ -1,0 +1,45 @@
+name: Multi-Exit Xray balancing strategy tests
+
+on:
+  push:
+    branches: [feature/multi-exit-manager]
+    paths:
+      - 'assets/multi-exit/**'
+      - 'tests/release_contract.py'
+      - 'tests/xray_router_strategy_test.go'
+      - 'tests/run_xray_strategy_tests.py'
+      - 'x-ui-latest.sh'
+      - '.github/workflows/multi-exit-strategy-tests.yml'
+  pull_request:
+    paths:
+      - 'assets/multi-exit/**'
+      - 'tests/release_contract.py'
+      - 'tests/xray_router_strategy_test.go'
+      - 'tests/run_xray_strategy_tests.py'
+      - 'x-ui-latest.sh'
+      - '.github/workflows/multi-exit-strategy-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  strategy-unit-tests:
+    name: Xray random, roundRobin, leastPing and leastLoad
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+          cache: false
+      - name: Run isolated strategy tests against bundled Xray version
+        run: python3 tests/run_xray_strategy_tests.py

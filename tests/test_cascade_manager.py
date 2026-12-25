@@ -21,16 +21,100 @@ class CascadeManager(unittest.TestCase):
                                'fixture', str(ROOT/'x-ui-latest.sh'), language],
                               input=payload, text=True, capture_output=True, timeout=10)
 
+    def test_multi_exit_action_passes_command_options_and_secrets_separately(self):
+        for action, answers, expected in (
+            ('status', 'fixture-user\nfixture-password\n',
+             ['status']),
+            ('add', 'fixture-user\nfixture-password\nvless://fixture-link\n',
+             ['add']),
+        ):
+            with self.subTest(action=action), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                script = '''
+source "$1"
+UI_LANG=en
+acquire_stack_lock() { :; }
+recover_domain_operation() { :; }
+prepare_cascade_tools() { CASCADE_STAGE=$(mktemp -d "$FIXTURE_ROOT/stage.XXXXXX"); }
+cascade_panel_context() { cascade_domain=panel.example; cascade_path=private-panel; }
+multi_exit_tool() {
+    if [[ $1 == preview-migration ]]; then
+        cat > "$FIXTURE_ROOT/preview-stdin"
+        printf '{"ok":true,"result":{"state":"absent"}}'
+        return 0
+    fi
+    printf '%s\\n' "$@" > "$FIXTURE_ROOT/argv"
+    cat > "$FIXTURE_ROOT/stdin"
+    printf '{"ok":true,"result":{"state":"ok"}}'
+}
+multi_exit_action "$2"
+'''
+                result = subprocess.run(
+                    ['bash', '-c', script, 'fixture', str(ROOT/'x-ui-latest.sh'), action],
+                    input=answers, text=True, capture_output=True, timeout=10,
+                    env={**os.environ, 'FIXTURE_ROOT': str(root)},
+                )
+                self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+                self.assertEqual((root/'argv').read_text().splitlines(), expected)
+                payload = (root/'stdin').read_bytes().split(bytes([0]))
+                self.assertEqual(payload[:2], [b'fixture-user', b'fixture-password'])
+                if action == 'add':
+                    self.assertEqual(payload[2], b'vless://fixture-link')
+                self.assertFalse(list(root.glob('stage.*')))
+
+    def test_multi_exit_status_displays_precise_configuration_conflicts(self):
+        for language, expected in (
+            ('en', 'Manager fallback outbound is missing or invalid'),
+            ('ru', 'Резервный outbound менеджера отсутствует или некорректен'),
+        ):
+            with self.subTest(language=language):
+                script = '''
+source "$1"
+UI_LANG=$2
+multi_exit_credentials() {
+    IFS= read -r cascade_username || return 1
+    IFS= read -r cascade_password || return 1
+}
+acquire_stack_lock() { :; }
+recover_domain_operation() { :; }
+prepare_cascade_tools() { CASCADE_STAGE=$(mktemp -d); }
+cascade_panel_context() { cascade_domain=panel.example; cascade_path=panel; }
+multi_exit_tool() {
+    cat >/dev/null
+    printf '%s' '{"ok":true,"result":{"state":"conflict","config":{"conflicts":["owned_fallback_mismatch"]},"exits":[]}}'
+}
+multi_exit_action status
+'''
+                result = subprocess.run(
+                    ['bash', '-c', script, 'fixture', str(ROOT/'x-ui-latest.sh'), language],
+                    input='fixture-user\nfixture-password\n', text=True,
+                    capture_output=True, timeout=10,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+                self.assertIn(expected, result.stdout)
+
     def test_submenu_numbers_existing_main_options_and_back(self):
         for language in ('en', 'ru'):
-            result = self.shell('recover_domain_operation() { :; }; manager_menu', '5\n0\n0\n', language)
+            result = self.shell('recover_domain_operation() { :; }; manager_menu', '5\n1\n0\n0\n', language)
             self.assertEqual(result.returncode, 0, result.stderr)
-            for value in (('1. Installation', '2. Change Domains', '3. Backups', '4. Telegram Web Proxy Manager',
-                           '5. Cascade', '1. Create key', '2. Connect exit server', '3. Status', '4. Disable')
-                          if language == 'en' else ('1. Установка', '2. Смена доменов', '3. Резервные копии',
-                           '4. Telegram Web Proxy Manager', '5. Каскад', '1. Создать ключ',
-                           '2. Подключить выходной сервер', '3. Состояние', '4. Отключить')):
+            values = (('1. Installation', '2. Change Domains', '3. Backups', '4. Telegram Web Proxy Manager',
+                       '5. Cascade', '1. Standard Cascade', '2. Multi-Exit Manager',
+                       '1. Create key', '2. Connect exit server', '3. Status', '4. Disable')
+                      if language == 'en' else ('1. Установка', '2. Смена доменов', '3. Резервные копии',
+                       '4. Telegram Web Proxy Manager', '5. Каскад', '1. Стандартный каскад',
+                       '2. Менеджер Multi-Exit', '1. Создать ключ', '2. Подключить выходной сервер',
+                       '3. Состояние', '4. Отключить'))
+            for value in values:
                 self.assertIn(value, result.stdout)
+
+            multi = self.shell('recover_domain_operation() { :; }; manager_menu', '5\n2\n0\n0\n', language)
+            self.assertEqual(multi.returncode, 0, multi.stderr)
+            menu_values = (('Status', 'Add exit', 'Remove exit', 'Balancing strategy',
+                            'Health check', 'Disable Multi-Exit')
+                           if language == 'en' else ('Состояние', 'Добавить выход', 'Удалить выход',
+                            'Стратегия балансировки', 'Проверка доступности', 'Отключить Multi-Exit'))
+            for value in menu_values:
+                self.assertIn(value, multi.stdout)
 
     def test_custom_warning_frames_numbers_and_amneziawg_translations(self):
         for language in ('en', 'ru'):
@@ -349,10 +433,16 @@ prepare_cascade_tools
                 urls=(root/'urls').read_text().splitlines()
                 self.assertTrue(all('/'+'a'*40+'/assets/' in url for url in urls))
                 if not fault:
-                    self.assertEqual([url.rsplit('/',2)[1] for url in urls], ['cascade','amneziawg'])
+                    features = [url.rsplit('/',2)[1] for url in urls]
+                    self.assertEqual(features, ['cascade','amneziawg'] + ['multi-exit'] * 8)
                     stage=next(root.glob('stage.*'))
                     self.assertEqual(stage.stat().st_mode & 0o777, 0o700)
-                    self.assertTrue(all(p.stat().st_mode & 0o777 == 0o600 for p in stage.iterdir()))
+                    helpers = [p for p in stage.iterdir() if p.is_file()]
+                    multi_exit = stage/'multi-exit'
+                    self.assertEqual(multi_exit.stat().st_mode & 0o777, 0o700)
+                    helpers.extend(p for p in multi_exit.iterdir() if p.is_file())
+                    self.assertEqual(len(helpers), 10)
+                    self.assertTrue(all(p.stat().st_mode & 0o777 == 0o600 for p in helpers))
 
     def test_real_tty_credentials_hidden_even_with_inherited_xtrace(self):
         with tempfile.TemporaryDirectory() as temporary:

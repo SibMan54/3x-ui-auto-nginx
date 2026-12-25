@@ -16,6 +16,7 @@ import sqlite3
 import ssl
 import subprocess
 import time
+from pathlib import Path
 from urllib.parse import urlsplit,parse_qs
 from http3 import request as http3_request
 from test_cover_sites import helper
@@ -32,7 +33,7 @@ def run_profile(f):
     import socketserver,threading
     class Echo(socketserver.BaseRequestHandler):
         def handle(self):
-            self.request.settimeout(8)
+            self.request.settimeout(60)
             try:
                 while data:=self.request.recv(4096):self.request.sendall(data)
             except (OSError,socket.timeout):pass
@@ -74,8 +75,20 @@ def run_profile(f):
     with sqlite3.connect(f.root/'db/x-ui.db') as db:
         counts={name:db.execute("SELECT json_array_length(settings,'$.clients') FROM inbounds WHERE id=?",(iid,)).fetchone()[0] for name,iid in roles.items()}
     print('NATIVE_CLIENT_SETUP '+json.dumps(dict(stored_client_counts=counts)),flush=True)
+    toggle_history=[]
     def native_pid():
-        return int(subprocess.check_output(['pgrep','-P',str(panel.pid),'-f','xray-linux-'],text=True).strip())
+        # Match the actual Xray executable, not wrapper/launcher children whose
+        # command lines may also contain the xray-linux token.
+        rows=subprocess.check_output(
+            ['ps','-o','pid=,comm=','--ppid',str(panel.pid)],text=True).splitlines()
+        pids=[]
+        for row in rows:
+            fields=row.split(None,1)
+            if len(fields)==2 and fields[1].startswith('xray'):
+                pids.append(int(fields[0]))
+        if len(pids)!=1:
+            raise AssertionError('Expected exactly one native Xray child process')
+        return pids[0]
     def state():
         tcp=subprocess.check_output(['ss','-H','-lnt'],text=True)
         udp=subprocess.check_output(['ss','-H','-lnu'],text=True)
@@ -124,6 +137,31 @@ def run_profile(f):
                 f'http://127.0.0.1:{f.origin.server_port}/toggle-'+name],capture_output=True,timeout=timeout+3)
             good=result.returncode==0 and result.stdout==f.marker.encode() and len(f.origin_requests)==before+1
             if not enabled and (good or len(f.origin_requests)!=before):raise AssertionError('Disabled inbound still carried data')
+            if enabled and not good:
+                try:
+                    client_log=(f.root/f'toggle-{name}.log').read_text(errors='replace').splitlines()[-50:]
+                except OSError as error:
+                    client_log=[f'client log unavailable: {error}']
+                try:
+                    panel_log=(f.root/'toggle-panel.log').read_text(errors='replace').splitlines()
+                    panel_events=[line for line in panel_log
+                                  if re.search(r'xray|restart|error|failed|handler|grpc',line,re.I)][-30:]
+                except OSError as error:
+                    panel_events=[f'panel log unavailable: {error}']
+                raise AssertionError(
+                    'Enabled transport client failed: '+json.dumps({
+                        'transport':name,
+                        'curl_exit':result.returncode,
+                        'curl_stdout':result.stdout[-500:].decode(errors='replace'),
+                        'curl_stderr':result.stderr[-3000:].decode(errors='replace'),
+                        'origin_request_delta':len(f.origin_requests)-before,
+                        'expected_marker':f.marker,
+                        'listeners':state(),
+                        'native_xray_pid':native_pid(),
+                        'toggle_history':toggle_history,
+                        'client_xray_log':client_log,
+                        'panel_events':panel_events,
+                    },sort_keys=True))
             return good
         finally:stop(p)
     def tls(host='cover.example',sni='cover.example',spoof=False,path='/'):
@@ -183,6 +221,7 @@ def run_profile(f):
         if current['enable']==value:return
         prior=snapshot()
         api.request('panel/api/inbounds/setEnable/'+str(current['id']),{'enable':value})
+        toggle_history.append(f'{name}={int(value)}')
         with sqlite3.connect(f.root/'db/x-ui.db') as db:
             saved=db.execute('SELECT enable FROM inbounds WHERE id=?',(current['id'],)).fetchone()[0]
         if bool(saved)!=value:raise AssertionError('Native setEnable did not save the flag')
@@ -280,7 +319,36 @@ def run_profile(f):
                      any(o.get('streamSettings',{}).get('network')=='xhttp' for o in outs))
         if raw_states!=(bool(r),bool(h),bool(x)) or json_states!=raw_states:raise AssertionError('Native RAW/JSON ignored enable flags')
         unchanged(before,snapshot())
-        if native_pid()!=hot_pid:raise AssertionError('Native Disable restarted neighboring transports')
+        current_pid=native_pid()
+        if current_pid!=hot_pid:
+            try:
+                children=subprocess.check_output(
+                    ['ps','-o','pid=,ppid=,stat=,lstart=,comm=','--ppid',str(panel.pid)],
+                    text=True).strip()
+            except (OSError,subprocess.CalledProcessError) as error:
+                children=f'process snapshot unavailable: {error}'
+            log_path=f.root/'toggle-panel.log'
+            try:
+                panel_log=log_path.read_text(errors='replace').splitlines()
+                relevant=[line for line in panel_log
+                          if re.search(r'xray|restart|error|failed|handler|grpc',line,re.I)]
+                panel_events=relevant[-30:]
+            except OSError as error:
+                panel_events=[f'panel log unavailable: {error}']
+            raise AssertionError(
+                'Native Xray PID changed during native inbound toggles: '
+                +json.dumps({
+                    'expected_pid':hot_pid,
+                    'current_pid':current_pid,
+                    'panel_pid':panel.pid,
+                    'panel_exit':panel.poll(),
+                    'old_pid_still_exists':Path(f'/proc/{hot_pid}').exists(),
+                    'current_pid_exists':Path(f'/proc/{current_pid}').exists(),
+                    'listeners':state(),
+                    'toggle_history':toggle_history,
+                    'direct_children':children,
+                    'panel_events':panel_events,
+                },sort_keys=True))
         runtime()
     # Keep actual flows alive while each other protocol switches off and on.
     for name in roles:
@@ -298,7 +366,12 @@ def run_profile(f):
                         payload=os.urandom(32);channel.sendall(payload);received=b''
                         while len(received)<len(payload):
                             part=channel.recv(len(payload)-len(received))
-                            if not part:raise AssertionError('Neighbor Disable disconnected held transport')
+                            if not part:
+                                raise AssertionError(
+                                    'Neighbor toggle disconnected held transport: '
+                                    f'transport={name}, neighbor={peer}, enabled={enabled}, '
+                                    f'client_exit={process.poll()}, native_xray_pid={native_pid()}, '
+                                    f'listeners={state()}')
                             received+=part
                         if received!=payload:raise AssertionError('Held payload changed')
         finally:stop(process)
